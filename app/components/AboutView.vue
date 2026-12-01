@@ -30,8 +30,8 @@
         <p class="info-p">
           {{
             locale === 'fr'
-              ? 'En tant que développeur freelance indépendant (2024 – Présent), j’ai conçu et je maintiens ssnlc.in pour le SSNLC Law College, développé une plateforme de gestion média sur Cloud Firestore et Cloudflare R2, et auto-hébergé des services de production sur VPS Linux avec Docker et Traefik. Lauréat du prix Best Solution (Transportation & Mobility) au Smart Kopargaon Hackathon 2026 pour KisanPool.'
-              : 'As an Independent Freelance Developer (2024 – Present), I engineered and maintain ssnlc.in for SSNLC Law College, built a bespoke media platform using Cloud Firestore and Cloudflare R2, and self-host production apps on Linux VPS environments with Docker and Traefik. Winner of Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026 for KisanPool.'
+              ? 'En tant que développeur freelance indépendant (2024 – Présent), j’ai conçu et je maintiens SSNLC.IN pour le SSNLC Law College, développé une plateforme de gestion média sur Cloud Firestore et Cloudflare R2, et auto-hébergé des services de production sur VPS Linux avec Docker et Traefik. Lauréat du prix Best Solution (Transportation & Mobility) au Smart Kopargaon Hackathon 2026 pour KisanPool.'
+              : 'As an Independent Freelance Developer (2024 – Present), I engineered and maintain SSNLC.IN for SSNLC Law College, built a bespoke media platform using Cloud Firestore and Cloudflare R2, and self-host production apps on Linux VPS environments with Docker and Traefik. Winner of Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026 for KisanPool.'
           }}
         </p>
 

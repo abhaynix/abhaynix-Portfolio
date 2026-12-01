@@ -9,7 +9,7 @@
       class="sd-shell sd-prompt"
       @submit.prevent="submitQuestion"
     >
-      <div class="sd-chat" data-lenis-prevent>
+      <div class="sd-chat" data-lenis-prevent aria-live="polite" :aria-busy="isThinking">
         <div class="sd-chat-tag">{{ meta.assistantLabel }}</div>
         <p class="sd-turn is-assistant">
           {{ meta.askGreeting }}
@@ -34,10 +34,29 @@
           >
             <div v-if="msg.role === 'user'">{{ msg.text }}</div>
             <div v-else class="sd-answer">
-              <p>{{ msg.text }}</p>
+              <template v-for="(block, blockIndex) in formatAnswer(msg.text)" :key="blockIndex">
+                <h4 v-if="block.type === 'heading'">{{ block.parts[0]?.text }}</h4>
+                <ul v-else-if="block.type === 'list'">
+                  <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+                    <template v-for="(part, partIndex) in item" :key="partIndex">
+                      <strong v-if="part.strong">{{ part.text }}</strong>
+                      <template v-else>{{ part.text }}</template>
+                    </template>
+                  </li>
+                </ul>
+                <p v-else>
+                  <template v-for="(part, partIndex) in block.parts" :key="partIndex">
+                    <strong v-if="part.strong">{{ part.text }}</strong>
+                    <template v-else>{{ part.text }}</template>
+                  </template>
+                </p>
+              </template>
             </div>
           </div>
         </template>
+        <p v-if="isThinking" class="sd-turn is-assistant">
+          {{ locale === 'fr' ? 'Réflexion…' : 'Thinking…' }}
+        </p>
       </div>
 
       <div class="sd-prompt-bar">
@@ -61,13 +80,15 @@
           :placeholder="meta.askPlaceholder"
           :aria-label="meta.askPlaceholder"
           autocomplete="off"
+          maxlength="1500"
+          :disabled="isThinking"
         />
 
         <button
           type="submit"
           class="sd-round sd-send"
           aria-label="Send"
-          :disabled="!draft.trim()"
+          :disabled="!draft.trim() || isThinking"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M7 11.5V2.5M7 2.5L3 6.5M7 2.5L11 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -251,6 +272,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { SITE_META, type Locale } from '~/data/portfolio'
 import { copyText } from '~/utils/clipboard.mjs'
+import { formatAnswer } from '~/utils/format-answer.mjs'
 import { getGsap, prefersReducedMotion } from '~/utils/motion'
 
 let revertDockGsap: (() => void) | null = null
@@ -269,6 +291,7 @@ const askOpen = ref(false)
 const copied = ref(false)
 const copyFailed = ref(false)
 const draft = ref('')
+const isThinking = ref(false)
 const mx = ref(40)
 const my = ref(22)
 
@@ -304,39 +327,6 @@ function closeAsk() {
   askOpen.value = false
 }
 
-function buildReply(question: string): string {
-  const q = question.toLowerCase()
-  const isFr = props.locale === 'fr'
-  if (q.includes('stack') || q.includes('skill') || q.includes('tech') || q.includes('use') || q.includes('utilise')) {
-    return isFr
-      ? 'Abhay travaille avec React, Next.js, TypeScript, Tailwind CSS, React Native (Expo), Node.js, Express, Python (FastAPI), MongoDB, PostgreSQL, Prisma, Cloud Firestore, Docker, Traefik et les API Gemini & Groq.'
-      : 'Abhay builds with React, Next.js, TypeScript, Tailwind CSS, React Native (Expo), Node.js, Express, Python (FastAPI), MongoDB, PostgreSQL, Prisma, Cloud Firestore, Docker, Traefik, and the Gemini & Groq APIs.'
-  }
-  if (q.includes('project') || q.includes('projet') || q.includes('ssnlc') || q.includes('kisanpool') || q.includes('interview')) {
-    return isFr
-      ? 'Ses projets clés incluent ssnlc.in (portail du SSNLC Law College), InterviewIQ.AI (entretiens IA via Gemini/Groq & Docker), KisanPool (lauréat du Smart Kopargaon Hackathon 2026) et une plateforme photo avec Firestore & Cloudflare R2.'
-      : 'Key projects include ssnlc.in (live portal for SSNLC Law College), InterviewIQ.AI (AI mock interviews with Gemini/Groq & Alpine Docker), KisanPool (Best Solution winner at Smart Kopargaon Hackathon 2026), and a commercial photo platform on Firestore & Cloudflare R2.'
-  }
-  if (q.includes('devops') || q.includes('vps') || q.includes('docker') || q.includes('infra') || q.includes('deploy')) {
-    return isFr
-      ? 'Abhay auto-héberge des apps sur VPS Linux avec Docker, Docker Compose, le reverse proxy Traefik, Caddy, certificats SSL/TLS Let’s Encrypt automatisés et pipelines GitHub Actions CI/CD.'
-      : 'Abhay self-hosts production apps on Linux VPS environments with Docker, Docker Compose, Traefik reverse proxy, Caddy, automated Let’s Encrypt SSL/TLS, and GitHub Actions CI/CD pipelines.'
-  }
-  if (q.includes('educat') || q.includes('college') || q.includes('degree') || q.includes('diploma') || q.includes('formation')) {
-    return isFr
-      ? 'Abhay prépare un B.E. en Computer Engineering (affilié SPPU, Pune) après un Diploma in Computer Engineering (MSBTE, 83.20%).'
-      : 'Abhay is pursuing a B.E. in Computer Engineering (Savitribai Phule Pune University affiliated institute) and holds a MSBTE Diploma in Computer Engineering with 83.20%.'
-  }
-  if (q.includes('contact') || q.includes('email') || q.includes('hire') || q.includes('availab') || q.includes('disponib')) {
-    return isFr
-      ? 'Vous pouvez joindre Abhay à abhayyy.dev@gmail.com, au +91 7020401094 ou sur github.com/abhaynix.'
-      : 'You can reach Abhay at abhayyy.dev@gmail.com, +91 7020401094, or via github.com/abhaynix.'
-  }
-  return isFr
-    ? 'Abhay Jadhav est développeur Full-Stack à Pune, Inde (freelance depuis 2024). Écrivez à abhayyy.dev@gmail.com ou parcourez ses projets ci-dessous.'
-    : 'Abhay Jadhav is a Full-Stack Developer based in Pune, India (freelancing since 2024). Browse the projects in the grid or reach out at abhayyy.dev@gmail.com.'
-}
-
 function askSuggestion(q: string) {
   draft.value = q
   submitQuestion()
@@ -344,22 +334,38 @@ function askSuggestion(q: string) {
 
 async function submitQuestion() {
   const text = draft.value.trim()
-  if (!text) return
+  if (!text || isThinking.value) return
   messages.value.push({ role: 'user', text })
   draft.value = ''
-  const reply = buildReply(text)
-  messages.value.push({ role: 'assistant', text: reply })
+  isThinking.value = true
+  try {
+    const history = messages.value.slice(-10)
+    if (history[0]?.role === 'assistant') history.shift()
+    const { reply } = await $fetch<{ reply: string }>('/api/chat', {
+      method: 'POST',
+      body: {
+        locale: props.locale,
+        messages: history.map(({ role, text: content }) => ({ role, content })),
+      },
+    })
+    messages.value.push({ role: 'assistant', text: reply })
+  } catch (error: any) {
+    messages.value.push({
+      role: 'assistant',
+      text: error?.data?.statusMessage || (props.locale === 'fr'
+        ? 'Je ne peux pas répondre pour le moment. Réessayez dans un instant.'
+        : 'I can’t answer right now. Please try again in a moment.'),
+    })
+  } finally {
+    isThinking.value = false
+  }
   await nextTick()
   if (!prefersReducedMotion() && dockRef.value) {
     const turns = dockRef.value.querySelectorAll('.sd-turn')
     const lastTwo = Array.from(turns).slice(-2)
     if (lastTwo.length) {
       const { gsap } = getGsap()
-      gsap.fromTo(
-        lastTwo,
-        { autoAlpha: 0, y: 8 },
-        { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
-      )
+      gsap.fromTo(lastTwo, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity,visibility' })
     }
   }
 }
@@ -875,6 +881,21 @@ onBeforeUnmount(() => {
 
 .sd-answer p {
   margin: 4px 0 0;
+}
+
+.sd-answer h4 {
+  margin: 8px 0 2px;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.sd-answer ul {
+  margin: 5px 0;
+  padding-left: 18px;
+}
+
+.sd-answer li + li {
+  margin-top: 2px;
 }
 
 .sd-prompt-bar {

@@ -1,5 +1,8 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
+  runtimeConfig: {
+    geminiApiKey: process.env.NUXT_GEMINI_API_KEY || process.env.GEMINI_API || '',
+  },
   devtools: { enabled: false },
   ssr: true,
   css: [

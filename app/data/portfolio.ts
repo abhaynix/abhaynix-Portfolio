@@ -123,7 +123,7 @@ export const SITE_META = {
     altName: 'abhaynix',
     role: 'FULL-STACK DEVELOPER',
     intro:
-      'I build things for the web.\nFull-Stack Developer · Computer Engineering Student ',
+      'I build things for the future.\nFull-Stack Developer · Computer Engineering Student ',
     bookCall: 'Explore work',
     auditCta: 'Web / code audit',
     availability: 'Pune, Maharashtra, India · 2024 – Present',
@@ -152,7 +152,7 @@ export const SITE_META = {
       auditLabel: 'Audit',
       auditValue: 'Web / System (Free)',
       askPlaceholder: 'Ask anything about Abhay…',
-      askGreeting: 'Ask about my tech stack, projects (ssnlc.in, InterviewIQ.AI, KisanPool), DevOps setup, or education.',
+      askGreeting: 'Ask about my tech stack, projects (SSNLC.IN, InterviewIQ.AI, KisanPool), DevOps setup, or education.',
       suggestions: [
         'What stack does Abhay use?',
         'Tell me about his projects',
@@ -227,7 +227,7 @@ export const SITE_META = {
       auditLabel: 'Audit',
       auditValue: 'Web / Système (gratuit)',
       askPlaceholder: 'Posez une question sur Abhay…',
-      askGreeting: 'Posez vos questions sur ma stack technique, mes projets (ssnlc.in, InterviewIQ.AI, KisanPool), mon setup DevOps ou ma formation.',
+      askGreeting: 'Posez vos questions sur ma stack technique, mes projets (SSNLC.IN, InterviewIQ.AI, KisanPool), mon setup DevOps ou ma formation.',
       suggestions: [
         'Quelle stack utilise Abhay ?',
         'Parle-moi de ses projets',
@@ -271,7 +271,7 @@ export const SITE_META = {
 }
 
 export const CLIENTS = [
-  { name: 'ssnlc.in', slug: 'ssnlc', url: '#ssnlc' },
+  { name: 'SSNLC.IN', slug: 'ssnlc', url: '#ssnlc' },
   { name: 'InterviewIQ.AI', slug: 'interviewiq', url: '#interviewiq' },
   { name: 'KisanPool', slug: 'kisanpool', url: '#kisanpool' },
 ]
@@ -279,11 +279,11 @@ export const CLIENTS = [
 export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   ssnlc: {
     slug: 'ssnlc',
-    name: 'ssnlc.in — SSNLC Law College',
+    name: 'SSNLC.IN — SSNLC Law College',
     tags: 'Full-Stack • Production • Client',
     year: '2024 – Present',
     summary:
-      'Engineered and maintain ssnlc.in, the live institutional web portal for SSNLC Law College, combining a Next.js frontend with an Express.js REST API and MongoDB Atlas.',
+      'Engineered and maintain SSNLC.IN, the live institutional web portal for SSNLC Law College, combining a Next.js frontend with an Express.js REST API and MongoDB Atlas.',
     deliverables: [
       'Next.js Institutional Frontend',
       'Express.js REST API',
@@ -296,9 +296,9 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       'Configured institutional media and page asset delivery with CDN caching.',
     ],
     accent: '#60aaff',
-    url: 'https://ssnlc.in',
-    linkLabel: 'Visit ssnlc.in',
-    artwork: { variant: 'hero-ui', accent: '#60aaff', secondary: '#818cf8', title: 'ssnlc.in Portal' },
+    url: 'https://SSNLC.IN',
+    linkLabel: 'Visit SSNLC.IN',
+    artwork: { variant: 'hero-ui', accent: '#60aaff', secondary: '#818cf8', title: 'SSNLC.IN Portal' },
   },
   interviewiq: {
     slug: 'interviewiq',
@@ -409,7 +409,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1920 / 1080',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'hero-ui', accent: '#60aaff', title: 'SSNLC Law College Portal' },
     },
@@ -494,7 +494,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1021 / 600',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'metrics-dark', accent: '#38bdf8', title: 'Admissions & Admin Dashboard' },
     },
@@ -691,7 +691,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1088 / 600',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'pro-card', accent: '#60aaff', title: 'Next.js + MongoDB Atlas' },
     },
@@ -769,7 +769,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1021 / 600',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'hero-ui', accent: '#38bdf8', title: 'Admissions Inquiry Flow' },
     },
@@ -873,7 +873,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1920 / 1080',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'metrics-dark', accent: '#60aaff', title: 'CORS & CSP Hardened' },
     },
@@ -982,7 +982,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1440 / 810',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'monochrome-grid', accent: '#fafafa', title: 'Express REST API' },
     },
@@ -1008,7 +1008,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '1668 / 1038',
       href: '?work=ssnlc',
       workSlug: 'ssnlc',
-      labelName: 'ssnlc.in',
+      labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
       artwork: { variant: 'command-bar', accent: '#60aaff', title: 'Admin & Inquiry Workflow' },
     },
@@ -1083,14 +1083,14 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           paragraphs: isFr
             ? [
                 'Une application IA doit se déployer de manière reproductible. Les builds Docker multi-étapes basés sur Alpine permettent de garder des images légères, rapides à démarrer et simples à maintenir.',
-                'La même rigueur s’applique aux projets clients en production comme ssnlc.in : routes d’authentification durcies, politiques CORS/CSP propres et mise en cache CDN.',
+                'La même rigueur s’applique aux projets clients en production comme SSNLC.IN : routes d’authentification durcies, politiques CORS/CSP propres et mise en cache CDN.',
               ]
             : [
                 'AI-backed software still needs predictable, reproducible deployments. Multi-stage Alpine Docker builds keep container images lean, fast to ship, and consistent across development and Linux VPS hosts.',
-                'The same discipline carries over to live client portals like ssnlc.in—hardening API auth routes, tightening CORS/CSP headers, and tuning CDN caching.',
+                'The same discipline carries over to live client portals like SSNLC.IN—hardening API auth routes, tightening CORS/CSP headers, and tuning CDN caching.',
               ],
           inlineLinks: [
-            { text: 'ssnlc.in', url: '/?work=ssnlc' },
+            { text: 'SSNLC.IN', url: '/?work=ssnlc' },
           ],
         },
         {
@@ -1139,15 +1139,15 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           heading: isFr ? 'SYSTÈMES INSTITUTIONNELS EN PRODUCTION' : 'LIVE INSTITUTIONAL SYSTEMS',
           paragraphs: isFr
             ? [
-                'Concevoir et maintenir ssnlc.in pour le SSNLC Law College m’a appris à gérer tout le cycle de vie d’un produit : frontend Next.js, API REST Express.js, MongoDB Atlas, workflow d’admissions en ligne et tableau de bord d’administration.',
+                'Concevoir et maintenir SSNLC.IN pour le SSNLC Law College m’a appris à gérer tout le cycle de vie d’un produit : frontend Next.js, API REST Express.js, MongoDB Atlas, workflow d’admissions en ligne et tableau de bord d’administration.',
                 'En parallèle, j’ai développé une plateforme de gestion média sur mesure pour un photographe commercial en intégrant Cloud Firestore et le stockage objet Cloudflare R2.',
               ]
             : [
-                'Engineering and maintaining ssnlc.in for SSNLC Law College meant owning the entire lifecycle: Next.js frontend, Express.js REST API, MongoDB Atlas, an online admissions inquiry workflow, and an administrative dashboard.',
+                'Engineering and maintaining SSNLC.IN for SSNLC Law College meant owning the entire lifecycle: Next.js frontend, Express.js REST API, MongoDB Atlas, an online admissions inquiry workflow, and an administrative dashboard.',
                 'I also built a bespoke media management web app and portfolio platform for a commercial photographer, integrating Cloud Firestore with Cloudflare R2 object storage.',
               ],
           inlineLinks: [
-            { text: 'ssnlc.in', url: '/?work=ssnlc' },
+            { text: 'SSNLC.IN', url: '/?work=ssnlc' },
           ],
           media: { tag: 'video', caption: 'SSNL.IN — NEXT.JS + EXPRESS + MONGODB', variant: 'hero-ui', accent: '#60aaff' },
         },
