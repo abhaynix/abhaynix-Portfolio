@@ -27,6 +27,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+.vercel
 
 # Local capture, investigation, and cache artifacts
 /.vite/
