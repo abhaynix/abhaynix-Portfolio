@@ -1,0 +1,21 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-01T16:39:18.757Z",
+        "reason": "Agent: established sans role in the existing portfolio typography system"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-01T16:39:18.777Z",
+        "reason": "Agent: established monospace role for navigation and metadata in the existing portfolio typography system"
+      }
+    ]
+  }
+}
