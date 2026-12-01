@@ -10,7 +10,7 @@
       @submit.prevent="submitQuestion"
     >
       <div class="sd-chat" data-lenis-prevent>
-        <div class="sd-chat-tag">AI ASSISTANT</div>
+        <div class="sd-chat-tag">{{ meta.assistantLabel }}</div>
         <p class="sd-turn is-assistant">
           {{ meta.askGreeting }}
         </p>
@@ -127,14 +127,17 @@
                 <a :href="`mailto:${meta.emailValue}`" class="sd-link-value">
                   {{ meta.emailValue }}
                 </a>
-                <button
-                  type="button"
-                  class="sd-copy"
-                  :class="{ 'is-done': copied }"
-                  @click="copyEmail"
-                >
-                  {{ copied ? meta.copied : meta.copy }}
-                </button>
+                <div class="sd-copy-wrap">
+                  <button
+                    type="button"
+                    class="sd-copy"
+                    :class="{ 'is-done': copied }"
+                    @click="copyEmail"
+                  >
+                    {{ copied ? meta.copied : meta.copy }}
+                  </button>
+                  <span v-if="copyFailed" class="sd-copy-error" role="status">{{ meta.copyFailed }}</span>
+                </div>
               </li>
 
               <li>
@@ -247,6 +250,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { SITE_META, type Locale } from '~/data/portfolio'
+import { copyText } from '~/utils/clipboard.mjs'
 import { getGsap, prefersReducedMotion } from '~/utils/motion'
 
 let revertDockGsap: (() => void) | null = null
@@ -263,6 +267,7 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const contactOpen = ref(false)
 const askOpen = ref(false)
 const copied = ref(false)
+const copyFailed = ref(false)
 const draft = ref('')
 const mx = ref(40)
 const my = ref(22)
@@ -360,12 +365,8 @@ async function submitQuestion() {
 }
 
 async function copyEmail() {
-  try {
-    await navigator.clipboard.writeText(meta.value.emailValue)
-  } catch {
-    // clipboard fallback
-  }
-  copied.value = true
+  copied.value = await copyText(navigator.clipboard, meta.value.emailValue)
+  copyFailed.value = !copied.value
   setTimeout(() => {
     copied.value = false
   }, 1800)
@@ -705,6 +706,19 @@ onBeforeUnmount(() => {
   line-height: 1;
   transition: color 0.15s ease-out;
   display: inline-flex;
+}
+
+.sd-copy-wrap {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.sd-copy-error {
+  color: var(--color-status-error);
+  font-size: 10px;
+  line-height: 1.3;
 }
 
 @media (hover: hover) {

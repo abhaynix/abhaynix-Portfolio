@@ -130,6 +130,7 @@ export const SITE_META = {
     clientsTitle: 'Projects & Clients',
     opensNewTab: 'opens in a new tab',
     dock: {
+      assistantLabel: 'PORTFOLIO Q&A',
       ask: 'Ask',
       works: 'Works',
       about: 'About',
@@ -141,6 +142,7 @@ export const SITE_META = {
       phoneValue: '+91 7020401094',
       copy: 'Copy',
       copied: 'Copied',
+      copyFailed: 'Copy failed',
       githubLabel: 'GitHub',
       githubValue: 'github.com/abhaynix',
       githubUrl: 'https://github.com/abhaynix',
@@ -203,6 +205,7 @@ export const SITE_META = {
     clientsTitle: 'Projets & Clients',
     opensNewTab: 's’ouvre dans un nouvel onglet',
     dock: {
+      assistantLabel: 'QUESTIONS SUR LE PORTFOLIO',
       ask: 'Questions',
       works: 'Projets',
       about: 'À propos',
@@ -214,6 +217,7 @@ export const SITE_META = {
       phoneValue: '+91 7020401094',
       copy: 'Copier',
       copied: 'Copié',
+      copyFailed: 'Échec de la copie',
       githubLabel: 'GitHub',
       githubValue: 'github.com/abhaynix',
       githubUrl: 'https://github.com/abhaynix',
@@ -270,8 +274,6 @@ export const CLIENTS = [
   { name: 'ssnlc.in', slug: 'ssnlc', url: '#ssnlc' },
   { name: 'InterviewIQ.AI', slug: 'interviewiq', url: '#interviewiq' },
   { name: 'KisanPool', slug: 'kisanpool', url: '#kisanpool' },
-  { name: 'PhotoStudio R2', slug: 'photostudio', url: '#photostudio' },
-  { name: 'VPS & Traefik', slug: 'vps-infra', url: '#vps-infra' },
 ]
 
 export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
@@ -290,8 +292,8 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     ],
     highlights: [
       'Built an end-to-end online admissions inquiry workflow backed by an administrative management dashboard.',
-      'Hardened API authentication routes and eliminated CORS/CSP vulnerabilities in production.',
-      'Optimized institutional media and page asset delivery via CDN caching.',
+      'Hardened API authentication routes and configured CORS/CSP headers in production.',
+      'Configured institutional media and page asset delivery with CDN caching.',
     ],
     accent: '#60aaff',
     url: 'https://ssnlc.in',
@@ -358,8 +360,8 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       'CDN Cache Optimization',
     ],
     highlights: [
-      'Integrated high-throughput media uploads and gallery indexing using Cloud Firestore and Cloudflare R2.',
-      'Eliminated delivery bottlenecks through CDN caching and responsive image pipelines.',
+      'Integrated media uploads and gallery indexing using Cloud Firestore and Cloudflare R2.',
+      'Configured CDN caching and responsive image pipelines for gallery asset delivery.',
     ],
     accent: '#f59e0b',
     artwork: { variant: 'sphere-amber', accent: '#f59e0b', secondary: '#fbbf24', title: 'Media + R2' },
@@ -378,8 +380,8 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       'GitHub Actions CI/CD',
     ],
     highlights: [
-      'Automated zero-downtime container rollouts and Let’s Encrypt SSL/TLS certificate renewals on Linux VPS hosts.',
-      'Resolved production bottlenecks end-to-end: hardened API auth routes, fixed CORS/CSP policies, and tuned CDN caching.',
+      'Automated container rollouts and Let’s Encrypt SSL/TLS certificate renewals on Linux VPS hosts.',
+      'Configured production security and delivery across services: hardened API auth routes, updated CORS/CSP policies, and tuned CDN caching.',
     ],
     accent: '#38bdf8',
     artwork: { variant: 'radial-radar', accent: '#38bdf8', secondary: '#0ea5e9', title: 'VPS + Traefik' },
@@ -1060,7 +1062,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
         {
           id: 'beyond-the-prompt',
           label: isFr ? 'Au-delà du prompt' : 'Beyond the prompt',
-          heading: 'BEYOND THE PROMPT',
+          heading: isFr ? 'AU-DELÀ DU PROMPT' : 'BEYOND THE PROMPT',
           paragraphs: isFr
             ? [
                 'Dans InterviewIQ.AI, chaque session commence par l’analyse du CV PDF et des exigences du poste. Sans validation stricte des entrées et sans structure de données claire en MongoDB, la moindre variation casse l’expérience.',
@@ -1077,7 +1079,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
         {
           id: 'containerized-reliability',
           label: isFr ? 'Fiabilité et conteneurs' : 'Containerized reliability',
-          heading: 'CONTAINERIZED RELIABILITY',
+          heading: isFr ? 'FIABILITÉ ET CONTENEURS' : 'CONTAINERIZED RELIABILITY',
           paragraphs: isFr
             ? [
                 'Une application IA doit se déployer de manière reproductible. Les builds Docker multi-étapes basés sur Alpine permettent de garder des images légères, rapides à démarrer et simples à maintenir.',
@@ -1085,7 +1087,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
               ]
             : [
                 'AI-backed software still needs predictable, reproducible deployments. Multi-stage Alpine Docker builds keep container images lean, fast to ship, and consistent across development and Linux VPS hosts.',
-                'The same discipline carries over to live client portals like ssnlc.in—hardening API auth routes, eliminating CORS/CSP gaps, and tuning CDN caching.',
+                'The same discipline carries over to live client portals like ssnlc.in—hardening API auth routes, tightening CORS/CSP headers, and tuning CDN caching.',
               ],
           inlineLinks: [
             { text: 'ssnlc.in', url: '/?work=ssnlc' },
@@ -1094,7 +1096,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
         {
           id: 'craft-and-architecture',
           label: isFr ? 'Architecture propre' : 'Clean architecture',
-          heading: 'CLEAN ARCHITECTURE',
+          heading: isFr ? 'ARCHITECTURE PROPRE' : 'CLEAN ARCHITECTURE',
           paragraphs: isFr
             ? [
                 'Que ce soit avec React, Next.js, Express ou Python (FastAPI), le vrai objectif reste le même : bâtir des systèmes fiables qui résolvent des problèmes concrets.',
@@ -1134,7 +1136,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
         {
           id: 'live-institutional-systems',
           label: isFr ? 'Systèmes en production' : 'Live institutional systems',
-          heading: 'LIVE INSTITUTIONAL SYSTEMS',
+          heading: isFr ? 'SYSTÈMES INSTITUTIONNELS EN PRODUCTION' : 'LIVE INSTITUTIONAL SYSTEMS',
           paragraphs: isFr
             ? [
                 'Concevoir et maintenir ssnlc.in pour le SSNLC Law College m’a appris à gérer tout le cycle de vie d’un produit : frontend Next.js, API REST Express.js, MongoDB Atlas, workflow d’admissions en ligne et tableau de bord d’administration.',
@@ -1152,22 +1154,22 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
         {
           id: 'self-hosted-vps-and-devops',
           label: isFr ? 'VPS Linux & DevOps' : 'Self-hosted VPS & DevOps',
-          heading: 'SELF-HOSTED VPS & DEVOPS',
+          heading: isFr ? 'VPS AUTO-HÉBERGÉS ET DEVOPS' : 'SELF-HOSTED VPS & DEVOPS',
           paragraphs: isFr
             ? [
                 'J’auto-héberge des applications de production sur des serveurs Linux VPS avec Docker, le reverse proxy Traefik, des certificats SSL/TLS Let’s Encrypt automatisés et des pipelines GitHub Actions CI/CD.',
-                'Résoudre les goulots d’étranglement de bout en bout — durcissement des routes d’authentification, correction des vulnérabilités CORS/CSP et optimisation CDN — fait partie intégrante du travail.',
+                'Gérer l’infrastructure de production de bout en bout — durcissement des routes d’authentification, ajustement des politiques CORS/CSP et mise en cache CDN — fait partie intégrante du travail.',
               ]
             : [
                 'I self-host production applications on Linux VPS environments using Docker, Traefik reverse proxy, automated Let’s Encrypt SSL/TLS certificates, Caddy, and GitHub Actions CI/CD pipelines.',
-                'Resolving production bottlenecks end-to-end—hardening API authentication routes, eliminating CORS/CSP vulnerabilities, and optimizing asset delivery via CDN caching—is where code meets reality.',
+                'Managing production infrastructure end-to-end—hardening API authentication routes, tightening CORS/CSP policies, and configuring asset delivery via CDN caching—is where code meets reality.',
               ],
           media: { tag: 'video', caption: 'DOCKER + TRAEFIK + CI/CD', variant: 'feature-grid', accent: '#34d399' },
         },
         {
           id: 'social-impact-engineering',
           label: isFr ? 'KisanPool & Hackathon' : 'KisanPool & Hackathon',
-          heading: 'KISANPOOL & HACKATHON 2026',
+          heading: isFr ? 'KISANPOOL ET HACKATHON 2026' : 'KISANPOOL & HACKATHON 2026',
           paragraphs: isFr
             ? [
                 'Avec KisanPool, nous avons conçu une plateforme de location d’équipements agricoles reliant les agriculteurs locaux aux machines disponibles avec React, Node.js, Express et MongoDB.',

@@ -23,6 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
+# Secrets & env files
+.env
+.env.*
+!.env.example
+
 # Local capture, investigation, and cache artifacts
 /.vite/
 /capture/

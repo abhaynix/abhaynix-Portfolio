@@ -25,8 +25,8 @@
         </div>
 
         <div class="er-controls">
-          <button type="button" class="er-btn" @click="togglePlay">
-            {{ playing ? 'Pause' : 'Play signal' }}
+          <button type="button" class="er-btn" :disabled="starting" @click="togglePlay">
+            {{ starting ? 'Tuning…' : playing ? 'Pause signal' : 'Play signal' }}
           </button>
           <input
             v-model.number="freq"
@@ -37,6 +37,7 @@
             aria-label="Frequency"
           />
         </div>
+        <p v-if="audioError" class="er-error" role="status">Audio playback is not available in this browser.</p>
       </div>
     </div>
     </main>
@@ -46,8 +47,9 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createEntranceContext } from '~/utils/motion'
+import { createRadioController } from '~/utils/radioAudio.mjs'
 
 useHead({ htmlAttrs: { lang: 'en' }, title: 'Radio Experiment, Abhay Jadhav' })
 
@@ -61,23 +63,39 @@ onMounted(() => {
 const playing = ref(false)
 const freq = ref(98.4)
 const tick = ref(0)
+const audioError = ref(false)
+const starting = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
 
+const radio = createRadioController({
+  onStateChange(state) {
+    playing.value = state.playing
+    starting.value = state.starting
+    audioError.value = state.audioError
+    if (state.playing && !timer) {
+      timer = setInterval(() => {
+        tick.value = (tick.value + 7) % 100
+      }, 120)
+    } else if (!state.playing && timer) {
+      clearInterval(timer)
+      timer = null
+    }
+  },
+})
+
+watch(freq, value => {
+  radio.tuneFrequency(value)
+})
+
 function togglePlay() {
-  playing.value = !playing.value
-  if (playing.value) {
-    timer = setInterval(() => {
-      tick.value = (tick.value + 7) % 100
-    }, 120)
-  } else if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
+  return radio.togglePlay(freq.value)
 }
 
 onBeforeUnmount(() => {
   cleanup()
   if (timer) clearInterval(timer)
+  timer = null
+  radio.dispose()
 })
 </script>
 
@@ -198,5 +216,11 @@ onBeforeUnmount(() => {
 .er-controls input {
   flex: 1;
   accent-color: var(--color-accent);
+}
+
+.er-error {
+  margin: 0;
+  color: var(--color-status-error);
+  font-size: 13px;
 }
 </style>

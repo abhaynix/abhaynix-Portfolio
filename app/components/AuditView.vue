@@ -184,6 +184,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { SITE_META, type Locale } from '~/data/portfolio'
 import { createEntranceContext } from '~/utils/motion'
+import { createAuditEmailHref } from '~/utils/auditEmail.mjs'
 
 const props = defineProps<{
   locale: Locale
@@ -244,8 +245,7 @@ function handleSubmit() {
     form.details ? `${meta.value.detailsLabel}: ${form.details}` : '',
     fileName.value ? `${meta.value.uploadLabel}: ${fileName.value} (please attach this file)` : '',
   ].filter(Boolean).join('\n')
-  const href = `mailto:${recipient}?subject=${encodeURIComponent(emailSubject.value)}&body=${encodeURIComponent(emailBody.value)}`
-  emailHref.value = href.length <= 1800 ? href : ''
+  emailHref.value = createAuditEmailHref(recipient, emailSubject.value, emailBody.value)
   submitted.value = true
 }
 
