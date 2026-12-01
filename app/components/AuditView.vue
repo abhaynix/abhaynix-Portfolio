@@ -46,8 +46,16 @@
           </a>
           <template v-else>
             <p>{{ meta.draftTooLong }}</p>
-            <textarea class="au-input au-textarea" :value="emailBody" readonly @focus="($event.target as HTMLTextAreaElement).select()" />
-            <button type="button" class="au-reset" @click="copyRequest">{{ copied ? meta.copiedRequest : meta.copyRequest }}</button>
+            <p>{{ meta.recipientLabel }}: {{ recipient }}<br>{{ meta.subjectLabel }}: {{ emailSubject }}</p>
+            <textarea
+              class="au-input au-textarea"
+              :value="emailBody"
+              readonly
+              @focus="($event.target as HTMLTextAreaElement).select()"
+            />
+            <button type="button" class="au-reset" @click="copyRequest">
+              {{ copied ? meta.copiedRequest : meta.copyRequest }}
+            </button>
             <p v-if="copyFailed" role="status">{{ meta.copyFailed }}</p>
           </template>
           <button type="button" class="au-reset" @click="resetForm">
@@ -195,6 +203,8 @@ onBeforeUnmount(() => {
 const meta = computed(() => SITE_META[props.locale].audit)
 const emailHref = ref('')
 const emailBody = ref('')
+const emailSubject = ref('')
+const recipient = SITE_META[props.locale].dock.emailValue
 const submitted = ref(false)
 const copied = ref(false)
 const copyFailed = ref(false)
@@ -225,8 +235,7 @@ function onFileChange(e: Event) {
 
 function handleSubmit() {
   if (form.company) return
-  const recipient = SITE_META[props.locale].dock.emailValue
-  const subject = props.locale === 'fr' ? 'Demande d’audit de site' : 'Website audit request'
+  emailSubject.value = props.locale === 'fr' ? 'Demande d’audit de site' : 'Website audit request'
   emailBody.value = [
     `${meta.value.nameLabel}: ${form.name}`,
     `${meta.value.emailLabel}: ${form.email}`,
@@ -235,7 +244,7 @@ function handleSubmit() {
     form.details ? `${meta.value.detailsLabel}: ${form.details}` : '',
     fileName.value ? `${meta.value.uploadLabel}: ${fileName.value} (please attach this file)` : '',
   ].filter(Boolean).join('\n')
-  const href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody.value)}`
+  const href = `mailto:${recipient}?subject=${encodeURIComponent(emailSubject.value)}&body=${encodeURIComponent(emailBody.value)}`
   emailHref.value = href.length <= 1800 ? href : ''
   submitted.value = true
 }
@@ -260,6 +269,7 @@ function resetForm() {
   fileError.value = false
   emailHref.value = ''
   emailBody.value = ''
+  emailSubject.value = ''
   submitted.value = false
   copied.value = false
   copyFailed.value = false
