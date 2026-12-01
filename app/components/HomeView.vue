@@ -317,6 +317,23 @@
         </div>
       </nav>
 
+      <section
+        class="nh-tech-stack"
+        aria-labelledby="nh-tech-stack-title"
+        :inert="Boolean(activeStudy || focusedTile)"
+        :aria-hidden="Boolean(activeStudy || focusedTile)"
+      >
+        <h2 id="nh-tech-stack-title">{{ locale === 'fr' ? 'Stack technique' : 'Tech Stack' }}</h2>
+        <img
+          src="https://skillicons.dev/icons?i=ts,js,python,react,nextjs,nodejs,express,mongodb,postgres,devto,docker,tailwind,linux,git"
+          alt="TypeScript, JavaScript, Python, React, Next.js, Node.js, Express, MongoDB, PostgreSQL, Dev.to, Docker, Tailwind CSS, Linux, and Git"
+          width="672"
+          height="48"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+
       <!-- Case Study Lightbox Modal -->
       <div
         v-if="activeStudy"
@@ -695,12 +712,14 @@ const stars = [
 }
 
 .nh-page > .nh-hero,
-.nh-page > .nh-mosaic {
+.nh-page > .nh-mosaic,
+.nh-page > .nh-tech-stack {
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nh-page.is-receding > .nh-hero,
-.nh-page.is-receding > .nh-mosaic {
+.nh-page.is-receding > .nh-mosaic,
+.nh-page.is-receding > .nh-tech-stack {
   opacity: 0.35;
   transform: scale(0.96);
 }
@@ -1176,6 +1195,27 @@ const stars = [
   gap: 24px;
   padding: 0 16px 16px;
   display: grid;
+}
+
+.nh-tech-stack {
+  padding: clamp(48px, 8vw, 88px) 24px clamp(64px, 10vw, 112px);
+  text-align: center;
+}
+
+.nh-tech-stack h2 {
+  margin: 0 0 24px;
+  color: var(--color-text-primary);
+  font-family: var(--font-geist-mono);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.nh-tech-stack img {
+  display: block;
+  width: min(672px, 100%);
+  height: auto;
+  margin-inline: auto;
 }
 
 .nh-mosaic-column {
