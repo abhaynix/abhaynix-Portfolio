@@ -33,6 +33,7 @@
             :class="{ 'is-active': locale === 'en' }"
             lang="en"
             :aria-current="locale === 'en' ? 'true' : undefined"
+            @click="onLangClick($event, '/', 'en')"
           >EN</NuxtLink>
           <span class="nh-langs-sep" aria-hidden="true">/</span>
           <NuxtLink
@@ -41,8 +42,14 @@
             :class="{ 'is-active': locale === 'fr' }"
             lang="fr"
             :aria-current="locale === 'fr' ? 'true' : undefined"
+            @click="onLangClick($event, '/fr', 'fr')"
           >FR</NuxtLink>
         </nav>
+        <ClientOnly>
+          <Teleport to="body">
+            <div class="lang-veil" :class="{ 'is-on': langVeilOn }" aria-hidden="true" />
+          </Teleport>
+        </ClientOnly>
 
         <div class="nh-copy" :style="copyDepthStyle">
           <h1 class="nh-identity">
@@ -434,6 +441,19 @@ const route = useRoute()
 const router = useRouter()
 
 const rootRef = ref<HTMLElement | null>(null)
+const langVeilOn = ref(false)
+
+// Fade to the page background before switching locale (reference: .lang-veil).
+function onLangClick(event: MouseEvent, to: string, target: Locale) {
+  if (target === props.locale || prefersReducedMotion()) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+  event.preventDefault()
+  langVeilOn.value = true
+  setTimeout(async () => {
+    await router.push(to)
+    setTimeout(() => { langVeilOn.value = false }, 60)
+  }, 280)
+}
 const isLoading = ref(true)
 let loadingFallbackTimer: ReturnType<typeof setTimeout> | undefined
 let loadingExitTimer: ReturnType<typeof setTimeout> | undefined
@@ -816,11 +836,11 @@ const stars = Array.from(
 .nh-hero {
   --nh-h: clamp(520px, 100svh - 40px, 911px);
   --nh-moon-top: calc(var(--nh-h) * -10 / 911);
-  --nh-moon-w: min(calc(var(--nh-h) * 1467 / 911), 130vw);
+  --nh-moon-w: calc(var(--nh-h) * 1467 / 911);
   box-sizing: border-box;
   height: var(--nh-h);
   min-height: fit-content;
-  padding: 0 24px calc(var(--nh-h) * 95 / 911);
+  padding: 0 24px calc(var(--nh-h) * 113 / 911);
   justify-content: center;
   align-items: flex-end;
   display: flex;
@@ -890,6 +910,22 @@ const stars = Array.from(
 .nh-langs-sep {
   text-align: center;
   width: 8px;
+}
+
+.lang-veil {
+  z-index: 2147483000;
+  background: var(--lang-veil-bg, #0b0b0b);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease-out;
+  position: fixed;
+  inset: 0;
+}
+
+.lang-veil.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.28s ease-in;
 }
 
 .nh-lang.is-active {
@@ -1193,30 +1229,7 @@ const stars = Array.from(
 }
 
 @media (width <= 1199px) {
-  .nh-hero {
-    height: auto;
-    min-height: var(--nh-h);
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 28px;
-    padding: 120px 24px 36px;
-  }
-  .nh-clients {
-    position: static;
-    width: 100%;
-    text-align: center;
-  }
-  .nh-clients ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    column-gap: 18px;
-    row-gap: 6px;
-  }
-  .nh-clients-title { margin-bottom: 4px; }
-  .nh-client { min-height: 40px; }
-  .nh-client svg { opacity: 1; transform: none; }
+  .nh-clients { display: none; }
 }
 
 .nh-mosaic-cell > button.image-card:focus-visible,
@@ -1250,16 +1263,6 @@ const stars = Array.from(
   }
 }
 
-@media (width <= 1199px) and (height <= 740px) {
-  .nh-hero {
-    gap: 16px;
-    padding-top: 84px;
-    padding-bottom: 92px;
-  }
-  .nh-copy {
-    gap: 14px;
-  }
-}
 
 @media (width <= 767px) and (height <= 740px) {
   .nh-hero {
