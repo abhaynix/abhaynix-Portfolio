@@ -820,7 +820,7 @@ const stars = Array.from(
   box-sizing: border-box;
   height: var(--nh-h);
   min-height: fit-content;
-  padding: 0 24px calc(var(--nh-h) * 95 / 911);
+  padding: 0 24px calc(var(--nh-h) * 113 / 911);
   justify-content: center;
   align-items: flex-end;
   display: flex;
