@@ -815,6 +815,8 @@ const stars = Array.from(
 
 .nh-hero {
   --nh-h: clamp(520px, 100svh - 40px, 911px);
+  --nh-moon-top: calc(var(--nh-h) * -10 / 911);
+  --nh-moon-w: min(calc(var(--nh-h) * 1467 / 911), 130vw);
   box-sizing: border-box;
   height: var(--nh-h);
   min-height: fit-content;
@@ -826,8 +828,8 @@ const stars = Array.from(
 }
 
 .nh-stars {
-  --nh-moon-r: calc(var(--nh-h) * 375.5 / 911);
-  --nh-moon-cy: calc(var(--nh-h) * 443 / 911);
+  --nh-moon-r: calc(var(--nh-moon-w) * 375.5 / 1467);
+  --nh-moon-cy: calc(var(--nh-moon-top) + var(--nh-moon-w) * 453 / 1467);
   pointer-events: none;
   -webkit-mask-image: radial-gradient(circle calc(6px + var(--nh-moon-r)) at 50% var(--nh-moon-cy), transparent 98%, var(--color-black) 100%);
   mask-image: radial-gradient(circle calc(6px + var(--nh-moon-r)) at 50% var(--nh-moon-cy), transparent 98%, var(--color-black) 100%);
@@ -851,8 +853,8 @@ const stars = Array.from(
 }
 
 .nh-halo {
-  top: calc(var(--nh-h) * -10 / 911);
-  width: calc(var(--nh-h) * 1467 / 911);
+  top: var(--nh-moon-top);
+  width: var(--nh-moon-w);
   pointer-events: none;
   max-width: none;
   height: auto;
