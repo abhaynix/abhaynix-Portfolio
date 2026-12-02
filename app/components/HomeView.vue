@@ -33,6 +33,7 @@
             :class="{ 'is-active': locale === 'en' }"
             lang="en"
             :aria-current="locale === 'en' ? 'true' : undefined"
+            @click="onLangClick($event, '/', 'en')"
           >EN</NuxtLink>
           <span class="nh-langs-sep" aria-hidden="true">/</span>
           <NuxtLink
@@ -41,8 +42,14 @@
             :class="{ 'is-active': locale === 'fr' }"
             lang="fr"
             :aria-current="locale === 'fr' ? 'true' : undefined"
+            @click="onLangClick($event, '/fr', 'fr')"
           >FR</NuxtLink>
         </nav>
+        <ClientOnly>
+          <Teleport to="body">
+            <div class="lang-veil" :class="{ 'is-on': langVeilOn }" aria-hidden="true" />
+          </Teleport>
+        </ClientOnly>
 
         <div class="nh-copy" :style="copyDepthStyle">
           <h1 class="nh-identity">
@@ -434,6 +441,19 @@ const route = useRoute()
 const router = useRouter()
 
 const rootRef = ref<HTMLElement | null>(null)
+const langVeilOn = ref(false)
+
+// Fade to the page background before switching locale (reference: .lang-veil).
+function onLangClick(event: MouseEvent, to: string, target: Locale) {
+  if (target === props.locale || prefersReducedMotion()) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+  event.preventDefault()
+  langVeilOn.value = true
+  setTimeout(async () => {
+    await router.push(to)
+    setTimeout(() => { langVeilOn.value = false }, 60)
+  }, 280)
+}
 const isLoading = ref(true)
 let loadingFallbackTimer: ReturnType<typeof setTimeout> | undefined
 let loadingExitTimer: ReturnType<typeof setTimeout> | undefined
@@ -890,6 +910,22 @@ const stars = Array.from(
 .nh-langs-sep {
   text-align: center;
   width: 8px;
+}
+
+.lang-veil {
+  z-index: 2147483000;
+  background: var(--lang-veil-bg, #0b0b0b);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease-out;
+  position: fixed;
+  inset: 0;
+}
+
+.lang-veil.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.28s ease-in;
 }
 
 .nh-lang.is-active {

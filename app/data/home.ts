@@ -795,5 +795,95 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       labelTags: t.devopsInfra,
       artwork: { variant: 'radial-radar', accent: '#38bdf8' },
     },
+
+    // ======================== BUILD NOTES (quote-style tiles) ========================
+    // Quote-card layout from the reference, filled with real project facts from
+    // CASE_STUDIES and attributed to the author. These are NOT client testimonials.
+    {
+      id: 'c1-05',
+      column: 1,
+      order: 5,
+      kind: 'testimonial',
+      href: '?work=ssnlc',
+      workSlug: 'ssnlc',
+      labelName: 'SSNLC.IN',
+      labelTags: t.fullStackProd,
+      testimonialAccent: '#60aaff',
+      quote: isFr
+        ? 'Flux de demandes d’admission en ligne de bout en bout, relié à un tableau de bord d’administration.'
+        : 'Built an end-to-end online admissions inquiry workflow backed by an administrative management dashboard.',
+      companyMark: 'SSNLC.IN',
+      authorName: 'Abhay Jadhav',
+      authorRole: isFr ? 'Notes de build' : 'Build notes',
+    },
+    {
+      id: 'c2-15',
+      column: 2,
+      order: 15,
+      kind: 'testimonial',
+      href: '?work=kisanpool',
+      workSlug: 'kisanpool',
+      labelName: 'KisanPool',
+      labelTags: t.hackathonWinner,
+      testimonialAccent: '#34d399',
+      quote: isFr
+        ? 'Meilleure solution (Transport et Mobilité) au Smart Kopargaon Hackathon 2026.'
+        : 'Awarded Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026.',
+      companyMark: 'KisanPool',
+      authorName: 'Abhay Jadhav',
+      authorRole: isFr ? 'Notes de build' : 'Build notes',
+    },
+    {
+      id: 'c3-14',
+      column: 3,
+      order: 14,
+      kind: 'testimonial',
+      light: true,
+      href: '?work=interviewiq',
+      workSlug: 'interviewiq',
+      labelName: 'InterviewIQ.AI',
+      labelTags: t.aiFullStack,
+      testimonialAccent: '#818cf8',
+      quote: isFr
+        ? 'Analyse les CV en PDF avec les offres d’emploi pour adapter les tours d’entretien via les API Groq et Gemini.'
+        : 'Parses candidate resume PDFs alongside job descriptions to tailor contextual interview rounds via Groq and Gemini APIs.',
+      companyMark: 'InterviewIQ.AI',
+      authorName: 'Abhay Jadhav',
+      authorRole: isFr ? 'Notes de build' : 'Build notes',
+    },
+    {
+      id: 'c2-30',
+      column: 2,
+      order: 30,
+      kind: 'testimonial',
+      href: '?work=vps-infra',
+      workSlug: 'vps-infra',
+      labelName: 'Self-Hosted VPS',
+      labelTags: t.devopsInfra,
+      testimonialAccent: '#38bdf8',
+      quote: isFr
+        ? 'Déploiements de conteneurs et renouvellements SSL/TLS Let’s Encrypt automatisés sur des VPS Linux.'
+        : 'Automated container rollouts and Let’s Encrypt SSL/TLS certificate renewals on Linux VPS hosts.',
+      companyMark: 'VPS + Traefik',
+      authorName: 'Abhay Jadhav',
+      authorRole: isFr ? 'Notes de build' : 'Build notes',
+    },
+    {
+      id: 'c1-38',
+      column: 1,
+      order: 38,
+      kind: 'testimonial',
+      href: '?work=photostudio',
+      workSlug: 'photostudio',
+      labelName: 'Commercial Photo App',
+      labelTags: t.cloudMedia,
+      testimonialAccent: '#f59e0b',
+      quote: isFr
+        ? 'Téléversement de médias et indexation de galerie avec Cloud Firestore et Cloudflare R2.'
+        : 'Integrated media uploads and gallery indexing using Cloud Firestore and Cloudflare R2.',
+      companyMark: 'Firestore + R2',
+      authorName: 'Abhay Jadhav',
+      authorRole: isFr ? 'Notes de build' : 'Build notes',
+    },
   ]
 }
