@@ -947,7 +947,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       workSlug: 'vps-infra',
       labelName: 'Caddy & Vercel / Netlify',
       labelTags: t.devopsInfra,
-      artwork: { variant: 'glass-cards', accent: '#38bdf8', title: 'Zero-Downtime Deploys' },
+      artwork: { variant: 'glass-cards', accent: '#38bdf8', title: 'Static & Edge Deploys' },
     },
     {
       id: 'c3-34',

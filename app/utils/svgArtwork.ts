@@ -29,6 +29,7 @@ export function buildArtworkDataUri(art: MosaicArtwork, ratio?: string): string 
   const accent = art.accent || '#60aaff'
   const sec = art.secondary || accent
   const title = art.title ? esc(art.title) : ''
+  const upperTitle = art.title ? esc(art.title.toUpperCase()) : ''
 
   let body = ''
 
@@ -89,7 +90,7 @@ export function buildArtworkDataUri(art: MosaicArtwork, ratio?: string): string 
         <rect x="${w * 0.37}" y="${h * 0.16}" width="${w * 0.26}" height="${h * 0.68}" rx="10" fill="#151922" stroke="${accent}" stroke-opacity="0.42"/>
         <rect x="${w * 0.66}" y="${h * 0.16}" width="${w * 0.26}" height="${h * 0.68}" rx="10" fill="#13151a" stroke="#ffffff" stroke-opacity="0.08"/>
         <rect x="${w * 0.41}" y="${h * 0.34}" width="${w * 0.18}" height="${h * 0.28}" rx="8" fill="#161922" stroke="${accent}" stroke-opacity="0.4"/>
-        ${title ? `<text x="${w * 0.12}" y="${h * 0.28}" fill="#a1a1aa" font-family="monospace" font-size="15" letter-spacing="0.8">${title.toUpperCase()}</text>` : ''}
+        ${upperTitle ? `<text x="${w * 0.12}" y="${h * 0.28}" fill="#a1a1aa" font-family="monospace" font-size="15" letter-spacing="0.8">${upperTitle}</text>` : ''}
       `
       break
 
@@ -199,7 +200,7 @@ export function buildArtworkDataUri(art: MosaicArtwork, ratio?: string): string 
           const sx = w * 0.12 + i * (w * 0.155)
           return `<rect x="${sx}" y="${h * 0.57}" width="${w * 0.12}" height="${h * 0.25}" rx="6" fill="#18181b" fill-opacity="${(0.14 + i * 0.08).toFixed(2)}"/>`
         }).join('')}
-        ${title ? `<text x="${w * 0.72}" y="${h * 0.3}" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="16" font-weight="600">${title.toUpperCase()}</text>` : ''}
+        ${upperTitle ? `<text x="${w * 0.72}" y="${h * 0.3}" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="16" font-weight="600">${upperTitle}</text>` : ''}
       `
       break
 

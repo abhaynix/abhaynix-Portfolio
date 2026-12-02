@@ -213,7 +213,6 @@
                   "
                   :alt="cell.excerpt || cell.labelName"
                   class="image-card-img is-visible"
-                  loading="lazy"
                   decoding="async"
                 />
               </div>
@@ -257,7 +256,6 @@
                 :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
                 alt=""
                 aria-hidden="true"
-                loading="lazy"
                 decoding="async"
               />
               <img
@@ -265,7 +263,6 @@
                 :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
                 :alt="cell.labelName"
                 class="image-card-img is-visible"
-                loading="lazy"
                 decoding="async"
               />
               <span class="media-hover-label" aria-hidden="true">
@@ -296,7 +293,6 @@
                 :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
                 alt=""
                 aria-hidden="true"
-                loading="lazy"
                 decoding="async"
               />
               <img
@@ -304,7 +300,6 @@
                 :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
                 :alt="cell.labelName"
                 class="image-card-img is-visible"
-                loading="lazy"
                 decoding="async"
               />
               <span class="media-hover-label has-no-arrow" aria-hidden="true">
@@ -316,23 +311,6 @@
           </div>
         </div>
       </nav>
-
-      <section
-        class="nh-tech-stack"
-        aria-labelledby="nh-tech-stack-title"
-        :inert="Boolean(activeStudy || focusedTile)"
-        :aria-hidden="Boolean(activeStudy || focusedTile)"
-      >
-        <h2 id="nh-tech-stack-title">{{ locale === 'fr' ? 'Stack technique' : 'Tech Stack' }}</h2>
-        <img
-          src="https://skillicons.dev/icons?i=ts,js,python,react,nextjs,nodejs,express,mongodb,postgres,devto,docker,tailwind,linux,git"
-          alt="TypeScript, JavaScript, Python, React, Next.js, Node.js, Express, MongoDB, PostgreSQL, Dev.to, Docker, Tailwind CSS, Linux, and Git"
-          width="672"
-          height="48"
-          loading="lazy"
-          decoding="async"
-        />
-      </section>
 
       <!-- Case Study Lightbox Modal -->
       <div
@@ -1211,11 +1189,47 @@ const stars = [
   letter-spacing: -0.04em;
 }
 
-.nh-tech-stack img {
-  display: block;
-  width: min(672px, 100%);
-  height: auto;
-  margin-inline: auto;
+.nh-tech-grid {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 36px;
+  text-align: left;
+}
+
+.nh-tech-group dt {
+  margin-bottom: 10px;
+  color: var(--color-text-muted);
+  font-family: var(--font-geist-mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.nh-tech-group dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.nh-tech-group dd span {
+  padding: 6px 9px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 6px;
+  background: var(--color-surface-card);
+  color: var(--color-text-soft);
+  font-family: var(--font-geist-mono);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+@media (max-width: 420px) {
+  .nh-tech-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
 }
 
 .nh-mosaic-column {
@@ -1480,11 +1494,6 @@ const stars = [
   .nh-mosaic-cell:hover > .entry {
     border-color: var(--color-phosphor-30);
     transform: translateY(-2px);
-  }
-  .image-card:hover .image-card-img,
-  .entry:hover .image-card-img {
-    transform: scale(1.028);
-    filter: brightness(1.04);
   }
   .entry:hover .entry-kind {
     color: var(--color-accent);

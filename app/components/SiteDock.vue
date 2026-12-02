@@ -35,7 +35,7 @@
             <div v-if="msg.role === 'user'">{{ msg.text }}</div>
             <div v-else class="sd-answer">
               <template v-for="(block, blockIndex) in formatAnswer(msg.text)" :key="blockIndex">
-                <h4 v-if="block.type === 'heading'">{{ block.parts[0]?.text }}</h4>
+                <p v-if="block.type === 'heading'" class="sd-answer-heading">{{ block.parts[0]?.text }}</p>
                 <ul v-else-if="block.type === 'list'">
                   <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
                     <template v-for="(part, partIndex) in item" :key="partIndex">
@@ -883,7 +883,7 @@ onBeforeUnmount(() => {
   margin: 4px 0 0;
 }
 
-.sd-answer h4 {
+.sd-answer .sd-answer-heading {
   margin: 8px 0 2px;
   font-size: inherit;
   font-weight: 600;
