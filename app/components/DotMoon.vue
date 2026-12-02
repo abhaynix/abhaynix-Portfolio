@@ -527,9 +527,9 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
   return s
 }
 
-function linkProgram(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string): WebGLProgram | null {
-  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc)
-  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc)
+function linkProgram(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string, precisionHeader: string): WebGLProgram | null {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, `${precisionHeader}\n${vsSrc}`)
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, `${precisionHeader}\n${fsSrc}`)
   if (!vs || !fs) {
     if (vs) gl.deleteShader(vs)
     if (fs) gl.deleteShader(fs)
@@ -586,7 +586,219 @@ function buildRingVertexArray(): { data: Float32Array; backCount: number; frontC
   }
 }
 
+const DISK_VS = `
+  attribute vec2 aQuad;
+  uniform vec2 uCenter;
+  uniform float uRadius;
+  uniform vec2 uResolution;
+  varying vec2 vLocal;
+  void main() {
+    float halfSize = uRadius + 6.0;
+    vLocal = aQuad * halfSize;
+    vec2 px = uCenter + vLocal;
+    gl_Position = vec4((px.x / uResolution.x) * 2.0 - 1.0, 1.0 - (px.y / uResolution.y) * 2.0, 0.0, 1.0);
+  }
+`
+const DISK_FS = `
+  uniform float uRadius;
+  varying vec2 vLocal;
+  void main() {
+    float d = length(vLocal);
+    float diskA = smoothstep(uRadius + 0.65, uRadius - 0.85, d);
+    float glowDist = max(0.0, d - (uRadius - 0.5));
+    float glowA = exp(-glowDist * 0.52) * 0.18 * (1.0 - diskA);
+    vec3 diskCol = vec3(6.0, 8.0, 13.0) / 255.0;
+    vec3 glowCol = vec3(96.0, 170.0, 255.0) / 255.0;
+    vec3 col = diskCol * diskA + glowCol * glowA;
+    float outA = clamp(diskA + glowA, 0.0, 1.0);
+    if (outA <= 0.001) discard;
+    gl_FragColor = vec4(col, outA);
+  }
+`
+
+const DOTS_VS = `
+  attribute vec3 aPos;
+  attribute vec3 aNorm;
+  attribute float aAlbedo;
+  uniform vec2 uCenter;
+  uniform float uRadius;
+  uniform vec2 uResolution;
+  uniform float uPxScale;
+  uniform float uCosY;
+  uniform float uSinY;
+  uniform float uCosP;
+  uniform float uSinP;
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpan;
+  varying float vBoxSize;
+  varying vec2 vCenterOffset;
+  void main() {
+    float x1 = aPos.x * uCosY - aPos.z * uSinY;
+    float z1 = aPos.x * uSinY + aPos.z * uCosY;
+    float y2 = aPos.y * uCosP - z1 * uSinP;
+    float z2 = aPos.y * uSinP + z1 * uCosP;
+    if (z2 <= -0.02) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      gl_PointSize = 0.0;
+      vAlpha = 0.0;
+      return;
+    }
+    float nx1 = aNorm.x * uCosY - aNorm.z * uSinY;
+    float nz1 = aNorm.x * uSinY + aNorm.z * uCosY;
+    float ny2 = aNorm.y * uCosP - nz1 * uSinP;
+    float nz2 = aNorm.y * uSinP + nz1 * uCosP;
+    float ndotl = max(0.0, nx1 * -0.58 + ny2 * -0.46 + nz2 * 0.67);
+    float omz = max(0.0, 1.0 - z2);
+    float rim = omz * omz * 0.24;
+    float lit = ndotl > 0.0 ? pow(ndotl, 0.72) * 1.24 + 0.025 : 0.025;
+    float intensity = clamp(lit * aAlbedo + rim * (ndotl + 0.22), 0.0, 1.0);
+    if (intensity < 0.04) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      gl_PointSize = 0.0;
+      vAlpha = 0.0;
+      return;
+    }
+    float bucket = floor(min(31.0, intensity * 32.0));
+    float bi = (bucket + 0.5) / 32.0;
+    vColor = vec3(142.0 + bi * 102.0, 194.0 + bi * 56.0, 240.0 + bi * 15.0) / 255.0;
+    vAlpha = min(1.0, 0.2 + bi * 0.88);
+    float dotR = (0.32 + intensity * 0.62) * uPxScale;
+    vSpan = dotR + 0.55;
+    vBoxSize = ceil(vSpan * 2.0);
+    vCenterOffset = vec2(x1 * uRadius, y2 * uRadius);
+    float px = uCenter.x + vCenterOffset.x;
+    float py = uCenter.y + vCenterOffset.y;
+    gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
+    gl_PointSize = vBoxSize;
+  }
+`
+const DOTS_FS = `
+  uniform float uRadius;
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpan;
+  varying float vBoxSize;
+  varying vec2 vCenterOffset;
+  void main() {
+    if (vAlpha <= 0.0) discard;
+    vec2 p = (gl_PointCoord - 0.5) * vBoxSize;
+    float distFromCenter = length(vCenterOffset + p);
+    if (distFromCenter > uRadius - 0.35) discard;
+    float cov = 1.0 - dot(p, p) / (vSpan * vSpan);
+    if (cov <= 0.0) discard;
+    float a = vAlpha * cov;
+    gl_FragColor = vec4(vColor * a, a);
+  }
+`
+
+const RING_VS = `
+  attribute vec3 aRing;
+  attribute vec4 aColor;
+  uniform vec2 uCenter;
+  uniform float uRadius;
+  uniform float uRx;
+  uniform float uRy;
+  uniform float uCosT;
+  uniform float uSinT;
+  uniform vec2 uResolution;
+  uniform float uPxScale;
+  varying vec4 vColor;
+  varying float vDotR;
+  varying float vBoxSize;
+  void main() {
+    float rx = aRing.x * uRx;
+    float ry = aRing.y * uRy;
+    float px = uCenter.x + rx * uCosT - ry * uSinT;
+    float py = uCenter.y + uRadius * 0.04 + rx * uSinT + ry * uCosT;
+    vDotR = aRing.z * uPxScale;
+    vBoxSize = ceil((vDotR + 0.8) * 2.0);
+    vColor = aColor;
+    gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
+    gl_PointSize = vBoxSize;
+  }
+`
+const RING_FS = `
+  varying vec4 vColor;
+  varying float vDotR;
+  varying float vBoxSize;
+  void main() {
+    float d = length((gl_PointCoord - 0.5) * vBoxSize);
+    float a = smoothstep(vDotR + 0.45, max(0.0, vDotR - 0.45), d) * vColor.a;
+    if (a <= 0.002) discard;
+    gl_FragColor = vec4(vColor.rgb * a, a);
+  }
+`
+
+const SAT_VS = `
+  attribute float aMode;
+  uniform vec2 uPos;
+  uniform vec2 uResolution;
+  uniform float uPxScale;
+  varying float vMode;
+  varying float vBoxSize;
+  void main() {
+    vMode = aMode;
+    float r = aMode < 0.5 ? 14.5 * uPxScale : 7.5 * uPxScale;
+    vBoxSize = ceil(r * 2.0);
+    gl_Position = vec4((uPos.x / uResolution.x) * 2.0 - 1.0, 1.0 - (uPos.y / uResolution.y) * 2.0, 0.0, 1.0);
+    gl_PointSize = vBoxSize;
+  }
+`
+const SAT_FS = `
+  uniform float uPxScale;
+  varying float vMode;
+  varying float vBoxSize;
+  void main() {
+    float d = length((gl_PointCoord - 0.5) * vBoxSize);
+    if (vMode < 0.5) {
+      float halo = exp(-d / (4.5 * uPxScale)) * 0.65;
+      float core = smoothstep(3.3 * uPxScale, 2.5 * uPxScale, d);
+      vec3 col = mix(vec3(120.0, 190.0, 255.0) / 255.0, vec3(234.0, 246.0, 255.0) / 255.0, core);
+      float a = clamp(max(halo, core), 0.0, 1.0);
+      if (a <= 0.005) discard;
+      gl_FragColor = vec4(col * a, a);
+    } else {
+      float ringR = 6.2 * uPxScale;
+      float halfW = 0.55 * uPxScale;
+      float a = smoothstep(halfW + 0.6, max(0.0, halfW - 0.2), abs(d - ringR)) * 0.35;
+      if (a <= 0.002) discard;
+      vec3 col = vec3(155.0, 206.0, 255.0) / 255.0;
+      gl_FragColor = vec4(col * a, a);
+    }
+  }
+`
+
+function getMatchingShaderPrecision(gl: WebGLRenderingContext): string {
+  const fragHigh = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)
+  const vertHigh = gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT)
+  if (fragHigh && fragHigh.precision > 0 && vertHigh && vertHigh.precision > 0) {
+    return 'precision highp float;'
+  }
+  return 'precision mediump float;'
+}
+
+function canLinkAllWebGLPrograms(): boolean {
+  const probe = document.createElement('canvas')
+  const gl = probe.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true })
+  if (!gl) return false
+  const precision = getMatchingShaderPrecision(gl)
+  const p1 = linkProgram(gl, DISK_VS, DISK_FS, precision)
+  const p2 = linkProgram(gl, DOTS_VS, DOTS_FS, precision)
+  const p3 = linkProgram(gl, RING_VS, RING_FS, precision)
+  const p4 = linkProgram(gl, SAT_VS, SAT_FS, precision)
+  const ok = Boolean(p1 && p2 && p3 && p4)
+  if (p1) gl.deleteProgram(p1)
+  if (p2) gl.deleteProgram(p2)
+  if (p3) gl.deleteProgram(p3)
+  if (p4) gl.deleteProgram(p4)
+  return ok
+}
+
 function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
+  // Probe on a scratch canvas first so a failed WebGL setup never locks the live canvas away from 2D fallback
+  if (!canLinkAllWebGLPrograms()) return null
+
   const gl = canvas.getContext('webgl', {
     alpha: true,
     antialias: true,
@@ -597,205 +809,11 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
   })
   if (!gl) return null
 
-  const diskProg = linkProgram(
-    gl,
-    `
-    attribute vec2 aQuad;
-    uniform vec2 uCenter;
-    uniform float uRadius;
-    uniform vec2 uResolution;
-    varying vec2 vLocal;
-    void main() {
-      float halfSize = uRadius + 6.0;
-      vLocal = aQuad * halfSize;
-      vec2 px = uCenter + vLocal;
-      gl_Position = vec4((px / uResolution) * 2.0 - 1.0, 0.0, 1.0);
-      vLocal.y = -vLocal.y;
-    }
-    `,
-    `
-    precision mediump float;
-    uniform float uRadius;
-    varying vec2 vLocal;
-    void main() {
-      float d = length(vLocal);
-      float diskA = smoothstep(uRadius + 0.65, uRadius - 0.85, d);
-      float glowDist = max(0.0, d - (uRadius - 0.5));
-      float glowA = exp(-glowDist * 0.52) * 0.18 * (1.0 - diskA);
-      vec3 diskCol = vec3(6.0, 8.0, 13.0) / 255.0;
-      vec3 glowCol = vec3(96.0, 170.0, 255.0) / 255.0;
-      vec3 col = diskCol * diskA + glowCol * glowA;
-      float outA = clamp(diskA + glowA, 0.0, 1.0);
-      if (outA <= 0.001) discard;
-      gl_FragColor = vec4(col, outA);
-    }
-    `,
-  )
-
-  const dotsProg = linkProgram(
-    gl,
-    `
-    attribute vec3 aPos;
-    attribute vec3 aNorm;
-    attribute float aAlbedo;
-    uniform vec2 uCenter;
-    uniform float uRadius;
-    uniform vec2 uResolution;
-    uniform float uPxScale;
-    uniform float uCosY;
-    uniform float uSinY;
-    uniform float uCosP;
-    uniform float uSinP;
-    varying vec3 vColor;
-    varying float vAlpha;
-    varying float vSpan;
-    varying float vBoxSize;
-    varying vec2 vCenterOffset;
-    void main() {
-      float x1 = aPos.x * uCosY - aPos.z * uSinY;
-      float z1 = aPos.x * uSinY + aPos.z * uCosY;
-      float y2 = aPos.y * uCosP - z1 * uSinP;
-      float z2 = aPos.y * uSinP + z1 * uCosP;
-      if (z2 <= -0.02) {
-        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-        gl_PointSize = 0.0;
-        vAlpha = 0.0;
-        return;
-      }
-      float nx1 = aNorm.x * uCosY - aNorm.z * uSinY;
-      float nz1 = aNorm.x * uSinY + aNorm.z * uCosY;
-      float ny2 = aNorm.y * uCosP - nz1 * uSinP;
-      float nz2 = aNorm.y * uSinP + nz1 * uCosP;
-      float ndotl = max(0.0, nx1 * -0.58 + ny2 * -0.46 + nz2 * 0.67);
-      float omz = max(0.0, 1.0 - z2);
-      float rim = omz * omz * 0.24;
-      float lit = ndotl > 0.0 ? pow(ndotl, 0.72) * 1.24 + 0.025 : 0.025;
-      float intensity = clamp(lit * aAlbedo + rim * (ndotl + 0.22), 0.0, 1.0);
-      if (intensity < 0.04) {
-        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-        gl_PointSize = 0.0;
-        vAlpha = 0.0;
-        return;
-      }
-      float bucket = floor(min(31.0, intensity * 32.0));
-      float bi = (bucket + 0.5) / 32.0;
-      vColor = vec3(142.0 + bi * 102.0, 194.0 + bi * 56.0, 240.0 + bi * 15.0) / 255.0;
-      vAlpha = min(1.0, 0.2 + bi * 0.88);
-      float dotR = (0.32 + intensity * 0.62) * uPxScale;
-      vSpan = dotR + 0.55;
-      vBoxSize = ceil(vSpan * 2.0);
-      vCenterOffset = vec2(x1 * uRadius, y2 * uRadius);
-      float px = uCenter.x + vCenterOffset.x;
-      float py = uCenter.y + vCenterOffset.y;
-      gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
-      gl_PointSize = vBoxSize;
-    }
-    `,
-    `
-    precision mediump float;
-    uniform float uRadius;
-    varying vec3 vColor;
-    varying float vAlpha;
-    varying float vSpan;
-    varying float vBoxSize;
-    varying vec2 vCenterOffset;
-    void main() {
-      if (vAlpha <= 0.0) discard;
-      vec2 p = (gl_PointCoord - 0.5) * vBoxSize;
-      float distFromCenter = length(vCenterOffset + p);
-      if (distFromCenter > uRadius - 0.35) discard;
-      float cov = 1.0 - dot(p, p) / (vSpan * vSpan);
-      if (cov <= 0.0) discard;
-      float a = vAlpha * cov;
-      gl_FragColor = vec4(vColor * a, a);
-    }
-    `,
-  )
-
-  const ringProg = linkProgram(
-    gl,
-    `
-    attribute vec3 aRing;
-    attribute vec4 aColor;
-    uniform vec2 uCenter;
-    uniform float uRadius;
-    uniform float uRx;
-    uniform float uRy;
-    uniform float uCosT;
-    uniform float uSinT;
-    uniform vec2 uResolution;
-    uniform float uPxScale;
-    varying vec4 vColor;
-    varying float vDotR;
-    varying float vBoxSize;
-    void main() {
-      float rx = aRing.x * uRx;
-      float ry = aRing.y * uRy;
-      float px = uCenter.x + rx * uCosT - ry * uSinT;
-      float py = uCenter.y + uRadius * 0.04 + rx * uSinT + ry * uCosT;
-      vDotR = aRing.z * uPxScale;
-      vBoxSize = ceil((vDotR + 0.8) * 2.0);
-      vColor = aColor;
-      gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
-      gl_PointSize = vBoxSize;
-    }
-    `,
-    `
-    precision mediump float;
-    varying vec4 vColor;
-    varying float vDotR;
-    varying float vBoxSize;
-    void main() {
-      float d = length((gl_PointCoord - 0.5) * vBoxSize);
-      float a = smoothstep(vDotR + 0.45, max(0.0, vDotR - 0.45), d) * vColor.a;
-      if (a <= 0.002) discard;
-      gl_FragColor = vec4(vColor.rgb * a, a);
-    }
-    `,
-  )
-
-  const satProg = linkProgram(
-    gl,
-    `
-    attribute float aMode;
-    uniform vec2 uPos;
-    uniform vec2 uResolution;
-    uniform float uPxScale;
-    varying float vMode;
-    varying float vBoxSize;
-    void main() {
-      vMode = aMode;
-      float r = aMode < 0.5 ? 14.5 * uPxScale : 7.5 * uPxScale;
-      vBoxSize = ceil(r * 2.0);
-      gl_Position = vec4((uPos.x / uResolution.x) * 2.0 - 1.0, 1.0 - (uPos.y / uResolution.y) * 2.0, 0.0, 1.0);
-      gl_PointSize = vBoxSize;
-    }
-    `,
-    `
-    precision mediump float;
-    uniform float uPxScale;
-    varying float vMode;
-    varying float vBoxSize;
-    void main() {
-      float d = length((gl_PointCoord - 0.5) * vBoxSize);
-      if (vMode < 0.5) {
-        float halo = exp(-d / (4.5 * uPxScale)) * 0.65;
-        float core = smoothstep(3.3 * uPxScale, 2.5 * uPxScale, d);
-        vec3 col = mix(vec3(120.0, 190.0, 255.0) / 255.0, vec3(234.0, 246.0, 255.0) / 255.0, core);
-        float a = clamp(max(halo, core), 0.0, 1.0);
-        if (a <= 0.005) discard;
-        gl_FragColor = vec4(col * a, a);
-      } else {
-        float ringR = 6.2 * uPxScale;
-        float halfW = 0.55 * uPxScale;
-        float a = smoothstep(halfW + 0.6, max(0.0, halfW - 0.2), abs(d - ringR)) * 0.35;
-        if (a <= 0.002) discard;
-        vec3 col = vec3(155.0, 206.0, 255.0) / 255.0;
-        gl_FragColor = vec4(col * a, a);
-      }
-    }
-    `,
-  )
+  const precision = getMatchingShaderPrecision(gl)
+  const diskProg = linkProgram(gl, DISK_VS, DISK_FS, precision)
+  const dotsProg = linkProgram(gl, DOTS_VS, DOTS_FS, precision)
+  const ringProg = linkProgram(gl, RING_VS, RING_FS, precision)
+  const satProg = linkProgram(gl, SAT_VS, SAT_FS, precision)
 
   if (!diskProg || !dotsProg || !ringProg || !satProg) {
     if (diskProg) gl.deleteProgram(diskProg)
