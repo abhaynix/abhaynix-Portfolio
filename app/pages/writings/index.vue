@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { getWritings } from '~/data/portfolio'
+import { getWritings } from '~/data/writings'
 import { createEntranceContext } from '~/utils/motion'
 
 const list = Object.values(getWritings('en'))
@@ -70,19 +70,30 @@ useHead({
   right: 24px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-family: var(--font-geist-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-placeholder);
 }
 
 .sub-langs {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
 .sub-link {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
   color: var(--color-text-dim);
   text-decoration: none;
+}
+
+.sub-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .sub-link.is-active,

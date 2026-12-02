@@ -8,7 +8,6 @@ import { useRoute } from 'vue-router'
 import {
   destroySmoothScroll,
   initSmoothScroll,
-  refreshScrollTriggers,
   resumeSmoothScroll,
   scrollToTarget,
 } from '~/utils/motion'
@@ -25,9 +24,6 @@ watch(
     resumeSmoothScroll()
     await nextTick()
     scrollToTarget(0, { immediate: true })
-    setTimeout(() => {
-      refreshScrollTriggers()
-    }, 60)
   },
 )
 

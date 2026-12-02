@@ -79,18 +79,11 @@
 
           <figure v-if="sec.media" class="wra-media">
             <img
-              v-if="sec.media.tag === 'video'"
               class="wra-media-asset"
-              :src="buildArtworkDataUri({ variant: sec.media.variant, accent: sec.media.accent, title: sec.media.caption }, '16 / 9')"
+              :src="getArtworkPath({ variant: sec.media.variant, accent: sec.media.accent, title: sec.media.caption }, '16 / 9')"
               :alt="sec.media.caption"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              v-else
-              class="wra-media-asset"
-              :src="buildArtworkDataUri({ variant: sec.media.variant, accent: sec.media.accent, title: sec.media.caption }, '16 / 9')"
-              :alt="sec.media.caption"
+              width="800"
+              height="450"
               loading="lazy"
               decoding="async"
             />
@@ -138,8 +131,9 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { getWritings, type Locale } from '~/data/portfolio'
-import { buildArtworkDataUri } from '~/utils/svgArtwork'
+import type { Locale } from '~/data/types'
+import { getWritings } from '~/data/writings'
+import { getArtworkPath } from '~/utils/artworkRef'
 import { createEntranceContext, scrollToTarget } from '~/utils/motion'
 
 const props = defineProps<{

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { NuxtError } from '#app'
-import { SITE_META } from '~/data/portfolio'
 
 const props = defineProps<{ error: NuxtError }>()
 const route = useRoute()
@@ -25,7 +24,7 @@ function returnHome() {
   <div class="nf-root">
     <main class="nf-page">
       <NuxtLink :to="homePath" class="nf-brand">
-        {{ SITE_META[locale].designerName }}
+        Abhay Jadhav
       </NuxtLink>
 
       <section class="nf-message" aria-labelledby="nf-title">

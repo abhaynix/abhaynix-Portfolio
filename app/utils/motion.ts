@@ -1,57 +1,89 @@
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
+import type Lenis from 'lenis'
 
-let pluginRegistered = false
 let lenisInstance: Lenis | null = null
-let tickerCallback: ((time: number) => void) | null = null
+let lenisRafId = 0
+let lenisPaused = false
+let idleInitHandle: number | null = null
+let initCanceled = false
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined') return true
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-export function getGsap() {
-  if (typeof window !== 'undefined' && !pluginRegistered) {
-    gsap.registerPlugin(ScrollTrigger)
-    pluginRegistered = true
+function runLenisRaf(time: number): void {
+  if (!lenisInstance || lenisPaused) {
+    lenisRafId = 0
+    return
   }
-  return { gsap, ScrollTrigger }
+  lenisInstance.raf(time)
+  lenisRafId = requestAnimationFrame(runLenisRaf)
+}
+
+function startLenisRaf(): void {
+  if (!lenisInstance || lenisPaused || lenisRafId) return
+  lenisRafId = requestAnimationFrame(runLenisRaf)
+}
+
+function stopLenisRaf(): void {
+  if (lenisRafId) {
+    cancelAnimationFrame(lenisRafId)
+    lenisRafId = 0
+  }
 }
 
 /**
- * Initializes Lenis smooth scrolling and binds it to GSAP's ticker and ScrollTrigger.
+ * Lazily initializes Lenis smooth wheel scrolling on fine-pointer desktop devices
+ * after idle so mobile and initial hydration pay zero JS or rAF cost.
  */
-export function initSmoothScroll(): Lenis | null {
+export function initSmoothScroll(): null {
   if (typeof window === 'undefined' || prefersReducedMotion()) return null
-  if (lenisInstance) return lenisInstance
+  if (lenisInstance || idleInitHandle !== null) return null
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return null
 
-  const { gsap: g, ScrollTrigger: st } = getGsap()
-  const lenis = new Lenis({
-    lerp: 0.085,
-    smoothWheel: true,
-    wheelMultiplier: 0.95,
-    touchMultiplier: 1.4,
-  })
-
-  lenis.on('scroll', st.update)
-
-  tickerCallback = (time: number) => {
-    lenis.raf(time * 1000)
+  initCanceled = false
+  const boot = async () => {
+    idleInitHandle = null
+    if (initCanceled || lenisInstance || prefersReducedMotion()) return
+    try {
+      const { default: LenisCtor } = await import('lenis')
+      if (initCanceled || lenisInstance) return
+      lenisInstance = new LenisCtor({
+        lerp: 0.085,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.4,
+      })
+      if (!lenisPaused) startLenisRaf()
+    } catch {
+      // Ignore lazy-load failures and fall back to native browser scrolling.
+    }
   }
-  g.ticker.add(tickerCallback)
-  g.ticker.lagSmoothing(0)
 
-  lenisInstance = lenis
-  return lenis
+  if ('requestIdleCallback' in window) {
+    idleInitHandle = window.requestIdleCallback(() => {
+      void boot()
+    }, { timeout: 1200 })
+  } else {
+    idleInitHandle = window.setTimeout(() => {
+      void boot()
+    }, 250)
+  }
+
+  return null
 }
 
 export function destroySmoothScroll(): void {
-  if (tickerCallback) {
-    const { gsap: g } = getGsap()
-    g.ticker.remove(tickerCallback)
-    tickerCallback = null
+  initCanceled = true
+  if (idleInitHandle !== null && typeof window !== 'undefined') {
+    if ('cancelIdleCallback' in window) {
+      window.cancelIdleCallback(idleInitHandle)
+    } else {
+      clearTimeout(idleInitHandle)
+    }
+    idleInitHandle = null
   }
+  stopLenisRaf()
   if (lenisInstance) {
     lenisInstance.destroy()
     lenisInstance = null
@@ -59,11 +91,15 @@ export function destroySmoothScroll(): void {
 }
 
 export function pauseSmoothScroll(): void {
+  lenisPaused = true
+  stopLenisRaf()
   lenisInstance?.stop()
 }
 
 export function resumeSmoothScroll(): void {
+  lenisPaused = false
   lenisInstance?.start()
+  startLenisRaf()
 }
 
 export function scrollToTarget(
@@ -79,51 +115,61 @@ export function scrollToTarget(
     return
   }
 
+  const behavior = options.immediate || prefersReducedMotion() ? 'auto' : 'smooth'
   if (typeof target === 'number') {
-    window.scrollTo({ top: target, behavior: options.immediate ? 'auto' : 'smooth' })
-  } else if (typeof target === 'string') {
-    document.querySelector(target)?.scrollIntoView({ behavior: options.immediate ? 'auto' : 'smooth' })
+    window.scrollTo({ top: target + (options.offset ?? 0), behavior })
   } else {
-    target.scrollIntoView({ behavior: options.immediate ? 'auto' : 'smooth' })
+    const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target
+    if (!el) return
+    if (options.offset) {
+      const top = el.getBoundingClientRect().top + window.scrollY + options.offset
+      window.scrollTo({ top, behavior })
+    } else {
+      el.scrollIntoView({ behavior })
+    }
   }
 }
 
 export function refreshScrollTriggers(): void {
-  if (typeof window === 'undefined') return
-  const { ScrollTrigger: st } = getGsap()
-  st.refresh()
+  // Native IntersectionObserver and passive scroll listeners self-update without GSAP ScrollTrigger.
 }
 
 /**
- * Runs a staggered GSAP entrance animation on matching elements inside `root`,
- * returning a cleanup function for `onBeforeUnmount`.
+ * Runs a lightweight Web Animations API entrance micro-motion on matching elements
+ * without hiding already-painted SSR content.
  */
 export function createEntranceContext(
   root: HTMLElement | null,
   targets: string,
   options: { y?: number; duration?: number; stagger?: number; delay?: number } = {},
 ): () => void {
-  if (!root || prefersReducedMotion()) return () => {}
-  const { gsap: g } = getGsap()
-  const { y = 18, duration = 0.65, stagger = 0.06, delay = 0.04 } = options
+  if (!root || prefersReducedMotion() || typeof Element === 'undefined' || !Element.prototype.animate) {
+    return () => {}
+  }
+  const { y = 12, duration = 0.5, stagger = 0.05, delay = 0.02 } = options
+  const els = Array.from(root.querySelectorAll<HTMLElement>(targets))
+  if (!els.length) return () => {}
 
-  const ctx = g.context(() => {
-    const els = root.querySelectorAll(targets)
-    if (!els.length) return
-    g.fromTo(
-      els,
-      { autoAlpha: 0, y },
+  const animations: Animation[] = []
+  els.forEach((el, idx) => {
+    const anim = el.animate(
+      [
+        { transform: `translate3d(0, ${Math.min(y, 14)}px, 0)`, opacity: 0.92 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+      ],
       {
-        autoAlpha: 1,
-        y: 0,
-        duration,
-        stagger,
-        delay,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,visibility',
+        duration: duration * 1000,
+        delay: (delay + idx * stagger) * 1000,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'backwards',
       },
     )
-  }, root)
+    animations.push(anim)
+  })
 
-  return () => ctx.revert()
+  return () => {
+    for (const anim of animations) {
+      anim.cancel()
+    }
+  }
 }

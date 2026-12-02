@@ -270,19 +270,17 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { SITE_META, type Locale } from '~/data/portfolio'
+import { DOCK_META } from '~/data/dock'
+import type { Locale } from '~/data/types'
 import { copyText } from '~/utils/clipboard.mjs'
 import { formatAnswer } from '~/utils/format-answer.mjs'
-import { getGsap, prefersReducedMotion } from '~/utils/motion'
-
-let revertDockGsap: (() => void) | null = null
 
 const props = defineProps<{
   locale: Locale
   activeTab?: 'works' | 'about' | 'services' | 'none'
 }>()
 
-const meta = computed(() => SITE_META[props.locale].dock)
+const meta = computed(() => DOCK_META[props.locale])
 
 const dockRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -309,17 +307,6 @@ async function openAsk() {
   contactOpen.value = false
   askOpen.value = true
   await nextTick()
-  if (!prefersReducedMotion() && dockRef.value) {
-    const panel = dockRef.value.querySelector('.sd-prompt')
-    if (panel) {
-      const { gsap } = getGsap()
-      gsap.fromTo(
-        panel,
-        { autoAlpha: 0, y: 12, scale: 0.96 },
-        { autoAlpha: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
-      )
-    }
-  }
   inputRef.value?.focus()
 }
 
@@ -359,15 +346,6 @@ async function submitQuestion() {
   } finally {
     isThinking.value = false
   }
-  await nextTick()
-  if (!prefersReducedMotion() && dockRef.value) {
-    const turns = dockRef.value.querySelectorAll('.sd-turn')
-    const lastTwo = Array.from(turns).slice(-2)
-    if (lastTwo.length) {
-      const { gsap } = getGsap()
-      gsap.fromTo(lastTwo, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity,visibility' })
-    }
-  }
 }
 
 async function copyEmail() {
@@ -395,22 +373,9 @@ function onKeyDown(e: KeyboardEvent) {
 onMounted(() => {
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKeyDown)
-
-  if (dockRef.value && !prefersReducedMotion()) {
-    const { gsap } = getGsap()
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.sd-row',
-        { autoAlpha: 0, y: 20 },
-        { autoAlpha: 1, y: 0, duration: 0.65, delay: 0.25, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
-      )
-    }, dockRef.value)
-    revertDockGsap = () => ctx.revert()
-  }
 })
 
 onBeforeUnmount(() => {
-  if (revertDockGsap) revertDockGsap()
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKeyDown)
 })
@@ -723,7 +688,7 @@ onBeforeUnmount(() => {
 
 .sd-copy-error {
   color: var(--color-status-error);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
 }
 
@@ -803,12 +768,35 @@ onBeforeUnmount(() => {
   filter: none;
 }
 
+@keyframes sd-prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sd-turn-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .sd-prompt {
   box-sizing: border-box;
   width: min(520px, 100%);
   border-radius: 24px;
   flex-direction: column;
   display: flex;
+  animation: sd-prompt-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sd-chat {
@@ -863,6 +851,7 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
+  animation: sd-turn-in 0.24s ease-out;
 }
 
 .sd-turn.is-user {
@@ -970,6 +959,10 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sd-prompt,
+  .sd-turn {
+    animation: none;
+  }
   .sd-drawer,
   .sd-links,
   .sd-ask,

@@ -5,7 +5,8 @@ const SYSTEM_INSTRUCTIONS = {
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
-  if (!config.geminiApiKey) {
+  const geminiApiKey = config.geminiApiKey || process.env.NUXT_GEMINI_API_KEY || process.env.GEMINI_API || ''
+  if (!geminiApiKey) {
     throw createError({ statusCode: 503, statusMessage: 'Chat is not configured' })
   }
 
@@ -27,7 +28,7 @@ export default defineEventHandler(async (event) => {
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
-        headers: { 'x-goog-api-key': config.geminiApiKey },
+        headers: { 'x-goog-api-key': geminiApiKey },
         body: {
           systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTIONS[body.locale as keyof typeof SYSTEM_INSTRUCTIONS] }] },
           contents: messages.map((message: { role: string; content: string }) => ({

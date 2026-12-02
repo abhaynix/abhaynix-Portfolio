@@ -5,6 +5,7 @@
       class="nh-moon__canvas"
       width="1124"
       height="788"
+      :style="canvasTransformStyle"
     />
     <div
       class="nh-moon__grab"
@@ -15,49 +16,48 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { getGsap, prefersReducedMotion } from '~/utils/motion'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { prefersReducedMotion } from '~/utils/motion'
 
 const moonRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const dragging = ref(false)
+const parallaxX = ref(0)
+const parallaxY = ref(0)
+const parallaxRot = ref(0)
+
+const canvasTransformStyle = computed(() => {
+  if (parallaxX.value === 0 && parallaxY.value === 0 && parallaxRot.value === 0) return undefined
+  return {
+    transform: `translate3d(${parallaxX.value.toFixed(2)}px, ${parallaxY.value.toFixed(2)}px, 0) rotate(${parallaxRot.value.toFixed(3)}deg)`,
+  }
+})
 
 let rafId = 0
-let cachedCtx: CanvasRenderingContext2D | null = null
 let lastDrawTime = 0
+let startTime = 0
 let yaw = 0.35
 let pitch = 0.14
 let velYaw = 0.0012
 let lastX = 0
 let lastY = 0
-let revertGsap: (() => void) | null = null
-let removePointerListeners: (() => void) | null = null
-let visibilityObserver: IntersectionObserver | null = null
 let isInViewport = false
 let isDocumentVisible = true
 let motionAllowed = false
+let disposed = false
 
-const BUCKET_COUNT = 32
-const BUCKET_R = new Uint8Array(BUCKET_COUNT)
-const BUCKET_G = new Uint8Array(BUCKET_COUNT)
-const BUCKET_B = new Uint8Array(BUCKET_COUNT)
-const BUCKET_A256 = new Uint16Array(BUCKET_COUNT)
+let visibilityObserver: IntersectionObserver | null = null
+let removePointerListeners: (() => void) | null = null
+let activeWorker: Worker | null = null
+let workerBlobUrl: string | null = null
+let chunkTimer = 0
+let parallaxRaf = 0
+let pendingParallax: { x: number; y: number; rot: number } | null = null
 
-for (let bucket = 0; bucket < BUCKET_COUNT; bucket++) {
-  const intensity = (bucket + 0.5) / BUCKET_COUNT
-  const alpha = Math.min(1, 0.2 + intensity * 0.88)
-  BUCKET_R[bucket] = Math.round(142 + intensity * 102)
-  BUCKET_G[bucket] = Math.round(194 + intensity * 56)
-  BUCKET_B[bucket] = Math.round(240 + intensity * 15)
-  BUCKET_A256[bucket] = Math.round(alpha * 256)
-}
-
-// Precomputed diffuse lighting curve LUT to eliminate per-point Math.pow in draw()
-const LIT_LUT = new Float32Array(256)
-for (let i = 0; i < 256; i++) {
-  const ndotl = i / 255
-  LIT_LUT[i] = ndotl > 0 ? Math.pow(ndotl, 0.72) * 1.24 + 0.025 : 0.025
-}
+// Shared sphere point data (interleaved stride 7: x, y, z, nx, ny, nz, albedo)
+const STRIDE = 7
+let pointData: Float32Array | null = null
+let pointCount = 0
 
 const perturb = {
   pitchOffset: 0,
@@ -65,49 +65,34 @@ const perturb = {
   ringRadiusScale: 1,
 }
 
-interface Crater {
-  x: number
-  y: number
-  z: number
-  r: number
-  depth: number
-  rays?: boolean
-}
+// ============================================================================
+// Geometry Generation (run in Web Worker or chunked fallback)
+// ============================================================================
+const WORKER_SCRIPT = `
+const mariaBasins = [
+  { x: -0.26, y: -0.32, z: 0.91, r: 0.44, depth: 0.54 },
+  { x: 0.24, y: -0.34, z: 0.91, r: 0.34, depth: 0.52 },
+  { x: 0.48, y: -0.08, z: 0.87, r: 0.36, depth: 0.54 },
+  { x: -0.58, y: 0.04, z: 0.81, r: 0.56, depth: 0.52 },
+  { x: 0.78, y: -0.22, z: 0.58, r: 0.22, depth: 0.56 },
+  { x: 0.42, y: 0.26, z: 0.87, r: 0.28, depth: 0.48 },
+  { x: -0.34, y: 0.36, z: 0.87, r: 0.27, depth: 0.46 },
+  { x: -0.94, y: 0.16, z: -0.29, r: 0.32, depth: 0.5 },
+  { x: -0.18, y: 0.46, z: -0.87, r: 0.54, depth: 0.48 },
+  { x: 0.52, y: -0.32, z: -0.79, r: 0.26, depth: 0.5 },
+].map(m => ({ ...m, maxR: m.r * 1.36, maxRSq: (m.r * 1.36) * (m.r * 1.36) }));
 
-interface MareBasin {
-  x: number
-  y: number
-  z: number
-  r: number
-  depth: number
-}
-
-// Major basalt maria basins across near & far hemispheres
-const mariaBasins: MareBasin[] = [
-  { x: -0.26, y: -0.32, z: 0.91, r: 0.44, depth: 0.54 }, // Mare Imbrium
-  { x: 0.24, y: -0.34, z: 0.91, r: 0.34, depth: 0.52 },  // Mare Serenitatis
-  { x: 0.48, y: -0.08, z: 0.87, r: 0.36, depth: 0.54 },  // Mare Tranquillitatis
-  { x: -0.58, y: 0.04, z: 0.81, r: 0.56, depth: 0.52 },  // Oceanus Procellarum
-  { x: 0.78, y: -0.22, z: 0.58, r: 0.22, depth: 0.56 },  // Mare Crisium
-  { x: 0.42, y: 0.26, z: 0.87, r: 0.28, depth: 0.48 },   // Mare Nectaris / Fecunditatis
-  { x: -0.34, y: 0.36, z: 0.87, r: 0.27, depth: 0.46 },   // Mare Nubium / Humorum
-  { x: -0.94, y: 0.16, z: -0.29, r: 0.32, depth: 0.5 },  // Mare Orientale (limb)
-  { x: -0.18, y: 0.46, z: -0.87, r: 0.54, depth: 0.48 }, // South Pole–Aitken (far side)
-  { x: 0.52, y: -0.32, z: -0.79, r: 0.26, depth: 0.5 },  // Mare Moscoviense (far side)
-]
-
-// Multi-scale lunar impact craters + bright ejecta ray systems (360° coverage)
-const primaryCraters: Crater[] = [
-  { x: -0.24, y: 0.56, z: 0.79, r: 0.15, depth: 0.98, rays: true }, // Tycho-like
-  { x: -0.28, y: 0.04, z: 0.96, r: 0.16, depth: 1.0, rays: true },  // Copernicus-like
-  { x: -0.56, y: -0.14, z: 0.82, r: 0.11, depth: 0.88, rays: true }, // Kepler-like
+const primaryCraters = [
+  { x: -0.24, y: 0.56, z: 0.79, r: 0.15, depth: 0.98, rays: true },
+  { x: -0.28, y: 0.04, z: 0.96, r: 0.16, depth: 1.0, rays: true },
+  { x: -0.56, y: -0.14, z: 0.82, r: 0.11, depth: 0.88, rays: true },
   { x: 0.36, y: 0.34, z: 0.87, r: 0.19, depth: 1.0 },
   { x: 0.24, y: 0.12, z: 0.96, r: 0.12, depth: 0.88 },
   { x: 0.54, y: 0.16, z: 0.82, r: 0.11, depth: 0.84 },
   { x: -0.48, y: 0.22, z: 0.85, r: 0.12, depth: 0.85 },
   { x: -0.1, y: 0.62, z: 0.78, r: 0.1, depth: 0.76 },
   { x: 0.08, y: 0.36, z: 0.93, r: 0.09, depth: 0.78 },
-  { x: -0.18, y: -0.58, z: 0.79, r: 0.14, depth: 0.9 },  // Plato-like
+  { x: -0.18, y: -0.58, z: 0.79, r: 0.14, depth: 0.9 },
   { x: 0.72, y: 0.45, z: 0.52, r: 0.15, depth: 0.88 },
   { x: -0.75, y: 0.32, z: 0.58, r: 0.18, depth: 0.9 },
   { x: 0.25, y: -0.25, z: 0.93, r: 0.13, depth: 0.84 },
@@ -120,31 +105,147 @@ const primaryCraters: Crater[] = [
   { x: 0.22, y: -0.52, z: -0.82, r: 0.14, depth: 0.84 },
   { x: -0.12, y: 0.72, z: -0.68, r: 0.16, depth: 0.88 },
   { x: 0.74, y: -0.16, z: -0.65, r: 0.13, depth: 0.82 },
-]
+];
 
-function hash01(n: number): number {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123
-  return s - Math.floor(s)
+function hash01(n) {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+  return s - Math.floor(s);
 }
 
-// Secondary micro-craterlet field distributed across all 360° for fine telescopic detail
-const craters: Crater[] = [
+const craters = [
   ...primaryCraters,
   ...Array.from({ length: 64 }, (_, i) => {
-    const cy = 1 - ((i + 0.5) / 64) * 2
-    const rad = Math.sqrt(Math.max(0, 1 - cy * cy))
-    const ang = i * 2.3999632 + hash01(i + 91.2) * 0.45
+    const cy = 1 - ((i + 0.5) / 64) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - cy * cy));
+    const ang = i * 2.3999632 + hash01(i + 91.2) * 0.45;
     return {
       x: Math.cos(ang) * rad,
       y: cy,
       z: Math.sin(ang) * rad,
       r: 0.024 + hash01(i + 41.7) * 0.04,
       depth: 0.66 + hash01(i + 73.1) * 0.3,
-    }
+    };
   }),
-]
+].map(c => {
+  const maxR = c.rays ? c.r * 3.2 : c.r;
+  return { ...c, rSq: c.r * c.r, maxR, maxRSq: maxR * maxR };
+});
 
-function mariaNoise(x: number, y: number, z: number): number {
+function mariaNoise(x, y, z) {
+  const n1 = Math.sin(x * 2.5 + y * 1.8) * Math.cos(z * 2.2 - x * 1.5);
+  const n2 = Math.sin(y * 4.4 - z * 3.1) * Math.cos(x * 3.9 + y * 2.3);
+  const n3 = Math.sin((x + z) * 7.1 - y * 5.3) * 0.5;
+  const n4 = Math.cos((x * 13.7 - y * 11.3) + z * 9.9) * 0.35;
+  return n1 * 0.52 + n2 * 0.25 + n3 * 0.14 + n4 * 0.09;
+}
+
+function fillRange(data, start, end, count) {
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = start; i < end; i++) {
+    const jitterY = (hash01(i) - 0.5) * 0.005;
+    const jitterA = (hash01(i + 17.3) - 0.5) * 0.016;
+    const y = Math.max(-1, Math.min(1, 1 - (i / (count - 1)) * 2 + jitterY));
+    const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i + jitterA;
+    const x = Math.cos(theta) * radiusAtY;
+    const z = Math.sin(theta) * radiusAtY;
+
+    const coarse = mariaNoise(x * 1.25, y * 1.25, z * 1.25);
+    const fine = mariaNoise(x * 4.4 + 1.7, y * 4.4 - 0.9, z * 4.4 + 0.4);
+    const micro = mariaNoise(x * 11.2 - 0.6, y * 11.2 + 1.1, z * 11.2 - 0.8);
+    const highlandRidge = (1 - Math.abs(micro)) * 0.14;
+    let albedo = 0.87 + 0.2 * coarse + 0.11 * fine + highlandRidge;
+
+    let nx = x + fine * 0.11 + micro * 0.08;
+    let ny = y - fine * 0.1 - micro * 0.07;
+    let nz = z + coarse * 0.08 + micro * 0.06;
+
+    for (let mIdx = 0; mIdx < mariaBasins.length; mIdx++) {
+      const m = mariaBasins[mIdx];
+      const dy = y - m.y;
+      if (dy > m.maxR || dy < -m.maxR) continue;
+      const dx = x - m.x;
+      const dz = z - m.z;
+      const dSq = dx * dx + dy * dy + dz * dz;
+      if (dSq >= m.maxRSq) continue;
+      const warpedR = m.r * (1 + coarse * 0.24 + fine * 0.12);
+      if (dSq < warpedR * warpedR) {
+        const d = Math.sqrt(dSq);
+        const edge = 1 - d / warpedR;
+        albedo -= m.depth * Math.pow(edge, 0.62);
+        if (edge < 0.2) {
+          albedo += (1 - Math.abs(edge - 0.1) / 0.1) * 0.17;
+          const invD = d > 0.0001 ? 1 / d : 0;
+          nx += dx * invD * 0.17;
+          ny += dy * invD * 0.17;
+          nz += dz * invD * 0.17;
+        }
+      }
+    }
+
+    for (let cIdx = 0; cIdx < craters.length; cIdx++) {
+      const c = craters[cIdx];
+      const dy = y - c.y;
+      if (dy > c.maxR || dy < -c.maxR) continue;
+      const dx = x - c.x;
+      const dz = z - c.z;
+      const dSq = dx * dx + dy * dy + dz * dz;
+      if (dSq >= c.maxRSq) continue;
+      const d = Math.sqrt(dSq);
+      if (dSq < c.rSq) {
+        const t = d / c.r;
+        const invD = d > 0.0001 ? 1 / d : 0;
+        if (t > 0.7) {
+          albedo += 0.48 * c.depth * (1 - ((t - 0.7) / 0.3) * 0.42);
+          nx += dx * invD * 0.36 * c.depth;
+          ny += dy * invD * 0.36 * c.depth;
+          nz += dz * invD * 0.36 * c.depth;
+        } else {
+          if (c.r >= 0.13 && t < 0.19) {
+            albedo += (1 - t / 0.19) * 0.4 * c.depth;
+          } else {
+            const floorBias = dx * -0.5 + dy * -0.4;
+            albedo -= (1 - t / 0.7) * (0.62 * c.depth - floorBias * 0.35);
+          }
+          nx -= dx * invD * 0.45 * c.depth;
+          ny -= dy * invD * 0.45 * c.depth;
+          nz -= dz * invD * 0.45 * c.depth;
+        }
+      } else if (c.rays) {
+        const angle = Math.atan2(dy + dz * 0.35, dx - dz * 0.25);
+        const s = Math.abs(Math.sin(angle * 5.5 + c.x * 11));
+        const spoke = s * s * s * s * s;
+        const radialFade = 1 - (d - c.r) / (c.r * 2.2);
+        albedo += spoke * radialFade * 0.38;
+      }
+    }
+
+    const nLen = Math.hypot(nx, ny, nz) || 1;
+    const o = i * 7;
+    data[o] = x;
+    data[o + 1] = y;
+    data[o + 2] = z;
+    data[o + 3] = nx / nLen;
+    data[o + 4] = ny / nLen;
+    data[o + 5] = nz / nLen;
+    data[o + 6] = Math.max(0.09, Math.min(1.0, albedo));
+  }
+}
+
+self.onmessage = function(e) {
+  const count = e.data;
+  const data = new Float32Array(count * 7);
+  fillRange(data, 0, count, count);
+  self.postMessage(data.buffer, [data.buffer]);
+};
+`
+
+function hash01Main(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123
+  return s - Math.floor(s)
+}
+
+function mariaNoiseMain(x: number, y: number, z: number): number {
   const n1 = Math.sin(x * 2.5 + y * 1.8) * Math.cos(z * 2.2 - x * 1.5)
   const n2 = Math.sin(y * 4.4 - z * 3.1) * Math.cos(x * 3.9 + y * 2.3)
   const n3 = Math.sin((x + z) * 7.1 - y * 5.3) * 0.5
@@ -152,17 +253,757 @@ function mariaNoise(x: number, y: number, z: number): number {
   return n1 * 0.52 + n2 * 0.25 + n3 * 0.14 + n4 * 0.09
 }
 
-// Contiguous typed arrays (Structure-of-Arrays) for cache-friendly zero-GC traversal
-let pointCount = 0
-let ptX = new Float32Array(0)
-let ptY = new Float32Array(0)
-let ptZ = new Float32Array(0)
-let ptNX = new Float32Array(0)
-let ptNY = new Float32Array(0)
-let ptNZ = new Float32Array(0)
-let ptAlbedo = new Float32Array(0)
+function generatePointsChunked(count: number, onReady: (data: Float32Array) => void) {
+  const mariaBasins = [
+    { x: -0.26, y: -0.32, z: 0.91, r: 0.44, depth: 0.54 },
+    { x: 0.24, y: -0.34, z: 0.91, r: 0.34, depth: 0.52 },
+    { x: 0.48, y: -0.08, z: 0.87, r: 0.36, depth: 0.54 },
+    { x: -0.58, y: 0.04, z: 0.81, r: 0.56, depth: 0.52 },
+    { x: 0.78, y: -0.22, z: 0.58, r: 0.22, depth: 0.56 },
+    { x: 0.42, y: 0.26, z: 0.87, r: 0.28, depth: 0.48 },
+    { x: -0.34, y: 0.36, z: 0.87, r: 0.27, depth: 0.46 },
+    { x: -0.94, y: 0.16, z: -0.29, r: 0.32, depth: 0.5 },
+    { x: -0.18, y: 0.46, z: -0.87, r: 0.54, depth: 0.48 },
+    { x: 0.52, y: -0.32, z: -0.79, r: 0.26, depth: 0.5 },
+  ].map((m) => ({ ...m, maxR: m.r * 1.36, maxRSq: (m.r * 1.36) ** 2 }))
 
-// Reusable offscreen ImageData buffer for high-density subpixel sphere rendering
+  const craters = [
+    { x: -0.24, y: 0.56, z: 0.79, r: 0.15, depth: 0.98, rays: true },
+    { x: -0.28, y: 0.04, z: 0.96, r: 0.16, depth: 1.0, rays: true },
+    { x: -0.56, y: -0.14, z: 0.82, r: 0.11, depth: 0.88, rays: true },
+    { x: 0.36, y: 0.34, z: 0.87, r: 0.19, depth: 1.0 },
+    { x: 0.24, y: 0.12, z: 0.96, r: 0.12, depth: 0.88 },
+    { x: 0.54, y: 0.16, z: 0.82, r: 0.11, depth: 0.84 },
+    { x: -0.48, y: 0.22, z: 0.85, r: 0.12, depth: 0.85 },
+    { x: -0.1, y: 0.62, z: 0.78, r: 0.1, depth: 0.76 },
+    { x: 0.08, y: 0.36, z: 0.93, r: 0.09, depth: 0.78 },
+    { x: -0.18, y: -0.58, z: 0.79, r: 0.14, depth: 0.9 },
+    { x: 0.72, y: 0.45, z: 0.52, r: 0.15, depth: 0.88 },
+    { x: -0.75, y: 0.32, z: 0.58, r: 0.18, depth: 0.9 },
+    { x: 0.25, y: -0.25, z: 0.93, r: 0.13, depth: 0.84 },
+    { x: 0.88, y: 0.04, z: 0.47, r: 0.14, depth: 0.85 },
+    { x: -0.84, y: -0.34, z: 0.42, r: 0.15, depth: 0.86 },
+    { x: 0.12, y: -0.74, z: 0.66, r: 0.12, depth: 0.8 },
+    { x: -0.25, y: 0.05, z: -0.96, r: 0.2, depth: 0.92, rays: true },
+    { x: 0.45, y: 0.38, z: -0.8, r: 0.15, depth: 0.86 },
+    { x: -0.62, y: -0.28, z: -0.73, r: 0.17, depth: 0.9 },
+    { x: 0.22, y: -0.52, z: -0.82, r: 0.14, depth: 0.84 },
+    { x: -0.12, y: 0.72, z: -0.68, r: 0.16, depth: 0.88 },
+    { x: 0.74, y: -0.16, z: -0.65, r: 0.13, depth: 0.82 },
+    ...Array.from({ length: 64 }, (_, i) => {
+      const cy = 1 - ((i + 0.5) / 64) * 2
+      const rad = Math.sqrt(Math.max(0, 1 - cy * cy))
+      const ang = i * 2.3999632 + hash01Main(i + 91.2) * 0.45
+      return {
+        x: Math.cos(ang) * rad,
+        y: cy,
+        z: Math.sin(ang) * rad,
+        r: 0.024 + hash01Main(i + 41.7) * 0.04,
+        depth: 0.66 + hash01Main(i + 73.1) * 0.3,
+      }
+    }),
+  ].map((c) => {
+    const maxR = (c as { rays?: boolean }).rays ? c.r * 3.2 : c.r
+    return { ...c, rSq: c.r * c.r, maxR, maxRSq: maxR * maxR }
+  })
+
+  const data = new Float32Array(count * STRIDE)
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5))
+  const batchSize = 2500
+  let cursor = 0
+
+  const step = () => {
+    if (disposed) return
+    const end = Math.min(count, cursor + batchSize)
+    for (let i = cursor; i < end; i++) {
+      const jitterY = (hash01Main(i) - 0.5) * 0.005
+      const jitterA = (hash01Main(i + 17.3) - 0.5) * 0.016
+      const y = Math.max(-1, Math.min(1, 1 - (i / (count - 1)) * 2 + jitterY))
+      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y))
+      const theta = goldenAngle * i + jitterA
+      const x = Math.cos(theta) * radiusAtY
+      const z = Math.sin(theta) * radiusAtY
+
+      const coarse = mariaNoiseMain(x * 1.25, y * 1.25, z * 1.25)
+      const fine = mariaNoiseMain(x * 4.4 + 1.7, y * 4.4 - 0.9, z * 4.4 + 0.4)
+      const micro = mariaNoiseMain(x * 11.2 - 0.6, y * 11.2 + 1.1, z * 11.2 - 0.8)
+      const highlandRidge = (1 - Math.abs(micro)) * 0.14
+      let albedo = 0.87 + 0.2 * coarse + 0.11 * fine + highlandRidge
+
+      let nx = x + fine * 0.11 + micro * 0.08
+      let ny = y - fine * 0.1 - micro * 0.07
+      let nz = z + coarse * 0.08 + micro * 0.06
+
+      for (let mIdx = 0; mIdx < mariaBasins.length; mIdx++) {
+        const m = mariaBasins[mIdx]
+        const dy = y - m.y
+        if (dy > m.maxR || dy < -m.maxR) continue
+        const dx = x - m.x
+        const dz = z - m.z
+        const dSq = dx * dx + dy * dy + dz * dz
+        if (dSq >= m.maxRSq) continue
+        const warpedR = m.r * (1 + coarse * 0.24 + fine * 0.12)
+        if (dSq < warpedR * warpedR) {
+          const d = Math.sqrt(dSq)
+          const edge = 1 - d / warpedR
+          albedo -= m.depth * Math.pow(edge, 0.62)
+          if (edge < 0.2) {
+            albedo += (1 - Math.abs(edge - 0.1) / 0.1) * 0.17
+            const invD = d > 0.0001 ? 1 / d : 0
+            nx += dx * invD * 0.17
+            ny += dy * invD * 0.17
+            nz += dz * invD * 0.17
+          }
+        }
+      }
+
+      for (let cIdx = 0; cIdx < craters.length; cIdx++) {
+        const c = craters[cIdx]
+        const dy = y - c.y
+        if (dy > c.maxR || dy < -c.maxR) continue
+        const dx = x - c.x
+        const dz = z - c.z
+        const dSq = dx * dx + dy * dy + dz * dz
+        if (dSq >= c.maxRSq) continue
+        const d = Math.sqrt(dSq)
+        if (dSq < c.rSq) {
+          const t = d / c.r
+          const invD = d > 0.0001 ? 1 / d : 0
+          if (t > 0.7) {
+            albedo += 0.48 * c.depth * (1 - ((t - 0.7) / 0.3) * 0.42)
+            nx += dx * invD * 0.36 * c.depth
+            ny += dy * invD * 0.36 * c.depth
+            nz += dz * invD * 0.36 * c.depth
+          } else {
+            if (c.r >= 0.13 && t < 0.19) {
+              albedo += (1 - t / 0.19) * 0.4 * c.depth
+            } else {
+              const floorBias = dx * -0.5 + dy * -0.4
+              albedo -= (1 - t / 0.7) * (0.62 * c.depth - floorBias * 0.35)
+            }
+            nx -= dx * invD * 0.45 * c.depth
+            ny -= dy * invD * 0.45 * c.depth
+            nz -= dz * invD * 0.45 * c.depth
+          }
+        } else if ('rays' in c && c.rays) {
+          const angle = Math.atan2(dy + dz * 0.35, dx - dz * 0.25)
+          const s = Math.abs(Math.sin(angle * 5.5 + c.x * 11))
+          const spoke = s * s * s * s * s
+          const radialFade = 1 - (d - c.r) / (c.r * 2.2)
+          albedo += spoke * radialFade * 0.38
+        }
+      }
+
+      const nLen = Math.hypot(nx, ny, nz) || 1
+      const o = i * STRIDE
+      data[o] = x
+      data[o + 1] = y
+      data[o + 2] = z
+      data[o + 3] = nx / nLen
+      data[o + 4] = ny / nLen
+      data[o + 5] = nz / nLen
+      data[o + 6] = Math.max(0.09, Math.min(1.0, albedo))
+    }
+
+    cursor = end
+    if (cursor < count) {
+      chunkTimer = window.setTimeout(step, 0)
+    } else {
+      onReady(data)
+    }
+  }
+
+  chunkTimer = window.setTimeout(step, 0)
+}
+
+function loadPointsAsync(count: number, onReady: (data: Float32Array) => void) {
+  if (typeof Worker !== 'undefined') {
+    try {
+      const blob = new Blob([WORKER_SCRIPT], { type: 'application/javascript' })
+      workerBlobUrl = URL.createObjectURL(blob)
+      const worker = new Worker(workerBlobUrl)
+      activeWorker = worker
+      worker.onmessage = (e: MessageEvent<ArrayBuffer>) => {
+        if (workerBlobUrl) {
+          URL.revokeObjectURL(workerBlobUrl)
+          workerBlobUrl = null
+        }
+        worker.terminate()
+        activeWorker = null
+        if (!disposed) {
+          onReady(new Float32Array(e.data))
+        }
+      }
+      worker.onerror = () => {
+        if (workerBlobUrl) {
+          URL.revokeObjectURL(workerBlobUrl)
+          workerBlobUrl = null
+        }
+        worker.terminate()
+        activeWorker = null
+        if (!disposed) {
+          generatePointsChunked(count, onReady)
+        }
+      }
+      worker.postMessage(count)
+      return
+    } catch {
+      if (workerBlobUrl) {
+        URL.revokeObjectURL(workerBlobUrl)
+        workerBlobUrl = null
+      }
+    }
+  }
+  generatePointsChunked(count, onReady)
+}
+
+// ============================================================================
+// WebGL GPU Renderer (primary, <0.1ms/frame main-thread cost)
+// ============================================================================
+interface WebGLRendererState {
+  gl: WebGLRenderingContext
+  diskProg: WebGLProgram
+  dotsProg: WebGLProgram
+  ringProg: WebGLProgram
+  satProg: WebGLProgram
+  diskVbo: WebGLBuffer
+  dotsVbo: WebGLBuffer
+  ringVbo: WebGLBuffer
+  satVbo: WebGLBuffer
+  ringBackCount: number
+  ringFrontCount: number
+  // Disk uniforms
+  dCenter: WebGLUniformLocation | null
+  dRadius: WebGLUniformLocation | null
+  dResolution: WebGLUniformLocation | null
+  // Dots uniforms
+  pCenter: WebGLUniformLocation | null
+  pRadius: WebGLUniformLocation | null
+  pResolution: WebGLUniformLocation | null
+  pPxScale: WebGLUniformLocation | null
+  pCosY: WebGLUniformLocation | null
+  pSinY: WebGLUniformLocation | null
+  pCosP: WebGLUniformLocation | null
+  pSinP: WebGLUniformLocation | null
+  // Ring uniforms
+  rCenter: WebGLUniformLocation | null
+  rRadius: WebGLUniformLocation | null
+  rRx: WebGLUniformLocation | null
+  rRy: WebGLUniformLocation | null
+  rCosT: WebGLUniformLocation | null
+  rSinT: WebGLUniformLocation | null
+  rResolution: WebGLUniformLocation | null
+  rPxScale: WebGLUniformLocation | null
+  // Satellite uniforms
+  sPos: WebGLUniformLocation | null
+  sResolution: WebGLUniformLocation | null
+  sPxScale: WebGLUniformLocation | null
+  // Attributes
+  dQuadLoc: number
+  pPosLoc: number
+  pNormLoc: number
+  pAlbLoc: number
+  rDataLoc: number
+  rColorLoc: number
+  sModeLoc: number
+  cleanup: () => void
+}
+
+let glState: WebGLRendererState | null = null
+
+function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
+  const s = gl.createShader(type)
+  if (!s) return null
+  gl.shaderSource(s, src)
+  gl.compileShader(s)
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    gl.deleteShader(s)
+    return null
+  }
+  return s
+}
+
+function linkProgram(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string): WebGLProgram | null {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc)
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc)
+  if (!vs || !fs) {
+    if (vs) gl.deleteShader(vs)
+    if (fs) gl.deleteShader(fs)
+    return null
+  }
+  const prog = gl.createProgram()
+  if (!prog) return null
+  gl.attachShader(prog, vs)
+  gl.attachShader(prog, fs)
+  gl.linkProgram(prog)
+  gl.deleteShader(vs)
+  gl.deleteShader(fs)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.deleteProgram(prog)
+    return null
+  }
+  return prog
+}
+
+function buildRingVertexArray(): { data: Float32Array; backCount: number; frontCount: number } {
+  const ringSteps = 480
+  const back: number[] = []
+  const front: number[] = []
+
+  const pushDot = (arr: number[], cosA: number, sinA: number, scale: number, dotR: number, r: number, g: number, b: number, a: number) => {
+    arr.push(cosA * scale, sinA * scale, dotR, r / 255, g / 255, b / 255, a)
+  }
+
+  for (let i = 0; i < ringSteps; i++) {
+    const a = (i / ringSteps) * Math.PI * 2
+    const cosA = Math.cos(a)
+    const sinA = Math.sin(a)
+    const isFront = sinA > 0
+    const target = isFront ? front : back
+
+    if (isFront) {
+      pushDot(target, cosA, sinA, 1.0, 0.88 + sinA * 0.42, 170, 216, 255, 0.78)
+      if (i % 2 === 0) pushDot(target, cosA, sinA, 1.068, 0.6, 155, 206, 255, 0.36)
+      if (i % 3 === 0) pushDot(target, cosA, sinA, 0.945, 0.54, 155, 206, 255, 0.28)
+    } else {
+      pushDot(target, cosA, sinA, 1.0, 0.68, 155, 206, 255, 0.26)
+      if (i % 2 === 0) pushDot(target, cosA, sinA, 1.068, 0.46, 155, 206, 255, 0.12)
+      if (i % 3 === 0) pushDot(target, cosA, sinA, 0.945, 0.4, 155, 206, 255, 0.09)
+    }
+  }
+
+  const combined = new Float32Array(back.length + front.length)
+  combined.set(back, 0)
+  combined.set(front, back.length)
+  return {
+    data: combined,
+    backCount: back.length / 7,
+    frontCount: front.length / 7,
+  }
+}
+
+function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
+  const gl = canvas.getContext('webgl', {
+    alpha: true,
+    antialias: true,
+    depth: false,
+    stencil: false,
+    premultipliedAlpha: true,
+    powerPreference: 'default',
+  })
+  if (!gl) return null
+
+  const diskProg = linkProgram(
+    gl,
+    `
+    attribute vec2 aQuad;
+    uniform vec2 uCenter;
+    uniform float uRadius;
+    uniform vec2 uResolution;
+    varying vec2 vLocal;
+    void main() {
+      float halfSize = uRadius + 6.0;
+      vLocal = aQuad * halfSize;
+      vec2 px = uCenter + vLocal;
+      gl_Position = vec4((px / uResolution) * 2.0 - 1.0, 0.0, 1.0);
+      vLocal.y = -vLocal.y;
+    }
+    `,
+    `
+    precision mediump float;
+    uniform float uRadius;
+    varying vec2 vLocal;
+    void main() {
+      float d = length(vLocal);
+      float diskA = smoothstep(uRadius + 0.65, uRadius - 0.85, d);
+      float glowDist = max(0.0, d - (uRadius - 0.5));
+      float glowA = exp(-glowDist * 0.52) * 0.18 * (1.0 - diskA);
+      vec3 diskCol = vec3(6.0, 8.0, 13.0) / 255.0;
+      vec3 glowCol = vec3(96.0, 170.0, 255.0) / 255.0;
+      vec3 col = diskCol * diskA + glowCol * glowA;
+      float outA = clamp(diskA + glowA, 0.0, 1.0);
+      if (outA <= 0.001) discard;
+      gl_FragColor = vec4(col, outA);
+    }
+    `,
+  )
+
+  const dotsProg = linkProgram(
+    gl,
+    `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute float aAlbedo;
+    uniform vec2 uCenter;
+    uniform float uRadius;
+    uniform vec2 uResolution;
+    uniform float uPxScale;
+    uniform float uCosY;
+    uniform float uSinY;
+    uniform float uCosP;
+    uniform float uSinP;
+    varying vec3 vColor;
+    varying float vAlpha;
+    varying float vSpan;
+    varying float vBoxSize;
+    varying vec2 vCenterOffset;
+    void main() {
+      float x1 = aPos.x * uCosY - aPos.z * uSinY;
+      float z1 = aPos.x * uSinY + aPos.z * uCosY;
+      float y2 = aPos.y * uCosP - z1 * uSinP;
+      float z2 = aPos.y * uSinP + z1 * uCosP;
+      if (z2 <= -0.02) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+        vAlpha = 0.0;
+        return;
+      }
+      float nx1 = aNorm.x * uCosY - aNorm.z * uSinY;
+      float nz1 = aNorm.x * uSinY + aNorm.z * uCosY;
+      float ny2 = aNorm.y * uCosP - nz1 * uSinP;
+      float nz2 = aNorm.y * uSinP + nz1 * uCosP;
+      float ndotl = max(0.0, nx1 * -0.58 + ny2 * -0.46 + nz2 * 0.67);
+      float omz = max(0.0, 1.0 - z2);
+      float rim = omz * omz * 0.24;
+      float lit = ndotl > 0.0 ? pow(ndotl, 0.72) * 1.24 + 0.025 : 0.025;
+      float intensity = clamp(lit * aAlbedo + rim * (ndotl + 0.22), 0.0, 1.0);
+      if (intensity < 0.04) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+        vAlpha = 0.0;
+        return;
+      }
+      float bucket = floor(min(31.0, intensity * 32.0));
+      float bi = (bucket + 0.5) / 32.0;
+      vColor = vec3(142.0 + bi * 102.0, 194.0 + bi * 56.0, 240.0 + bi * 15.0) / 255.0;
+      vAlpha = min(1.0, 0.2 + bi * 0.88);
+      float dotR = (0.32 + intensity * 0.62) * uPxScale;
+      vSpan = dotR + 0.55;
+      vBoxSize = ceil(vSpan * 2.0);
+      vCenterOffset = vec2(x1 * uRadius, y2 * uRadius);
+      float px = uCenter.x + vCenterOffset.x;
+      float py = uCenter.y + vCenterOffset.y;
+      gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
+      gl_PointSize = vBoxSize;
+    }
+    `,
+    `
+    precision mediump float;
+    uniform float uRadius;
+    varying vec3 vColor;
+    varying float vAlpha;
+    varying float vSpan;
+    varying float vBoxSize;
+    varying vec2 vCenterOffset;
+    void main() {
+      if (vAlpha <= 0.0) discard;
+      vec2 p = (gl_PointCoord - 0.5) * vBoxSize;
+      float distFromCenter = length(vCenterOffset + p);
+      if (distFromCenter > uRadius - 0.35) discard;
+      float cov = 1.0 - dot(p, p) / (vSpan * vSpan);
+      if (cov <= 0.0) discard;
+      float a = vAlpha * cov;
+      gl_FragColor = vec4(vColor * a, a);
+    }
+    `,
+  )
+
+  const ringProg = linkProgram(
+    gl,
+    `
+    attribute vec3 aRing;
+    attribute vec4 aColor;
+    uniform vec2 uCenter;
+    uniform float uRadius;
+    uniform float uRx;
+    uniform float uRy;
+    uniform float uCosT;
+    uniform float uSinT;
+    uniform vec2 uResolution;
+    uniform float uPxScale;
+    varying vec4 vColor;
+    varying float vDotR;
+    varying float vBoxSize;
+    void main() {
+      float rx = aRing.x * uRx;
+      float ry = aRing.y * uRy;
+      float px = uCenter.x + rx * uCosT - ry * uSinT;
+      float py = uCenter.y + uRadius * 0.04 + rx * uSinT + ry * uCosT;
+      vDotR = aRing.z * uPxScale;
+      vBoxSize = ceil((vDotR + 0.8) * 2.0);
+      vColor = aColor;
+      gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
+      gl_PointSize = vBoxSize;
+    }
+    `,
+    `
+    precision mediump float;
+    varying vec4 vColor;
+    varying float vDotR;
+    varying float vBoxSize;
+    void main() {
+      float d = length((gl_PointCoord - 0.5) * vBoxSize);
+      float a = smoothstep(vDotR + 0.45, max(0.0, vDotR - 0.45), d) * vColor.a;
+      if (a <= 0.002) discard;
+      gl_FragColor = vec4(vColor.rgb * a, a);
+    }
+    `,
+  )
+
+  const satProg = linkProgram(
+    gl,
+    `
+    attribute float aMode;
+    uniform vec2 uPos;
+    uniform vec2 uResolution;
+    uniform float uPxScale;
+    varying float vMode;
+    varying float vBoxSize;
+    void main() {
+      vMode = aMode;
+      float r = aMode < 0.5 ? 14.5 * uPxScale : 7.5 * uPxScale;
+      vBoxSize = ceil(r * 2.0);
+      gl_Position = vec4((uPos.x / uResolution.x) * 2.0 - 1.0, 1.0 - (uPos.y / uResolution.y) * 2.0, 0.0, 1.0);
+      gl_PointSize = vBoxSize;
+    }
+    `,
+    `
+    precision mediump float;
+    uniform float uPxScale;
+    varying float vMode;
+    varying float vBoxSize;
+    void main() {
+      float d = length((gl_PointCoord - 0.5) * vBoxSize);
+      if (vMode < 0.5) {
+        float halo = exp(-d / (4.5 * uPxScale)) * 0.65;
+        float core = smoothstep(3.3 * uPxScale, 2.5 * uPxScale, d);
+        vec3 col = mix(vec3(120.0, 190.0, 255.0) / 255.0, vec3(234.0, 246.0, 255.0) / 255.0, core);
+        float a = clamp(max(halo, core), 0.0, 1.0);
+        if (a <= 0.005) discard;
+        gl_FragColor = vec4(col * a, a);
+      } else {
+        float ringR = 6.2 * uPxScale;
+        float halfW = 0.55 * uPxScale;
+        float a = smoothstep(halfW + 0.6, max(0.0, halfW - 0.2), abs(d - ringR)) * 0.35;
+        if (a <= 0.002) discard;
+        vec3 col = vec3(155.0, 206.0, 255.0) / 255.0;
+        gl_FragColor = vec4(col * a, a);
+      }
+    }
+    `,
+  )
+
+  if (!diskProg || !dotsProg || !ringProg || !satProg) {
+    if (diskProg) gl.deleteProgram(diskProg)
+    if (dotsProg) gl.deleteProgram(dotsProg)
+    if (ringProg) gl.deleteProgram(ringProg)
+    if (satProg) gl.deleteProgram(satProg)
+    return null
+  }
+
+  const diskVbo = gl.createBuffer()
+  const dotsVbo = gl.createBuffer()
+  const ringVbo = gl.createBuffer()
+  const satVbo = gl.createBuffer()
+  if (!diskVbo || !dotsVbo || !ringVbo || !satVbo) return null
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, diskVbo)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+
+  const ringBuilt = buildRingVertexArray()
+  gl.bindBuffer(gl.ARRAY_BUFFER, ringVbo)
+  gl.bufferData(gl.ARRAY_BUFFER, ringBuilt.data, gl.STATIC_DRAW)
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, satVbo)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([1, 0]), gl.STATIC_DRAW)
+
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+
+  return {
+    gl,
+    diskProg,
+    dotsProg,
+    ringProg,
+    satProg,
+    diskVbo,
+    dotsVbo,
+    ringVbo,
+    satVbo,
+    ringBackCount: ringBuilt.backCount,
+    ringFrontCount: ringBuilt.frontCount,
+    dCenter: gl.getUniformLocation(diskProg, 'uCenter'),
+    dRadius: gl.getUniformLocation(diskProg, 'uRadius'),
+    dResolution: gl.getUniformLocation(diskProg, 'uResolution'),
+    pCenter: gl.getUniformLocation(dotsProg, 'uCenter'),
+    pRadius: gl.getUniformLocation(dotsProg, 'uRadius'),
+    pResolution: gl.getUniformLocation(dotsProg, 'uResolution'),
+    pPxScale: gl.getUniformLocation(dotsProg, 'uPxScale'),
+    pCosY: gl.getUniformLocation(dotsProg, 'uCosY'),
+    pSinY: gl.getUniformLocation(dotsProg, 'uSinY'),
+    pCosP: gl.getUniformLocation(dotsProg, 'uCosP'),
+    pSinP: gl.getUniformLocation(dotsProg, 'uSinP'),
+    rCenter: gl.getUniformLocation(ringProg, 'uCenter'),
+    rRadius: gl.getUniformLocation(ringProg, 'uRadius'),
+    rRx: gl.getUniformLocation(ringProg, 'uRx'),
+    rRy: gl.getUniformLocation(ringProg, 'uRy'),
+    rCosT: gl.getUniformLocation(ringProg, 'uCosT'),
+    rSinT: gl.getUniformLocation(ringProg, 'uSinT'),
+    rResolution: gl.getUniformLocation(ringProg, 'uResolution'),
+    rPxScale: gl.getUniformLocation(ringProg, 'uPxScale'),
+    sPos: gl.getUniformLocation(satProg, 'uPos'),
+    sResolution: gl.getUniformLocation(satProg, 'uResolution'),
+    sPxScale: gl.getUniformLocation(satProg, 'uPxScale'),
+    dQuadLoc: gl.getAttribLocation(diskProg, 'aQuad'),
+    pPosLoc: gl.getAttribLocation(dotsProg, 'aPos'),
+    pNormLoc: gl.getAttribLocation(dotsProg, 'aNorm'),
+    pAlbLoc: gl.getAttribLocation(dotsProg, 'aAlbedo'),
+    rDataLoc: gl.getAttribLocation(ringProg, 'aRing'),
+    rColorLoc: gl.getAttribLocation(ringProg, 'aColor'),
+    sModeLoc: gl.getAttribLocation(satProg, 'aMode'),
+    cleanup() {
+      gl.deleteBuffer(diskVbo)
+      gl.deleteBuffer(dotsVbo)
+      gl.deleteBuffer(ringVbo)
+      gl.deleteBuffer(satVbo)
+      gl.deleteProgram(diskProg)
+      gl.deleteProgram(dotsProg)
+      gl.deleteProgram(ringProg)
+      gl.deleteProgram(satProg)
+    },
+  }
+}
+
+function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
+  const { gl } = state
+  const w = canvas.width
+  const h = canvas.height
+  gl.viewport(0, 0, w, h)
+  gl.clearColor(0, 0, 0, 0)
+  gl.clear(gl.COLOR_BUFFER_BIT)
+
+  const cx = w * 0.5
+  const cy = h * 0.482
+  const R = h * 0.314
+  const pxScale = h / 657
+
+  const cosY = Math.cos(yaw)
+  const sinY = Math.sin(yaw)
+  const effectivePitch = pitch + perturb.pitchOffset
+  const cosP = Math.cos(effectivePitch)
+  const sinP = Math.sin(effectivePitch)
+
+  const rx = R * 1.48 * perturb.ringRadiusScale
+  const ry = R * 0.34 * perturb.ringRadiusScale
+  const tilt = -0.32 + perturb.ringTiltOffset
+  const cosT = Math.cos(tilt)
+  const sinT = Math.sin(tilt)
+
+  const satAngle = (yaw * 0.65 + 0.35) % (Math.PI * 2)
+  const spx = Math.cos(satAngle) * rx
+  const spy = Math.sin(satAngle) * ry
+  const ssx = cx + spx * cosT - spy * sinT
+  const ssy = cy + R * 0.04 + spx * sinT + spy * cosT
+
+  const drawRing = (offset: number, count: number) => {
+    gl.useProgram(state.ringProg)
+    gl.bindBuffer(gl.ARRAY_BUFFER, state.ringVbo)
+    gl.enableVertexAttribArray(state.rDataLoc)
+    gl.vertexAttribPointer(state.rDataLoc, 3, gl.FLOAT, false, 28, 0)
+    gl.enableVertexAttribArray(state.rColorLoc)
+    gl.vertexAttribPointer(state.rColorLoc, 4, gl.FLOAT, false, 28, 12)
+    gl.uniform2f(state.rCenter, cx, cy)
+    gl.uniform1f(state.rRadius, R)
+    gl.uniform1f(state.rRx, rx)
+    gl.uniform1f(state.rRy, ry)
+    gl.uniform1f(state.rCosT, cosT)
+    gl.uniform1f(state.rSinT, sinT)
+    gl.uniform2f(state.rResolution, w, h)
+    gl.uniform1f(state.rPxScale, pxScale)
+    gl.drawArrays(gl.POINTS, offset, count)
+    gl.disableVertexAttribArray(state.rDataLoc)
+    gl.disableVertexAttribArray(state.rColorLoc)
+  }
+
+  const drawSatellite = () => {
+    gl.useProgram(state.satProg)
+    gl.bindBuffer(gl.ARRAY_BUFFER, state.satVbo)
+    gl.enableVertexAttribArray(state.sModeLoc)
+    gl.vertexAttribPointer(state.sModeLoc, 1, gl.FLOAT, false, 4, 0)
+    gl.uniform2f(state.sPos, ssx, ssy)
+    gl.uniform2f(state.sResolution, w, h)
+    gl.uniform1f(state.sPxScale, pxScale)
+    gl.drawArrays(gl.POINTS, 0, 2)
+    gl.disableVertexAttribArray(state.sModeLoc)
+  }
+
+  // 1. Back ring and back satellite
+  drawRing(0, state.ringBackCount)
+  if (spy <= 0) drawSatellite()
+
+  // 2. Dark lunar sphere disk + subtle rim halo
+  gl.useProgram(state.diskProg)
+  gl.bindBuffer(gl.ARRAY_BUFFER, state.diskVbo)
+  gl.enableVertexAttribArray(state.dQuadLoc)
+  gl.vertexAttribPointer(state.dQuadLoc, 2, gl.FLOAT, false, 8, 0)
+  gl.uniform2f(state.dCenter, cx, cy)
+  gl.uniform1f(state.dRadius, R)
+  gl.uniform2f(state.dResolution, w, h)
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  gl.disableVertexAttribArray(state.dQuadLoc)
+
+  // 3. Sphere dots
+  if (pointCount > 0) {
+    gl.useProgram(state.dotsProg)
+    gl.bindBuffer(gl.ARRAY_BUFFER, state.dotsVbo)
+    gl.enableVertexAttribArray(state.pPosLoc)
+    gl.vertexAttribPointer(state.pPosLoc, 3, gl.FLOAT, false, 28, 0)
+    gl.enableVertexAttribArray(state.pNormLoc)
+    gl.vertexAttribPointer(state.pNormLoc, 3, gl.FLOAT, false, 28, 12)
+    gl.enableVertexAttribArray(state.pAlbLoc)
+    gl.vertexAttribPointer(state.pAlbLoc, 1, gl.FLOAT, false, 28, 24)
+    gl.uniform2f(state.pCenter, cx, cy)
+    gl.uniform1f(state.pRadius, R)
+    gl.uniform2f(state.pResolution, w, h)
+    gl.uniform1f(state.pPxScale, pxScale)
+    gl.uniform1f(state.pCosY, cosY)
+    gl.uniform1f(state.pSinY, sinY)
+    gl.uniform1f(state.pCosP, cosP)
+    gl.uniform1f(state.pSinP, sinP)
+    gl.drawArrays(gl.POINTS, 0, pointCount)
+    gl.disableVertexAttribArray(state.pPosLoc)
+    gl.disableVertexAttribArray(state.pNormLoc)
+    gl.disableVertexAttribArray(state.pAlbLoc)
+  }
+
+  // 4. Front ring and front satellite
+  drawRing(state.ringBackCount, state.ringFrontCount)
+  if (spy > 0) drawSatellite()
+}
+
+// ============================================================================
+// Canvas2D Fallback (only if WebGL is unavailable)
+// ============================================================================
+const BUCKET_COUNT = 32
+const BUCKET_R = new Uint8Array(BUCKET_COUNT)
+const BUCKET_G = new Uint8Array(BUCKET_COUNT)
+const BUCKET_B = new Uint8Array(BUCKET_COUNT)
+const BUCKET_A256 = new Uint16Array(BUCKET_COUNT)
+for (let bucket = 0; bucket < BUCKET_COUNT; bucket++) {
+  const intensity = (bucket + 0.5) / BUCKET_COUNT
+  const alpha = Math.min(1, 0.2 + intensity * 0.88)
+  BUCKET_R[bucket] = Math.round(142 + intensity * 102)
+  BUCKET_G[bucket] = Math.round(194 + intensity * 56)
+  BUCKET_B[bucket] = Math.round(240 + intensity * 15)
+  BUCKET_A256[bucket] = Math.round(alpha * 256)
+}
+const LIT_LUT = new Float32Array(256)
+for (let i = 0; i < 256; i++) {
+  const ndotl = i / 255
+  LIT_LUT[i] = ndotl > 0 ? Math.pow(ndotl, 0.72) * 1.24 + 0.025 : 0.025
+}
+
+let cachedCtx: CanvasRenderingContext2D | null = null
 let moonCanvas: HTMLCanvasElement | null = null
 let moonCtx: CanvasRenderingContext2D | null = null
 let moonImgData: ImageData | null = null
@@ -212,109 +1053,7 @@ function ensureSphereBuffer(R: number) {
   }
 }
 
-function buildSpherePoints() {
-  if (pointCount > 0) return
-  const mobileViewport = window.matchMedia('(max-width: 767px)').matches
-  const count = mobileViewport ? 18000 : (window.devicePixelRatio < 1.25 ? 32000 : 46000)
-
-  ptX = new Float32Array(count)
-  ptY = new Float32Array(count)
-  ptZ = new Float32Array(count)
-  ptNX = new Float32Array(count)
-  ptNY = new Float32Array(count)
-  ptNZ = new Float32Array(count)
-  ptAlbedo = new Float32Array(count)
-  pointCount = count
-
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5))
-  for (let i = 0; i < count; i++) {
-    const jitterY = (hash01(i) - 0.5) * 0.005
-    const jitterA = (hash01(i + 17.3) - 0.5) * 0.016
-    const y = Math.max(-1, Math.min(1, 1 - (i / (count - 1)) * 2 + jitterY))
-    const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y))
-    const theta = goldenAngle * i + jitterA
-    const x = Math.cos(theta) * radiusAtY
-    const z = Math.sin(theta) * radiusAtY
-
-    // Multi-scale lunar highland ridges & basalt maria geography across 360°
-    const coarse = mariaNoise(x * 1.25, y * 1.25, z * 1.25)
-    const fine = mariaNoise(x * 4.4 + 1.7, y * 4.4 - 0.9, z * 4.4 + 0.4)
-    const micro = mariaNoise(x * 11.2 - 0.6, y * 11.2 + 1.1, z * 11.2 - 0.8)
-    const highlandRidge = (1 - Math.abs(micro)) * 0.14
-    let albedo = 0.87 + 0.2 * coarse + 0.11 * fine + highlandRidge
-
-    let nx = x + fine * 0.11 + micro * 0.08
-    let ny = y - fine * 0.1 - micro * 0.07
-    let nz = z + coarse * 0.08 + micro * 0.06
-
-    for (let mIdx = 0; mIdx < mariaBasins.length; mIdx++) {
-      const m = mariaBasins[mIdx]
-      const dx = x - m.x
-      const dy = y - m.y
-      const dz = z - m.z
-      const d = Math.sqrt(dx * dx + dy * dy + dz * dz)
-      const warpedR = m.r * (1 + coarse * 0.24 + fine * 0.12)
-      if (d < warpedR) {
-        const edge = 1 - d / warpedR
-        albedo -= m.depth * Math.pow(edge, 0.62)
-        if (edge < 0.2) {
-          const ridge = (1 - Math.abs(edge - 0.1) / 0.1) * 0.17
-          albedo += ridge
-          const invD = d > 0.0001 ? 1 / d : 0
-          nx += dx * invD * 0.17
-          ny += dy * invD * 0.17
-          nz += dz * invD * 0.17
-        }
-      }
-    }
-
-    for (let cIdx = 0; cIdx < craters.length; cIdx++) {
-      const c = craters[cIdx]
-      const dx = x - c.x
-      const dy = y - c.y
-      const dz = z - c.z
-      const d = Math.sqrt(dx * dx + dy * dy + dz * dz)
-      if (d < c.r) {
-        const t = d / c.r
-        const invD = d > 0.0001 ? 1 / d : 0
-        if (t > 0.7) {
-          albedo += 0.48 * c.depth * (1 - (t - 0.7) / 0.3 * 0.42)
-          nx += dx * invD * 0.36 * c.depth
-          ny += dy * invD * 0.36 * c.depth
-          nz += dz * invD * 0.36 * c.depth
-        } else {
-          if (c.r >= 0.13 && t < 0.19) {
-            albedo += (1 - t / 0.19) * 0.4 * c.depth
-          } else {
-            const floorBias = dx * -0.5 + dy * -0.4
-            albedo -= (1 - t / 0.7) * (0.62 * c.depth - floorBias * 0.35)
-          }
-          nx -= dx * invD * 0.45 * c.depth
-          ny -= dy * invD * 0.45 * c.depth
-          nz -= dz * invD * 0.45 * c.depth
-        }
-      } else if (c.rays && d < c.r * 3.2) {
-        const angle = Math.atan2(dy + dz * 0.35, dx - dz * 0.25)
-        const spoke = Math.pow(Math.abs(Math.sin(angle * 5.5 + c.x * 11)), 5)
-        const radialFade = 1 - (d - c.r) / (c.r * 2.2)
-        albedo += spoke * radialFade * 0.38
-      }
-    }
-
-    const nLen = Math.hypot(nx, ny, nz) || 1
-    ptX[i] = x
-    ptY[i] = y
-    ptZ[i] = z
-    ptNX[i] = nx / nLen
-    ptNY[i] = ny / nLen
-    ptNZ[i] = nz / nLen
-    ptAlbedo[i] = Math.max(0.09, Math.min(1.0, albedo))
-  }
-}
-
-function draw() {
-  const canvas = canvasRef.value
-  if (!canvas) return
+function drawCanvas2D(canvas: HTMLCanvasElement) {
   const ctx = cachedCtx || (cachedCtx = canvas.getContext('2d'))
   if (!ctx) return
 
@@ -333,11 +1072,7 @@ function draw() {
   const cosP = Math.cos(effectivePitch)
   const sinP = Math.sin(effectivePitch)
 
-  const lx = -0.58
-  const ly = -0.46
-  const lz = 0.67
-
-  const ringSteps = 480
+  const ringSteps = 360
   const rx = R * 1.48 * perturb.ringRadiusScale
   const ry = R * 0.34 * perturb.ringRadiusScale
   const tilt = -0.32 + perturb.ringTiltOffset
@@ -356,12 +1091,10 @@ function draw() {
     const innerPath = new Path2D()
     for (let i = 0; i < ringSteps; i++) {
       const a = (i / ringSteps) * Math.PI * 2
-      const cosA = Math.cos(a)
+      const px = Math.cos(a) * rx
       const sinA = Math.sin(a)
-      const px = cosA * rx
       const py = sinA * ry
-      const isFront = py > 0
-      if (isFront !== front) continue
+      if ((py > 0) !== front) continue
 
       const sx = cx + px * cosT - py * sinT
       const sy = cy + R * 0.04 + px * sinT + py * cosT
@@ -389,7 +1122,6 @@ function draw() {
         innerPath.arc(isx, isy, iDotR, 0, Math.PI * 2)
       }
     }
-
     ctx.fillStyle = front ? 'rgba(170, 216, 255, 0.78)' : 'rgba(155, 206, 255, 0.26)'
     ctx.fill(primaryPath)
     ctx.fillStyle = front ? 'rgba(155, 206, 255, 0.36)' : 'rgba(155, 206, 255, 0.12)'
@@ -406,19 +1138,15 @@ function draw() {
     ctx.arc(ssx, ssy, 6.2 * pxScale, 0, Math.PI * 2)
     ctx.stroke()
     ctx.fillStyle = '#eaf6ff'
-    ctx.shadowColor = '#78beff'
-    ctx.shadowBlur = 11 * pxScale
     ctx.beginPath()
     ctx.arc(ssx, ssy, 3.0 * pxScale, 0, Math.PI * 2)
     ctx.fill()
     ctx.restore()
   }
 
-  // 1. Back ring arc and back-side satellite render before Moon sphere mask
   drawRingHalf(false)
   if (spy <= 0) drawSatellite()
 
-  // 2. High-density subpixel ImageData lunar globe composited with zero path allocation
   ensureSphereBuffer(R)
   if (moonCanvas && moonCtx && moonImgData) {
     const pixels = moonImgData.data
@@ -428,66 +1156,67 @@ function draw() {
     const mid = box * 0.5
     const maxCoord = box - 2
 
-    for (let i = 0; i < pointCount; i++) {
-      const px = ptX[i]
-      const py = ptY[i]
-      const pz = ptZ[i]
+    if (pointData && pointCount > 0) {
+      for (let i = 0; i < pointCount; i++) {
+        const oBase = i * STRIDE
+        const px = pointData[oBase]
+        const py = pointData[oBase + 1]
+        const pz = pointData[oBase + 2]
 
-      const x1 = px * cosY - pz * sinY
-      const z1 = px * sinY + pz * cosY
-      const y2 = py * cosP - z1 * sinP
-      const z2 = py * sinP + z1 * cosP
+        const x1 = px * cosY - pz * sinY
+        const z1 = px * sinY + pz * cosY
+        const y2 = py * cosP - z1 * sinP
+        const z2 = py * sinP + z1 * cosP
+        if (z2 <= -0.02) continue
 
-      if (z2 <= -0.02) continue
+        const nx1 = pointData[oBase + 3] * cosY - pointData[oBase + 5] * sinY
+        const nz1 = pointData[oBase + 3] * sinY + pointData[oBase + 5] * cosY
+        const ny2 = pointData[oBase + 4] * cosP - nz1 * sinP
+        const nz2 = pointData[oBase + 4] * sinP + nz1 * cosP
 
-      const nx1 = ptNX[i] * cosY - ptNZ[i] * sinY
-      const nz1 = ptNX[i] * sinY + ptNZ[i] * cosY
-      const ny2 = ptNY[i] * cosP - nz1 * sinP
-      const nz2 = ptNY[i] * sinP + nz1 * cosP
+        const ndotl = Math.max(0, nx1 * -0.58 + ny2 * -0.46 + nz2 * 0.67)
+        const omz = 1 - z2
+        const rim = omz > 0 ? omz * omz * 0.24 : 0
+        const lit = LIT_LUT[(ndotl * 255) | 0]
+        const intensity = Math.min(1, lit * pointData[oBase + 6] + rim * (ndotl + 0.22))
+        if (intensity < 0.04) continue
 
-      const ndotl = Math.max(0, nx1 * lx + ny2 * ly + nz2 * lz)
-      const omz = 1 - z2
-      const rim = omz > 0 ? omz * omz * 0.24 : 0
-      const lit = LIT_LUT[(ndotl * 255) | 0]
-      const intensity = Math.min(1, lit * ptAlbedo[i] + rim * (ndotl + 0.22))
+        const fx = mid + x1 * R
+        const fy = mid + y2 * R
+        const ix = (fx + 0.5) | 0
+        const iy = (fy + 0.5) | 0
+        if (ix < 1 || ix > maxCoord || iy < 1 || iy > maxCoord) continue
 
-      if (intensity < 0.04) continue
+        const bucket = Math.min(BUCKET_COUNT - 1, (intensity * BUCKET_COUNT) | 0)
+        const colR = BUCKET_R[bucket]
+        const colG = BUCKET_G[bucket]
+        const colB = BUCKET_B[bucket]
+        const colA = BUCKET_A256[bucket]
 
-      const fx = mid + x1 * R
-      const fy = mid + y2 * R
-      const ix = (fx + 0.5) | 0
-      const iy = (fy + 0.5) | 0
-      if (ix < 1 || ix > maxCoord || iy < 1 || iy > maxCoord) continue
+        const dotR = (0.32 + intensity * 0.62) * pxScale
+        const maxSpan = dotR + 0.55
+        const invSpanSq = 1 / (maxSpan * maxSpan)
 
-      const bucket = Math.min(BUCKET_COUNT - 1, (intensity * BUCKET_COUNT) | 0)
-      const colR = BUCKET_R[bucket]
-      const colG = BUCKET_G[bucket]
-      const colB = BUCKET_B[bucket]
-      const colA = BUCKET_A256[bucket]
+        for (let oy = -1; oy <= 1; oy++) {
+          const sy = iy + oy
+          const ddy = sy + 0.5 - fy
+          const ddySq = ddy * ddy
+          const rowOffset = sy * box
+          for (let ox = -1; ox <= 1; ox++) {
+            const sx = ix + ox
+            const maskIdx = rowOffset + sx
+            if (!baseMask[maskIdx]) continue
 
-      const dotR = (0.32 + intensity * 0.62) * pxScale
-      const maxSpan = dotR + 0.55
-      const invSpanSq = 1 / (maxSpan * maxSpan)
+            const ddx = sx + 0.5 - fx
+            const cov = 1 - (ddx * ddx + ddySq) * invSpanSq
+            if (cov <= 0) continue
 
-      for (let oy = -1; oy <= 1; oy++) {
-        const sy = iy + oy
-        const ddy = sy + 0.5 - fy
-        const ddySq = ddy * ddy
-        const rowOffset = sy * box
-        for (let ox = -1; ox <= 1; ox++) {
-          const sx = ix + ox
-          const maskIdx = rowOffset + sx
-          if (!baseMask[maskIdx]) continue
-
-          const ddx = sx + 0.5 - fx
-          const cov = 1 - (ddx * ddx + ddySq) * invSpanSq
-          if (cov <= 0) continue
-
-          const alpha = (colA * cov) | 0
-          const o = maskIdx * 4
-          pixels[o] += ((colR - pixels[o]) * alpha) >> 8
-          pixels[o + 1] += ((colG - pixels[o + 1]) * alpha) >> 8
-          pixels[o + 2] += ((colB - pixels[o + 2]) * alpha) >> 8
+            const alpha = (colA * cov) | 0
+            const o = maskIdx * 4
+            pixels[o] += ((colR - pixels[o]) * alpha) >> 8
+            pixels[o + 1] += ((colG - pixels[o + 1]) * alpha) >> 8
+            pixels[o + 2] += ((colB - pixels[o + 2]) * alpha) >> 8
+          }
         }
       }
     }
@@ -496,9 +1225,30 @@ function draw() {
     ctx.drawImage(moonCanvas, cx - mid, cy - mid)
   }
 
-  // 3. Front ring arc and front-side satellite overlay
   drawRingHalf(true)
   if (spy > 0) drawSatellite()
+}
+
+function draw() {
+  const canvas = canvasRef.value
+  if (!canvas) return
+  if (glState) {
+    drawWebGL(glState, canvas)
+  } else {
+    drawCanvas2D(canvas)
+  }
+}
+
+function updatePerturb(now: number) {
+  if (!motionAllowed) return
+  if (!startTime) startTime = now
+  const elapsed = (now - startTime) * 0.001
+  // Smooth sinusoidal orbital nutation & ring breathing (replaces GSAP infinite tweens)
+  const pPhase = 0.5 - 0.5 * Math.cos((elapsed * Math.PI) / 5.5)
+  const rPhase = 0.5 - 0.5 * Math.cos((elapsed * Math.PI) / 7.2)
+  perturb.pitchOffset = 0.045 * pPhase
+  perturb.ringTiltOffset = 0.04 * rPhase
+  perturb.ringRadiusScale = 1 + 0.022 * rPhase
 }
 
 function tick(now = performance.now()) {
@@ -507,12 +1257,14 @@ function tick(now = performance.now()) {
     return
   }
   const idleDrift = !dragging.value && Math.abs(velYaw) < 0.0025
-  if (!idleDrift || now - lastDrawTime >= 32) {
+  const minInterval = glState ? 32 : 48
+  if (!idleDrift || now - lastDrawTime >= minInterval) {
     if (!dragging.value) {
       const stepScale = lastDrawTime ? Math.min(2.5, (now - lastDrawTime) / 16.67) : 1
       yaw += velYaw * stepScale
       velYaw += (0.0011 - velYaw) * 0.04 * stepScale
     }
+    updatePerturb(now)
     lastDrawTime = now
     draw()
   }
@@ -533,6 +1285,16 @@ function updateAnimation() {
 }
 
 function onVisibilityChange() {
+  isDocumentVisible = !document.hidden
+  updateAnimation()
+}
+
+function onPageHide() {
+  isDocumentVisible = false
+  updateAnimation()
+}
+
+function onPageShow() {
   isDocumentVisible = !document.hidden
   updateAnimation()
 }
@@ -565,11 +1327,36 @@ function onPointerUp() {
 }
 
 onMounted(() => {
-  buildSpherePoints()
-  draw()
+  disposed = false
+  const canvas = canvasRef.value
+  const el = moonRef.value
+  const mobileViewport = window.matchMedia('(max-width: 767px)').matches
+
+  if (canvas && mobileViewport) {
+    canvas.width = 760
+    canvas.height = 532
+  }
+
+  if (canvas) {
+    glState = initWebGL(canvas)
+    draw()
+  }
+
+  const targetCount = mobileViewport ? 14000 : (window.devicePixelRatio < 1.25 ? 28000 : 40000)
+  loadPointsAsync(targetCount, (data) => {
+    pointData = data
+    pointCount = data.length / STRIDE
+    if (glState) {
+      const { gl } = glState
+      gl.bindBuffer(gl.ARRAY_BUFFER, glState.dotsVbo)
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    }
+    draw()
+  })
+
   isDocumentVisible = !document.hidden
   motionAllowed = !prefersReducedMotion()
-  const el = moonRef.value
+
   if (el && 'IntersectionObserver' in window) {
     visibilityObserver = new IntersectionObserver(([entry]) => {
       isInViewport = entry.isIntersecting
@@ -579,80 +1366,75 @@ onMounted(() => {
   } else {
     isInViewport = true
   }
+
   document.addEventListener('visibilitychange', onVisibilityChange)
+  window.addEventListener('pagehide', onPageHide)
+  window.addEventListener('pageshow', onPageShow)
   updateAnimation()
-  if (motionAllowed) {
-    const { gsap } = getGsap()
-    const canvas = canvasRef.value
-    if (el && canvas) {
-      const ctx = gsap.context(() => {
-        // Entrance bloom
-        gsap.fromTo(
-          canvas,
-          { autoAlpha: 0, scale: 0.94 },
-          { autoAlpha: 1, scale: 1, duration: 1.15, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
-        )
 
-        // Subtle orbital nutation & ring breathing perturbations
-        gsap.to(perturb, {
-          pitchOffset: 0.045,
-          duration: 5.5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
-        gsap.to(perturb, {
-          ringTiltOffset: 0.04,
-          ringRadiusScale: 1.022,
-          duration: 7.2,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
-
-        // Pointer-driven micro-parallax perturbation on the moon canvas
-        const moveX = gsap.quickTo(canvas, 'x', { duration: 0.9, ease: 'power3.out' })
-        const moveY = gsap.quickTo(canvas, 'y', { duration: 0.9, ease: 'power3.out' })
-        const tiltCanvas = gsap.quickTo(canvas, 'rotation', { duration: 1.1, ease: 'power3.out' })
-
-        const onHeroPointerMove = (e: PointerEvent) => {
-          if (dragging.value) return
-          const nx = (e.clientX / window.innerWidth - 0.5) * 2
-          const ny = (e.clientY / window.innerHeight - 0.5) * 2
-          moveX(nx * 10)
-          moveY(ny * 8)
-          tiltCanvas(nx * 1.1)
-        }
-        const onHeroPointerLeave = () => {
-          moveX(0)
-          moveY(0)
-          tiltCanvas(0)
-        }
-        window.addEventListener('pointermove', onHeroPointerMove, { passive: true })
-        document.addEventListener('mouseleave', onHeroPointerLeave)
-        removePointerListeners = () => {
-          window.removeEventListener('pointermove', onHeroPointerMove)
-          document.removeEventListener('mouseleave', onHeroPointerLeave)
-        }
-      }, el)
-      revertGsap = () => ctx.revert()
+  if (motionAllowed && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const flushParallax = () => {
+      parallaxRaf = 0
+      if (!pendingParallax) return
+      parallaxX.value = pendingParallax.x
+      parallaxY.value = pendingParallax.y
+      parallaxRot.value = pendingParallax.rot
+      pendingParallax = null
+    }
+    const onHeroPointerMove = (e: PointerEvent) => {
+      if (dragging.value) return
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2
+      pendingParallax = { x: nx * 10, y: ny * 8, rot: nx * 1.1 }
+      if (!parallaxRaf) parallaxRaf = requestAnimationFrame(flushParallax)
+    }
+    const onHeroPointerLeave = () => {
+      pendingParallax = { x: 0, y: 0, rot: 0 }
+      if (!parallaxRaf) parallaxRaf = requestAnimationFrame(flushParallax)
+    }
+    window.addEventListener('pointermove', onHeroPointerMove, { passive: true })
+    document.addEventListener('mouseleave', onHeroPointerLeave)
+    removePointerListeners = () => {
+      window.removeEventListener('pointermove', onHeroPointerMove)
+      document.removeEventListener('mouseleave', onHeroPointerLeave)
+      if (parallaxRaf) {
+        cancelAnimationFrame(parallaxRaf)
+        parallaxRaf = 0
+      }
     }
   }
 })
 
 onBeforeUnmount(() => {
+  disposed = true
   if (rafId) cancelAnimationFrame(rafId)
+  if (chunkTimer) clearTimeout(chunkTimer)
+  if (activeWorker) {
+    activeWorker.terminate()
+    activeWorker = null
+  }
+  if (workerBlobUrl) {
+    URL.revokeObjectURL(workerBlobUrl)
+    workerBlobUrl = null
+  }
   if (visibilityObserver) visibilityObserver.disconnect()
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  if (revertGsap) revertGsap()
+  window.removeEventListener('pagehide', onPageHide)
+  window.removeEventListener('pageshow', onPageShow)
   if (removePointerListeners) removePointerListeners()
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('pointerup', onPointerUp)
   window.removeEventListener('pointercancel', onPointerUp)
+  if (glState) {
+    glState.cleanup()
+    glState = null
+  }
   moonCanvas = null
   moonCtx = null
   moonImgData = null
   cachedCtx = null
+  pointData = null
+  pointCount = 0
 })
 </script>
 
@@ -667,10 +1449,23 @@ onBeforeUnmount(() => {
   height: 126.36%;
   -webkit-mask-image: radial-gradient(ellipse 40.32% 19.72% at 50% 66.48%, transparent calc(88% * var(--nh-moon-sink, 1)), var(--color-black) calc(108% * var(--nh-moon-sink, 1)));
   mask-image: radial-gradient(ellipse 40.32% 19.72% at 50% 66.48%, transparent calc(88% * var(--nh-moon-sink, 1)), var(--color-black) calc(108% * var(--nh-moon-sink, 1)));
-  filter: drop-shadow(0 0 2.2px rgb(96 170 255 / 0.36));
   position: absolute;
   top: -13.18%;
   left: -8.574%;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nh-moon__canvas {
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nh-moon__canvas {
+    transition: none;
+    will-change: auto;
+  }
 }
 
 .nh-moon__grab {

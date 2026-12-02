@@ -182,7 +182,8 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { SITE_META, type Locale } from '~/data/portfolio'
+import { AUDIT_META, AUDIT_RECIPIENT } from '~/data/audit'
+import type { Locale } from '~/data/types'
 import { createEntranceContext } from '~/utils/motion'
 import { createAuditEmailHref } from '~/utils/auditEmail.mjs'
 
@@ -201,11 +202,11 @@ onBeforeUnmount(() => {
   cleanup()
 })
 
-const meta = computed(() => SITE_META[props.locale].audit)
+const meta = computed(() => AUDIT_META[props.locale])
 const emailHref = ref('')
 const emailBody = ref('')
 const emailSubject = ref('')
-const recipient = SITE_META[props.locale].dock.emailValue
+const recipient = AUDIT_RECIPIENT
 const submitted = ref(false)
 const copied = ref(false)
 const copyFailed = ref(false)

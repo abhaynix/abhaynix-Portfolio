@@ -9,7 +9,7 @@
       :class="{ 'is-receding': Boolean(activeStudy || focusedTile) }"
     >
       <section class="nh-hero" :inert="Boolean(activeStudy || focusedTile)" :aria-hidden="Boolean(activeStudy || focusedTile)">
-        <div class="nh-stars" aria-hidden="true">
+        <div class="nh-stars" :style="starsTransformStyle" aria-hidden="true">
           <span
             v-for="(star, i) in stars"
             :key="i"
@@ -38,7 +38,7 @@
           >FR</NuxtLink>
         </nav>
 
-        <div class="nh-copy">
+        <div class="nh-copy" :style="copyDepthStyle">
           <h1 class="nh-identity">
             <span
               class="nh-name"
@@ -138,8 +138,12 @@
               :class="{ 'is-light': cell.light }"
             >
               <img
-                :src="buildTestimonialBgUri(cell.testimonialAccent || '#60aaff', cell.light)"
+                :src="getTestimonialBgPath(cell.testimonialAccent || '#60aaff', cell.light)"
                 alt=""
+                width="600"
+                height="360"
+                loading="lazy"
+                decoding="async"
                 class="site-testimonial-bg"
               />
               <a
@@ -175,11 +179,13 @@
                   <span class="site-testimonial-company">{{ cell.companyMark }}</span>
                   <div class="site-testimonial-author">
                     <img
-                      :src="buildAvatarDataUri(cell.authorName?.slice(0, 1) || 'A', cell.light)"
+                      :src="getAvatarPath(cell.authorName?.slice(0, 1) || 'A', cell.light)"
                       :alt="cell.authorName || ''"
                       class="site-testimonial-avatar"
                       width="20"
                       height="20"
+                      loading="lazy"
+                      decoding="async"
                     />
                     <a
                       href="#profile"
@@ -208,10 +214,13 @@
                 <img
                   :src="
                     cell.artwork
-                      ? buildArtworkDataUri(cell.artwork, cell.ratio)
-                      : buildArtworkDataUri({ variant: 'entry-excerpt', accent: '#cfeaff', title: cell.excerpt || cell.labelName }, cell.ratio)
+                      ? getArtworkPath(cell.artwork, cell.ratio)
+                      : getArtworkPath({ variant: 'entry-excerpt', accent: '#cfeaff', title: cell.excerpt || cell.labelName }, cell.ratio)
                   "
                   :alt="cell.excerpt || cell.labelName"
+                  :width="parseArtworkDims(cell.ratio).w"
+                  :height="parseArtworkDims(cell.ratio).h"
+                  :loading="cell.order >= 3 ? 'lazy' : undefined"
                   class="image-card-img is-visible"
                   decoding="async"
                 />
@@ -251,18 +260,13 @@
               @click.prevent="openWork(cell.workSlug)"
             >
               <img
-                v-if="cell.mediaTag === 'video'"
                 class="image-card-img is-visible"
-                :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-              />
-              <img
-                v-else
-                :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
-                :alt="cell.labelName"
-                class="image-card-img is-visible"
+                :src="getArtworkPath(cell.artwork!, cell.ratio)"
+                :alt="cell.mediaTag === 'video' ? '' : cell.labelName"
+                :aria-hidden="cell.mediaTag === 'video' ? 'true' : undefined"
+                :width="parseArtworkDims(cell.ratio).w"
+                :height="parseArtworkDims(cell.ratio).h"
+                :loading="cell.order >= 3 ? 'lazy' : undefined"
                 decoding="async"
               />
               <span class="media-hover-label" aria-hidden="true">
@@ -288,18 +292,13 @@
               @click="openFocus(cell)"
             >
               <img
-                v-if="cell.mediaTag === 'video'"
                 class="image-card-img is-visible"
-                :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-              />
-              <img
-                v-else
-                :src="buildArtworkDataUri(cell.artwork!, cell.ratio)"
-                :alt="cell.labelName"
-                class="image-card-img is-visible"
+                :src="getArtworkPath(cell.artwork!, cell.ratio)"
+                :alt="cell.mediaTag === 'video' ? '' : cell.labelName"
+                :aria-hidden="cell.mediaTag === 'video' ? 'true' : undefined"
+                :width="parseArtworkDims(cell.ratio).w"
+                :height="parseArtworkDims(cell.ratio).h"
+                :loading="cell.order >= 3 ? 'lazy' : undefined"
                 decoding="async"
               />
               <span class="media-hover-label has-no-arrow" aria-hidden="true">
@@ -338,8 +337,11 @@
 
           <div class="nh-lb-preview">
             <img
-              :src="buildArtworkDataUri(activeStudy.artwork, '16 / 9')"
+              :src="getArtworkPath(activeStudy.artwork, '16 / 9')"
               :alt="activeStudy.name"
+              width="800"
+              height="450"
+              decoding="async"
               class="nh-lb-media"
             />
           </div>
@@ -386,8 +388,11 @@
         <figure class="nh-lb-figure">
           <img
             v-if="focusedTile.artwork"
-            :src="buildArtworkDataUri(focusedTile.artwork, focusedTile.ratio)"
+            :src="getArtworkPath(focusedTile.artwork, focusedTile.ratio)"
             :alt="focusedTile.labelName"
+            :width="parseArtworkDims(focusedTile.ratio).w"
+            :height="parseArtworkDims(focusedTile.ratio).h"
+            decoding="async"
             class="nh-lb-focus-media"
           />
           <figcaption class="nh-lb-legend">
@@ -410,9 +415,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { CASE_STUDIES, CLIENTS, SITE_META, getMosaicCells, type Locale, type MosaicCell } from '~/data/portfolio'
-import { buildArtworkDataUri, buildAvatarDataUri, buildTestimonialBgUri } from '~/utils/svgArtwork'
-import { getGsap, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
+import { CASE_STUDIES, CLIENTS, HOME_META, getMosaicCells } from '~/data/home'
+import type { Locale, MosaicCell } from '~/data/types'
+import { getArtworkPath, getAvatarPath, getTestimonialBgPath, parseArtworkDims } from '~/utils/artworkRef'
+import { pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
 
 const props = defineProps<{
   locale: Locale
@@ -422,10 +428,9 @@ const route = useRoute()
 const router = useRouter()
 
 const rootRef = ref<HTMLElement | null>(null)
-let revertGsap: (() => void) | null = null
-let removeStarPointer: (() => void) | null = null
+let cleanupHomeEffects: (() => void) | null = null
 
-const meta = computed(() => SITE_META[props.locale])
+const meta = computed(() => HOME_META[props.locale])
 const cells = computed(() => getMosaicCells(props.locale))
 const clients = CLIENTS
 
@@ -439,6 +444,23 @@ const secMx = ref(60)
 const secMy = ref(18)
 const focusedTile = ref<MosaicCell | null>(null)
 let modalTrigger: HTMLElement | null = null
+
+const starsX = ref(0)
+const starsY = ref(0)
+const starsTransformStyle = computed(() => {
+  if (starsX.value === 0 && starsY.value === 0) return undefined
+  return { transform: `translate3d(${starsX.value.toFixed(2)}px, ${starsY.value.toFixed(2)}px, 0)` }
+})
+
+const copyY = ref(0)
+const copyOp = ref(1)
+const copyDepthStyle = computed(() => {
+  if (copyY.value === 0 && copyOp.value === 1) return undefined
+  return {
+    transform: `translate3d(0, ${copyY.value.toFixed(2)}px, 0)`,
+    opacity: copyOp.value.toFixed(3),
+  }
+})
 
 function toggleDisplayName() {
   altMode.value = !altMode.value
@@ -522,28 +544,18 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
-function animateLightbox() {
-  if (prefersReducedMotion()) return
-  nextTick(() => {
-    const root = rootRef.value
-    if (!root) return
-    const card = root.querySelector('.nh-lb-card, .nh-lb-figure')
-    if (!card) return
-    const { gsap } = getGsap()
-    gsap.fromTo(
-      card,
-      { autoAlpha: 0, y: 18, scale: 0.96 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.36, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
-    )
-  })
+function setDocumentScrollLock(locked: boolean) {
+  if (typeof document === 'undefined') return
+  document.documentElement.style.overflow = locked ? 'hidden' : ''
 }
 
 watch([activeStudy, focusedTile], ([study, tile]) => {
   if (study || tile) {
     pauseSmoothScroll()
-    animateLightbox()
+    setDocumentScrollLock(true)
     nextTick(() => rootRef.value?.querySelector<HTMLButtonElement>('.nh-lb-close')?.focus())
   } else {
+    setDocumentScrollLock(false)
     resumeSmoothScroll()
     nextTick(() => {
       if (modalTrigger?.isConnected) modalTrigger.focus()
@@ -558,128 +570,132 @@ onMounted(() => {
   const root = rootRef.value
   if (!root || prefersReducedMotion()) return
 
-  const { gsap, ScrollTrigger } = getGsap()
-  const ctx = gsap.context(() => {
-    // 1. Staggered hero entrance
-    const heroTargets = ['.nh-identity', '.nh-intro', '.nh-actions', '.nh-availability']
-    gsap.fromTo(
-      heroTargets,
-      { autoAlpha: 0, y: 20 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.75,
-        stagger: 0.08,
-        delay: 0.08,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,visibility',
-      },
-    )
+  const cleanups: Array<() => void> = []
 
-    gsap.fromTo(
-      '.nh-clients li',
-      { autoAlpha: 0, x: -12 },
-      {
-        autoAlpha: 1,
-        x: 0,
-        duration: 0.6,
-        stagger: 0.05,
-        delay: 0.25,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,visibility',
-      },
-    )
-
-    // 2. Ambient starfield perturbations (subtle organic drift + twinkle)
-    const starEls = gsap.utils.toArray<HTMLElement>('.nh-star')
-    starEls.forEach((star, i) => {
-      const dx = ((i % 2 === 0 ? 1 : -1) * (3 + (i % 4) * 1.5))
-      const dy = ((i % 3 === 0 ? -1 : 1) * (2.5 + (i % 3) * 1.5))
-      gsap.to(star, {
-        x: dx,
-        y: dy,
-        scale: 1 + (i % 3) * 0.22,
-        opacity: 0.22 + ((i * 19) % 55) / 100,
-        duration: 2.8 + (i % 5) * 0.85,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        delay: (i % 4) * 0.35,
-      })
+  // 1. Subtle pointer parallax on starfield container (fine-pointer desktop only)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let starRaf = 0
+    let targetX = 0
+    let targetY = 0
+    const flushStars = () => {
+      starRaf = 0
+      starsX.value = targetX
+      starsY.value = targetY
+    }
+    const onPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2
+      targetX = -nx * 8
+      targetY = -ny * 6
+      if (!starRaf) starRaf = requestAnimationFrame(flushStars)
+    }
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    cleanups.push(() => {
+      window.removeEventListener('pointermove', onPointerMove)
+      if (starRaf) cancelAnimationFrame(starRaf)
     })
+  }
 
-    // Subtle pointer parallax perturbation on starfield container
-    const starsWrap = root.querySelector<HTMLElement>('.nh-stars')
-    if (starsWrap) {
-      const sx = gsap.quickTo(starsWrap, 'x', { duration: 1.1, ease: 'power3.out' })
-      const sy = gsap.quickTo(starsWrap, 'y', { duration: 1.1, ease: 'power3.out' })
-      const onPointerMove = (e: PointerEvent) => {
-        const nx = (e.clientX / window.innerWidth - 0.5) * 2
-        const ny = (e.clientY / window.innerHeight - 0.5) * 2
-        sx(-nx * 8)
-        sy(-ny * 6)
+  // 2. Subtle scroll depth perturbation on hero copy while hero is in viewport
+  const heroEl = root.querySelector<HTMLElement>('.nh-hero')
+  if (heroEl) {
+    let heroVisible = true
+    let scrollRaf = 0
+    const updateScrollDepth = () => {
+      scrollRaf = 0
+      if (!heroVisible && window.scrollY > heroEl.offsetHeight) {
+        copyY.value = -26
+        copyOp.value = 0.35
+        return
       }
-      window.addEventListener('pointermove', onPointerMove, { passive: true })
-      removeStarPointer = () => window.removeEventListener('pointermove', onPointerMove)
+      const h = heroEl.offsetHeight || 1
+      const p = Math.min(1, Math.max(0, window.scrollY / h))
+      copyY.value = -26 * p
+      copyOp.value = 1 - 0.65 * p
     }
-
-    // 3. Subtle scroll depth perturbation on hero copy
-    gsap.to('.nh-copy', {
-      y: -26,
-      opacity: 0.35,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.nh-hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.6,
-      },
+    const onScroll = () => {
+      if (heroVisible && !scrollRaf) {
+        scrollRaf = requestAnimationFrame(updateScrollDepth)
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    cleanups.push(() => {
+      window.removeEventListener('scroll', onScroll)
+      if (scrollRaf) cancelAnimationFrame(scrollRaf)
     })
-
-    // 4. Mosaic grid ScrollTrigger.batch staggered reveal
-    const mosaicCells = gsap.utils.toArray<HTMLElement>('.nh-mosaic-cell')
-    if (mosaicCells.length) {
-      gsap.set(mosaicCells, { autoAlpha: 0, y: 26, scale: 0.985 })
-      ScrollTrigger.batch(mosaicCells, {
-        start: 'top 92%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.to(batch, {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.65,
-            stagger: 0.055,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity,visibility',
-          })
-        },
-      })
+    if ('IntersectionObserver' in window) {
+      const heroObs = new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting
+        if (heroVisible) onScroll()
+      }, { threshold: 0 })
+      heroObs.observe(heroEl)
+      cleanups.push(() => heroObs.disconnect())
     }
-  }, root)
+  }
 
-  revertGsap = () => ctx.revert()
+  // 3. Below-the-fold mosaic staggered reveal via native IntersectionObserver
+  if ('IntersectionObserver' in window) {
+    const mosaicCells = Array.from(root.querySelectorAll<HTMLElement>('.nh-mosaic-cell'))
+    const thresholdY = window.innerHeight * 0.98
+    const pendingCells = mosaicCells.filter((cell) => cell.getBoundingClientRect().top > thresholdY)
+    if (pendingCells.length) {
+      for (const cell of pendingCells) {
+        cell.classList.add('is-pending-reveal')
+      }
+      const revealObs = new IntersectionObserver((entries) => {
+        let batchIdx = 0
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const target = entry.target as HTMLElement
+          target.style.transitionDelay = `${Math.min(batchIdx, 5) * 55}ms`
+          target.classList.remove('is-pending-reveal')
+          target.classList.add('is-revealed')
+          revealObs.unobserve(target)
+          batchIdx += 1
+        }
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 })
+      for (const cell of pendingCells) {
+        revealObs.observe(cell)
+      }
+      cleanups.push(() => revealObs.disconnect())
+    }
+  }
+
+  cleanupHomeEffects = () => {
+    for (const fn of cleanups) fn()
+  }
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
+  setDocumentScrollLock(false)
   resumeSmoothScroll()
-  if (removeStarPointer) removeStarPointer()
-  if (revertGsap) revertGsap()
+  if (cleanupHomeEffects) cleanupHomeEffects()
 })
 
-const stars = [
-  { left: '7%', top: '9%', width: '2px', height: '2px', opacity: 0.7 },
-  { left: '16%', top: '31%', width: '1.5px', height: '1.5px', opacity: 0.45 },
-  { left: '24%', top: '6%', width: '1px', height: '1px', opacity: 0.5 },
-  { left: '31%', top: '22%', width: '2px', height: '2px', opacity: 0.35 },
-  { left: '41%', top: '3%', width: '1.5px', height: '1.5px', opacity: 0.6 },
-  { left: '58%', top: '5%', width: '1px', height: '1px', opacity: 0.45 },
-  { left: '69%', top: '18%', width: '2px', height: '2px', opacity: 0.6 },
-  { left: '77%', top: '4%', width: '1.5px', height: '1.5px', opacity: 0.4 },
-  { left: '86%', top: '27%', width: '1px', height: '1px', opacity: 0.55 },
-  { left: '93%', top: '11%', width: '2px', height: '2px', opacity: 0.5 },
-]
+const stars = Array.from(
+  [
+    { left: '7%', top: '9%', width: '2px', height: '2px', opacity: 0.7 },
+    { left: '16%', top: '31%', width: '1.5px', height: '1.5px', opacity: 0.45 },
+    { left: '24%', top: '6%', width: '1px', height: '1px', opacity: 0.5 },
+    { left: '31%', top: '22%', width: '2px', height: '2px', opacity: 0.35 },
+    { left: '41%', top: '3%', width: '1.5px', height: '1.5px', opacity: 0.6 },
+    { left: '58%', top: '5%', width: '1px', height: '1px', opacity: 0.45 },
+    { left: '69%', top: '18%', width: '2px', height: '2px', opacity: 0.6 },
+    { left: '77%', top: '4%', width: '1.5px', height: '1.5px', opacity: 0.4 },
+    { left: '86%', top: '27%', width: '1px', height: '1px', opacity: 0.55 },
+    { left: '93%', top: '11%', width: '2px', height: '2px', opacity: 0.5 },
+  ],
+  (base, i) => ({
+    ...base,
+    '--star-dx': `${(i % 2 === 0 ? 1 : -1) * (3 + (i % 4) * 1.5)}px`,
+    '--star-dy': `${(i % 3 === 0 ? -1 : 1) * (2.5 + (i % 3) * 1.5)}px`,
+    '--star-scale': `${1 + (i % 3) * 0.22}`,
+    '--star-op-to': `${0.22 + ((i * 19) % 55) / 100}`,
+    '--star-dur': `${2.8 + (i % 5) * 0.85}s`,
+    '--star-delay': `${(i % 4) * 0.35}s`,
+  }),
+)
 </script>
 
 <style scoped>
@@ -690,14 +706,12 @@ const stars = [
 }
 
 .nh-page > .nh-hero,
-.nh-page > .nh-mosaic,
-.nh-page > .nh-tech-stack {
+.nh-page > .nh-mosaic {
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nh-page.is-receding > .nh-hero,
-.nh-page.is-receding > .nh-mosaic,
-.nh-page.is-receding > .nh-tech-stack {
+.nh-page.is-receding > .nh-mosaic {
   opacity: 0.35;
   transform: scale(0.96);
 }
@@ -722,12 +736,21 @@ const stars = [
   mask-image: radial-gradient(circle calc(6px + var(--nh-moon-r)) at 50% var(--nh-moon-cy), transparent 98%, var(--color-black) 100%);
   position: absolute;
   inset: 0;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nh-star-drift {
+  to {
+    transform: translate3d(var(--star-dx, 0), var(--star-dy, 0), 0) scale(var(--star-scale, 1));
+    opacity: var(--star-op-to, 0.4);
+  }
 }
 
 .nh-star {
   background: var(--color-star);
   border-radius: 50%;
   position: absolute;
+  animation: nh-star-drift var(--star-dur, 4s) ease-in-out var(--star-delay, 0s) infinite alternate;
 }
 
 .nh-halo {
@@ -985,7 +1008,7 @@ const stars = [
   opacity: 0;
   -webkit-mask: radial-gradient(64px circle at calc(var(--nh-secondary-mx, 60px) + var(--halo)) calc(var(--nh-secondary-my, 18px) + var(--halo)), var(--color-black), transparent);
   mask: radial-gradient(64px circle at calc(var(--nh-secondary-mx, 60px) + var(--halo)) calc(var(--nh-secondary-my, 18px) + var(--halo)), var(--color-black), transparent);
-  background: radial-gradient(circle, var(--color-halo-dot-mid) 0 0.8px, transparent 1px) 0 0 / 3px 3px fixed;
+  background: radial-gradient(circle, var(--color-halo-dot-mid) 0 0.8px, transparent 1px) 0 0 / 3px 3px;
   transition: opacity 0.24s ease-out;
   position: absolute;
 }
@@ -1175,63 +1198,6 @@ const stars = [
   display: grid;
 }
 
-.nh-tech-stack {
-  padding: clamp(48px, 8vw, 88px) 24px clamp(64px, 10vw, 112px);
-  text-align: center;
-}
-
-.nh-tech-stack h2 {
-  margin: 0 0 24px;
-  color: var(--color-text-primary);
-  font-family: var(--font-geist-mono);
-  font-size: clamp(18px, 2vw, 24px);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-}
-
-.nh-tech-grid {
-  width: min(880px, 100%);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 36px;
-  text-align: left;
-}
-
-.nh-tech-group dt {
-  margin-bottom: 10px;
-  color: var(--color-text-muted);
-  font-family: var(--font-geist-mono);
-  font-size: 10px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.nh-tech-group dd {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.nh-tech-group dd span {
-  padding: 6px 9px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 6px;
-  background: var(--color-surface-card);
-  color: var(--color-text-soft);
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  line-height: 1.2;
-}
-
-@media (max-width: 420px) {
-  .nh-tech-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-}
-
 .nh-mosaic-column {
   align-self: start;
   gap: 24px;
@@ -1245,6 +1211,17 @@ const stars = [
   min-width: 0;
   display: flex;
   flex-shrink: 0;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nh-mosaic-cell.is-pending-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.985);
+}
+
+.nh-mosaic-cell.is-revealed {
+  opacity: 1;
+  transform: none;
 }
 
 .nh-mosaic-cell > button.image-card {
@@ -1502,6 +1479,13 @@ const stars = [
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nh-star,
+  .nh-lb-card,
+  .nh-lb-figure {
+    animation: none !important;
+  }
+  .nh-stars,
+  .nh-mosaic-cell,
   .nh-cta,
   .nh-cta-icon,
   .nh-secondary,
@@ -1511,6 +1495,9 @@ const stars = [
   .entry-kind {
     transition: border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.2s ease-out !important;
     transform: none !important;
+  }
+  .nh-mosaic-cell.is-pending-reveal {
+    opacity: 1 !important;
   }
 }
 
@@ -1555,6 +1542,17 @@ const stars = [
   overflow-y: auto;
 }
 
+@keyframes nh-lb-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .nh-lb-card {
   width: min(680px, 100%);
   background: var(--color-surface-modal);
@@ -1565,6 +1563,7 @@ const stars = [
   flex-direction: column;
   gap: 20px;
   box-shadow: 0 24px 64px var(--color-shadow-modal);
+  animation: nh-lb-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nh-lb-head {
@@ -1636,6 +1635,7 @@ const stars = [
   display: grid;
   gap: 12px;
   max-width: 100%;
+  animation: nh-lb-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nh-lb-focus-media {

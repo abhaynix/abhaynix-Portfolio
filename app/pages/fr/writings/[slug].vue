@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { getWritings } from '~/data/portfolio'
+import { getWritings } from '~/data/writings'
 
 const route = useRoute()
 const slug = String(route.params.slug || 'words-about-ai')

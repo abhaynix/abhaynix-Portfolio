@@ -89,7 +89,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import type { Locale } from '~/data/portfolio'
+import type { Locale } from '~/data/types'
 import { createEntranceContext } from '~/utils/motion'
 
 defineProps<{ locale: Locale }>()
@@ -122,6 +122,7 @@ onBeforeUnmount(() => {
   right: 24px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-family: var(--font-geist-mono);
   font-size: 12px;
   color: var(--color-text-placeholder);
@@ -129,6 +130,7 @@ onBeforeUnmount(() => {
 
 .info-langs {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -167,6 +169,7 @@ onBeforeUnmount(() => {
   color: var(--color-text-body);
   font-size: 16px;
   line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .info-section {
@@ -202,6 +205,7 @@ onBeforeUnmount(() => {
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--color-text-muted);
+  text-wrap: pretty;
 }
 
 .info-edu {

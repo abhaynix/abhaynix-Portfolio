@@ -1,4 +1,5 @@
-import type { MosaicArtwork } from '~/data/portfolio'
+import type { MosaicArtwork } from '../data/types'
+import { parseArtworkDims } from './artworkRef'
 
 function esc(s: string): string {
   return s
@@ -12,18 +13,8 @@ function toDataUri(svg: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
 
-function parseDims(ratio?: string): { w: number; h: number } {
-  if (!ratio) return { w: 800, h: 500 }
-  const parts = ratio.split('/').map((n) => parseFloat(n.trim()))
-  if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
-    const scale = 800 / parts[0]
-    return { w: 800, h: Math.round(parts[1] * scale) }
-  }
-  return { w: 800, h: 500 }
-}
-
-export function buildArtworkDataUri(art: MosaicArtwork, ratio?: string): string {
-  const { w, h } = parseDims(ratio)
+export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
+  const { w, h } = parseArtworkDims(ratio)
   const cx = w / 2
   const cy = h / 2
   const accent = art.accent || '#60aaff'
@@ -509,20 +500,28 @@ export function buildArtworkDataUri(art: MosaicArtwork, ratio?: string): string 
       break
   }
 
-  return toDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`
+}
+
+export function buildArtworkDataUri(art: MosaicArtwork, ratio?: string): string {
+  return toDataUri(buildArtworkSvg(art, ratio))
+}
+
+export function buildAvatarSvg(initial: string, light = false): string {
+  const bg = light ? '#27272a' : '#3f3f46'
+  const fg = '#fafafa'
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="${bg}"/><text x="20" y="25" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-size="16" font-weight="600">${esc(initial)}</text></svg>`
 }
 
 export function buildAvatarDataUri(initial: string, light = false): string {
-  const bg = light ? '#27272a' : '#3f3f46'
-  const fg = '#fafafa'
-  return toDataUri(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="${bg}"/><text x="20" y="25" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-size="16" font-weight="600">${esc(initial)}</text></svg>`,
-  )
+  return toDataUri(buildAvatarSvg(initial, light))
+}
+
+export function buildTestimonialBgSvg(accent: string, light = false): string {
+  const bg = light ? '#f4f4f5' : '#141312'
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360"><rect width="600" height="360" fill="${bg}"/><circle cx="480" cy="70" r="220" fill="${accent}" fill-opacity="${light ? '0.16' : '0.24'}"/></svg>`
 }
 
 export function buildTestimonialBgUri(accent: string, light = false): string {
-  const bg = light ? '#f4f4f5' : '#141312'
-  return toDataUri(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360"><rect width="600" height="360" fill="${bg}"/><circle cx="480" cy="70" r="220" fill="${accent}" fill-opacity="${light ? '0.16' : '0.24'}"/></svg>`,
-  )
+  return toDataUri(buildTestimonialBgSvg(accent, light))
 }
