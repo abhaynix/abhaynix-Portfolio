@@ -1,11 +1,17 @@
 <template>
-  <div ref="rootRef" class="app-root">
+  <div ref="rootRef" class="app-root" :class="{ 'is-loading': isLoading }">
+    <div v-if="isLoading" class="nh-loading-status" role="status" aria-live="polite">
+      <span>LOADING PORTFOLIO</span>
+      <span class="nh-loading-progress" aria-hidden="true" />
+    </div>
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="false">
       {{ meta.designerName }}, {{ meta.role }}
     </span>
 
     <main
       class="nh-page"
+      :inert="isLoading"
+      :aria-hidden="isLoading"
       :class="{ 'is-receding': Boolean(activeStudy || focusedTile) }"
     >
       <section class="nh-hero" :inert="Boolean(activeStudy || focusedTile)" :aria-hidden="Boolean(activeStudy || focusedTile)">
@@ -18,7 +24,7 @@
           />
         </div>
 
-        <DotMoon />
+        <DotMoon @ready="finishLoading" />
 
         <nav class="nh-langs" aria-label="Language">
           <NuxtLink
@@ -408,7 +414,7 @@
       </div>
     </main>
 
-    <SiteDock :locale="locale" active-tab="works" />
+    <SiteDock :locale="locale" active-tab="works" :inert="isLoading" />
   </div>
 </template>
 
@@ -428,6 +434,18 @@ const route = useRoute()
 const router = useRouter()
 
 const rootRef = ref<HTMLElement | null>(null)
+const isLoading = ref(true)
+let loadingFallbackTimer: ReturnType<typeof setTimeout> | undefined
+let loadingExitTimer: ReturnType<typeof setTimeout> | undefined
+
+function finishLoading() {
+  if (loadingExitTimer || !isLoading.value) return
+  if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer)
+  loadingExitTimer = setTimeout(() => {
+    isLoading.value = false
+    loadingExitTimer = undefined
+  }, prefersReducedMotion() ? 0 : 180)
+}
 let cleanupHomeEffects: (() => void) | null = null
 
 const meta = computed(() => HOME_META[props.locale])
@@ -565,6 +583,12 @@ watch([activeStudy, focusedTile], ([study, tile]) => {
 }, { flush: 'post' })
 
 onMounted(() => {
+  if (prefersReducedMotion()) {
+    isLoading.value = false
+  } else {
+    loadingFallbackTimer = setTimeout(finishLoading, 2200)
+  }
+
   window.addEventListener('keydown', onKey)
 
   const root = rootRef.value
@@ -667,6 +691,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer)
+  if (loadingExitTimer) clearTimeout(loadingExitTimer)
   window.removeEventListener('keydown', onKey)
   setDocumentScrollLock(false)
   resumeSmoothScroll()
@@ -699,6 +725,77 @@ const stars = Array.from(
 </script>
 
 <style scoped>
+.nh-loading-status {
+  z-index: 20;
+  position: fixed;
+  left: 50%;
+  bottom: clamp(74px, 12vh, 116px);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--color-text-dim);
+  font-family: var(--font-geist-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  transform: translateX(-50%);
+}
+
+.nh-loading-progress {
+  width: 62px;
+  height: 1px;
+  overflow: hidden;
+  background: #ffffff18;
+  position: relative;
+}
+
+.nh-loading-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: translateX(-100%);
+  animation: nh-loading-sweep 1.15s ease-in-out infinite;
+}
+
+@keyframes nh-loading-sweep {
+  to { transform: translateX(100%); }
+}
+
+.nh-langs,
+.nh-copy,
+.nh-clients {
+  transition: opacity 0.42s ease-out;
+}
+
+.app-root.is-loading .nh-langs,
+.app-root.is-loading .nh-copy,
+.app-root.is-loading .nh-clients,
+.app-root.is-loading .nh-page > .nh-mosaic,
+.app-root.is-loading :deep(.sd) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-root.is-loading .nh-loading-status {
+  animation: nh-loading-fade 0.2s ease-out both;
+}
+
+@keyframes nh-loading-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nh-langs,
+  .nh-copy,
+  .nh-clients,
+  .nh-loading-progress::after,
+  .app-root.is-loading .nh-loading-status {
+    transition: none;
+    animation: none;
+  }
+}
+
 .nh-page {
   background: var(--color-bg);
   min-height: 100dvh;
@@ -721,7 +818,7 @@ const stars = Array.from(
   box-sizing: border-box;
   height: var(--nh-h);
   min-height: fit-content;
-  padding: 0 24px calc(var(--nh-h) * 113 / 911);
+  padding: 0 24px calc(var(--nh-h) * 95 / 911);
   justify-content: center;
   align-items: flex-end;
   display: flex;
@@ -754,8 +851,8 @@ const stars = Array.from(
 }
 
 .nh-halo {
-  top: calc(var(--nh-h) * 67 / 911);
-  width: calc(var(--nh-h) * 1283 / 911);
+  top: calc(var(--nh-h) * -10 / 911);
+  width: calc(var(--nh-h) * 1467 / 911);
   pointer-events: none;
   max-width: none;
   height: auto;

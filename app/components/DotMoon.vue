@@ -19,6 +19,10 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { prefersReducedMotion } from '~/utils/motion'
 
+const emit = defineEmits<{
+  ready: []
+}>()
+
 const moonRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const dragging = ref(false)
@@ -1352,6 +1356,7 @@ onMounted(() => {
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     }
     draw()
+    emit('ready')
   })
 
   isDocumentVisible = !document.hidden
