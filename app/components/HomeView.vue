@@ -816,7 +816,7 @@ const stars = Array.from(
 .nh-hero {
   --nh-h: clamp(520px, 100svh - 40px, 911px);
   --nh-moon-top: calc(var(--nh-h) * -10 / 911);
-  --nh-moon-w: min(calc(var(--nh-h) * 1467 / 911), 130vw);
+  --nh-moon-w: calc(var(--nh-h) * 1467 / 911);
   box-sizing: border-box;
   height: var(--nh-h);
   min-height: fit-content;
@@ -1193,30 +1193,7 @@ const stars = Array.from(
 }
 
 @media (width <= 1199px) {
-  .nh-hero {
-    height: auto;
-    min-height: var(--nh-h);
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 28px;
-    padding: 120px 24px 36px;
-  }
-  .nh-clients {
-    position: static;
-    width: 100%;
-    text-align: center;
-  }
-  .nh-clients ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    column-gap: 18px;
-    row-gap: 6px;
-  }
-  .nh-clients-title { margin-bottom: 4px; }
-  .nh-client { min-height: 40px; }
-  .nh-client svg { opacity: 1; transform: none; }
+  .nh-clients { display: none; }
 }
 
 .nh-mosaic-cell > button.image-card:focus-visible,
@@ -1250,16 +1227,6 @@ const stars = Array.from(
   }
 }
 
-@media (width <= 1199px) and (height <= 740px) {
-  .nh-hero {
-    gap: 16px;
-    padding-top: 84px;
-    padding-bottom: 92px;
-  }
-  .nh-copy {
-    gap: 14px;
-  }
-}
 
 @media (width <= 767px) and (height <= 740px) {
   .nh-hero {
