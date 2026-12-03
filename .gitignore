@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.nuxt
+.output
 *.local
 
 # Editor directories and files
@@ -31,6 +33,11 @@ dist-ssr
 
 # Local capture, investigation, and cache artifacts
 /.vite/
+/.impeccable/
+/.bla-hardened/
+/.blarc
+/.agents/
+/.agent/
 /capture/
 /checks/
 /inbox/
@@ -40,4 +47,3 @@ dist-ssr
 /feed.json
 /usage.json
 /package-lock.json
-/.impeccable/hook.cache.json
