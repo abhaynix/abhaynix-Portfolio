@@ -54,8 +54,9 @@
             </div>
           </div>
         </template>
-        <p v-if="isThinking" class="sd-turn is-assistant">
-          {{ locale === 'fr' ? 'Réflexion…' : 'Thinking…' }}
+        <p v-if="isThinking" class="sd-turn is-assistant" role="status">
+          <span class="sd-sr">{{ locale === 'fr' ? 'Réflexion…' : 'Thinking…' }}</span>
+          <span class="sd-caret" aria-hidden="true" />
         </p>
       </div>
 
@@ -766,6 +767,45 @@ onBeforeUnmount(() => {
 .sd-item.is-active .sd-dot {
   background: rgb(var(--phosphor));
   filter: none;
+}
+
+/* Thinking indicator: blinking phosphor caret (reference: .sd-caret / sd-blink). */
+.sd-caret {
+  background: rgb(var(--phosphor) / 0.8);
+  width: 6px;
+  height: 11px;
+  margin-top: 6px;
+  animation: sd-blink 1.1s step-end infinite;
+  display: inline-block;
+}
+
+.sd-sr {
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+@keyframes sd-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-caret {
+    animation: none;
+  }
 }
 
 @keyframes sd-prompt-in {
