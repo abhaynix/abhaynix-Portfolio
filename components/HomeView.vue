@@ -78,8 +78,7 @@
                 <span class="nh-cta-label">{{ meta.bookCall }}</span>
                 <span class="nh-cta-icon" aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <rect x="2" y="3" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.25" />
-                    <path d="M2 6H12M4.5 1.75V3.5M9.5 1.75V3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                    <path d="M7 2.5V11.25M7 11.25L3.5 7.75M7 11.25L10.5 7.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </span>
               </a>
@@ -337,15 +336,35 @@
         <div class="nh-lb-card">
           <div class="nh-lb-head">
             <div>
-              <div class="nh-lb-eyebrow">{{ activeStudy.tags }} · {{ activeStudy.year }}</div>
+              <div class="nh-lb-eyebrow">
+                <span>{{ activeStudy.tags }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ activeStudy.year }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ studyIndexLabel }}</span>
+              </div>
               <h2 class="nh-lb-title">{{ activeStudy.name }}</h2>
             </div>
-            <button
-              type="button"
-              class="nh-lb-close"
-              aria-label="Close"
-              @click="closeWork"
-            >×</button>
+            <div class="nh-lb-head-actions">
+              <a
+                v-if="activeStudy.url"
+                :href="activeStudy.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nh-lb-visit"
+              >
+                <span>{{ activeStudy.linkLabel || (locale === 'fr' ? 'Voir' : 'Visit') }}</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.25M8.5 3.5V7.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <button
+                type="button"
+                class="nh-lb-close"
+                :aria-label="locale === 'fr' ? 'Fermer' : 'Close'"
+                @click="closeWork"
+              >×</button>
+            </div>
           </div>
 
           <div class="nh-lb-preview">
@@ -361,29 +380,38 @@
 
           <p class="nh-lb-summary">{{ activeStudy.summary }}</p>
 
-          <a
-            v-if="activeStudy.url"
-            :href="activeStudy.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="nh-lb-ext"
-          >
-            {{ activeStudy.linkLabel || activeStudy.url }} ↗
-          </a>
-
           <div class="nh-lb-cols">
-            <div>
-              <h3>Deliverables</h3>
+            <div class="nh-lb-col">
+              <h3>{{ locale === 'fr' ? 'Livrables' : 'Deliverables' }}</h3>
               <ul>
                 <li v-for="d in activeStudy.deliverables" :key="d">{{ d }}</li>
               </ul>
             </div>
-            <div>
-              <h3>Highlights</h3>
+            <div class="nh-lb-col">
+              <h3>{{ locale === 'fr' ? 'Points clés' : 'Highlights' }}</h3>
               <ul>
                 <li v-for="h in activeStudy.highlights" :key="h">{{ h }}</li>
               </ul>
             </div>
+          </div>
+
+          <div v-if="prevStudy && nextStudy" class="nh-lb-nav">
+            <button
+              type="button"
+              class="nh-lb-nav-btn"
+              @click="openWork(prevStudy.slug)"
+            >
+              <span class="nh-lb-nav-dir">← {{ locale === 'fr' ? 'Précédent' : 'Previous' }}</span>
+              <span class="nh-lb-nav-name">{{ prevStudy.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="nh-lb-nav-btn is-next"
+              @click="openWork(nextStudy.slug)"
+            >
+              <span class="nh-lb-nav-dir">{{ locale === 'fr' ? 'Suivant' : 'Next' }} →</span>
+              <span class="nh-lb-nav-name">{{ nextStudy.name }}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -528,9 +556,34 @@ function cellsByColumn(col: 1 | 2 | 3) {
   return cells.value.filter((c) => c.column === col)
 }
 
+const studyList = Object.values(CASE_STUDIES)
+
 const activeStudy = computed(() => {
   const slug = typeof route.query.work === 'string' ? route.query.work : ''
   return slug ? CASE_STUDIES[slug] || null : null
+})
+
+const activeStudyIndex = computed(() => {
+  if (!activeStudy.value) return -1
+  return studyList.findIndex((s) => s.slug === activeStudy.value?.slug)
+})
+
+const studyIndexLabel = computed(() => {
+  const idx = activeStudyIndex.value
+  if (idx < 0) return ''
+  return `${String(idx + 1).padStart(2, '0')} / ${String(studyList.length).padStart(2, '0')}`
+})
+
+const prevStudy = computed(() => {
+  const idx = activeStudyIndex.value
+  if (idx < 0 || studyList.length < 2) return null
+  return studyList[(idx - 1 + studyList.length) % studyList.length]
+})
+
+const nextStudy = computed(() => {
+  const idx = activeStudyIndex.value
+  if (idx < 0 || studyList.length < 2) return null
+  return studyList[(idx + 1) % studyList.length]
 })
 
 function openWork(slug: string) {
@@ -1656,15 +1709,15 @@ const stars = Array.from(
 }
 
 .nh-lb-card {
-  width: min(680px, 100%);
+  width: min(760px, 100%);
   background: var(--color-surface-modal);
   border: 1px solid var(--color-border-glass-strong);
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: 18px;
+  padding: 26px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  box-shadow: 0 24px 64px var(--color-shadow-modal);
+  box-shadow: 0 28px 72px var(--color-shadow-modal), inset 0 1px 0 rgba(207, 234, 255, 0.08);
   animation: nh-lb-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1675,7 +1728,18 @@ const stars = Array.from(
   gap: 16px;
 }
 
+.nh-lb-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .nh-lb-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-geist-mono);
   font-size: 11px;
   text-transform: uppercase;
@@ -1686,10 +1750,39 @@ const stars = Array.from(
 
 .nh-lb-title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 25px;
+  font-weight: 500;
   color: var(--color-text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+.nh-lb-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-phosphor-30);
+  background: rgba(96, 170, 255, 0.07);
+  color: var(--color-accent);
+  font-family: var(--font-geist-mono);
+  font-size: 11.5px;
+  text-decoration: none;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+.nh-lb-visit:hover {
+  border-color: var(--color-phosphor-50);
+  background: rgba(96, 170, 255, 0.14);
+  color: var(--color-text-primary);
+}
+
+.nh-lb-visit:focus-visible,
+.nh-lb-close:focus-visible,
+.nh-lb-nav-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .nh-lb-close {
@@ -1720,9 +1813,10 @@ const stars = Array.from(
 
 .nh-lb-preview {
   aspect-ratio: 16 / 9;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--color-border-glass);
+  background: #0d0e11;
 }
 
 .nh-lb-media {
@@ -1767,51 +1861,111 @@ const stars = Array.from(
   margin: 0;
   color: var(--color-text-body);
   font-size: 15px;
-  line-height: 1.6;
-}
-
-.nh-lb-ext {
-  align-self: flex-start;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  color: var(--color-accent);
-  text-decoration: none;
-  border-bottom: 1px solid var(--color-phosphor-30);
-  padding-bottom: 2px;
-  transition: color 0.15s ease-out, border-color 0.15s ease-out;
-}
-
-.nh-lb-ext:hover {
-  color: var(--color-text-primary);
-  border-color: var(--color-text-primary);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .nh-lb-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 14px;
 }
 
-.nh-lb-cols h3 {
-  margin: 0 0 8px;
+.nh-lb-col {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.nh-lb-col h3 {
+  margin: 0 0 10px;
   font-family: var(--font-geist-mono);
   font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-phosphor-85);
+}
+
+.nh-lb-col ul {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--color-text-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.nh-lb-col li + li {
+  margin-top: 4px;
+}
+
+.nh-lb-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.nh-lb-nav-btn {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 10px;
+  padding: 11px 14px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+.nh-lb-nav-btn.is-next {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.nh-lb-nav-btn:hover {
+  border-color: var(--color-phosphor-30);
+  background: rgba(96, 170, 255, 0.05);
+}
+
+.nh-lb-nav-dir {
+  font-family: var(--font-geist-mono);
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-dim);
 }
 
-.nh-lb-cols ul {
-  margin: 0;
-  padding-left: 16px;
-  color: var(--color-text-soft);
+.nh-lb-nav-name {
   font-size: 13.5px;
-  line-height: 1.6;
+  font-weight: 500;
+  color: var(--color-text-primary);
 }
 
 @media (width <= 600px) {
-  .nh-lb-cols {
+  .nh-lb-card {
+    padding: 18px;
+  }
+  .nh-lb-head {
+    flex-direction: column;
+  }
+  .nh-lb-head-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .nh-lb-cols,
+  .nh-lb-nav {
     grid-template-columns: 1fr;
+  }
+  .nh-lb-nav-btn.is-next {
+    align-items: flex-start;
+    text-align: left;
   }
 }
 </style>

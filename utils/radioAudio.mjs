@@ -18,6 +18,9 @@ export function createRadioController({
   let audioContext = null
   let noiseSource = null
   let bandpass = null
+  let gainNode = null
+  let currentVolume = 0.5
+  let currentTone = 0.5
 
   function emit() {
     onStateChange({ playing, starting, audioError })
@@ -26,6 +29,32 @@ export function createRadioController({
   function tuneFrequency(mhz) {
     if (audioContext && bandpass) {
       bandpass.frequency.setTargetAtTime(mhzToAudioFrequency(mhz), audioContext.currentTime, 0.04)
+    }
+  }
+
+  function setVolume(level) {
+    const clamped = Math.min(1, Math.max(0, Number(level) || 0))
+    currentVolume = clamped
+    if (audioContext && gainNode) {
+      const targetGain = clamped * 0.07
+      if (typeof gainNode.gain?.setTargetAtTime === 'function') {
+        gainNode.gain.setTargetAtTime(targetGain, audioContext.currentTime, 0.03)
+      } else {
+        gainNode.gain.value = targetGain
+      }
+    }
+  }
+
+  function setTone(level) {
+    const clamped = Math.min(1, Math.max(0, Number(level) || 0))
+    currentTone = clamped
+    if (audioContext && bandpass) {
+      const qValue = 0.4 + clamped * 2.4
+      if (typeof bandpass.Q?.setTargetAtTime === 'function') {
+        bandpass.Q.setTargetAtTime(qValue, audioContext.currentTime, 0.04)
+      } else {
+        bandpass.Q.value = qValue
+      }
     }
   }
 
@@ -39,6 +68,7 @@ export function createRadioController({
       noiseSource = null
     }
     bandpass = null
+    gainNode = null
     if (audioContext) {
       void audioContext.close()
       audioContext = null
@@ -71,12 +101,12 @@ export function createRadioController({
 
       bandpass = audioContext.createBiquadFilter()
       bandpass.type = 'bandpass'
-      bandpass.Q.value = 0.8
+      bandpass.Q.value = currentTone === 0.5 ? 0.8 : 0.4 + currentTone * 2.4
 
-      const volume = audioContext.createGain()
-      volume.gain.value = 0.035
+      gainNode = audioContext.createGain()
+      gainNode.gain.value = currentVolume === 0.5 ? 0.035 : currentVolume * 0.07
 
-      noiseSource.connect(bandpass).connect(volume).connect(audioContext.destination)
+      noiseSource.connect(bandpass).connect(gainNode).connect(audioContext.destination)
       tuneFrequency(mhz)
       noiseSource.start()
 
@@ -107,6 +137,8 @@ export function createRadioController({
   return {
     togglePlay,
     tuneFrequency,
+    setVolume,
+    setTone,
     dispose,
     getState,
   }

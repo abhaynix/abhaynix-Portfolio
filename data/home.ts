@@ -31,6 +31,8 @@ export const CLIENTS = [
   { name: 'SSNLC.IN', slug: 'ssnlc', url: '#ssnlc' },
   { name: 'InterviewIQ.AI', slug: 'interviewiq', url: '#interviewiq' },
   { name: 'KisanPool', slug: 'kisanpool', url: '#kisanpool' },
+  { name: 'Photo Studio R2', slug: 'photostudio', url: '#photostudio' },
+  { name: 'Linux VPS Stack', slug: 'vps-infra', url: '#vps-infra' },
 ]
 
 export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
@@ -377,7 +379,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       workSlug: 'interviewiq',
       labelName: 'InterviewIQ.AI',
       labelTags: t.aiFullStack,
-      artwork: { variant: 'feature-grid', accent: '#34d399', title: 'Resume PDF → AI Questions' },
+      artwork: { variant: 'prompt-glow', accent: '#818cf8', title: 'Resume PDF → AI Questions' },
     },
     {
       id: 'c2-04',
@@ -582,7 +584,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       workSlug: 'kisanpool',
       labelName: 'KisanPool',
       labelTags: t.hackathonWinner,
-      artwork: { variant: 'feature-grid', accent: '#f59e0b', title: 'Best Solution · 2026' },
+      artwork: { variant: 'metrics-dark', accent: '#34d399', title: 'KisanPool · Best Solution' },
     },
     {
       id: 'c3-05',
