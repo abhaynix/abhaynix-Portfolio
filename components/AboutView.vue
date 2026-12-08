@@ -158,7 +158,7 @@
                 </div>
                 <div class="ab-map-clock">
                   <span class="ab-clock-dot" aria-hidden="true" />
-                  <span>{{ indiaTime }} · IST (UTC+5:30)</span>
+                  <span>{{ indiaTime ? `${indiaTime} · IST (UTC+5:30)` : 'IST (UTC+5:30)' }}</span>
                 </div>
               </div>
             </div>
@@ -341,7 +341,7 @@ defineProps<{ locale: Locale }>()
 
 const rootRef = ref<HTMLElement | null>(null)
 const portraitCanvasRef = ref<HTMLCanvasElement | null>(null)
-const indiaTime = ref(formatIndiaTime())
+const indiaTime = ref('')
 
 let cleanup = () => {}
 let clockTimer: ReturnType<typeof setInterval> | null = null
@@ -1092,10 +1092,15 @@ onBeforeUnmount(() => {
     border-right: none;
   }
   .ab-portrait-pane {
-    border-right: none;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 340 / 420;
+    min-height: 0;
+    max-height: none;
+    margin: 0 auto;
+    border-left: 1px solid var(--color-border-soft);
+    border-right: 1px solid var(--color-border-soft);
     border-bottom: 1px solid var(--color-border-soft);
-    min-height: 300px;
-    max-height: 360px;
   }
   .ab-id-pane {
     border-right: none;
@@ -1114,6 +1119,11 @@ onBeforeUnmount(() => {
 @media (width <= 640px) {
   .ab-page {
     padding: 76px 0 148px;
+  }
+  .ab-portrait-pane {
+    max-width: none;
+    border-left: none;
+    border-right: none;
   }
   .ab-file-tag {
     display: none;

@@ -852,22 +852,54 @@ onBeforeUnmount(() => {
 }
 
 @media (width <= 680px) {
+  .rd-page {
+    padding: 68px 16px 132px;
+    align-content: start;
+  }
+  .rd-top {
+    top: 12px;
+    left: 16px;
+    right: 16px;
+  }
+  .rd-stage {
+    gap: 20px;
+  }
   .rd-chassis {
     padding: 16px;
+    gap: 16px;
+  }
+  .rd-dial-glass {
+    padding: 12px 14px 14px;
   }
   .rd-deck {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: 16px;
   }
   .rd-speaker-col {
     order: 3;
+    gap: 12px;
+  }
+  .rd-speaker-grille {
+    padding: 10px;
+    gap: 5px;
   }
   .rd-knobs-col {
     order: 2;
-    gap: 32px;
+    gap: 28px;
+  }
+  .rd-knob-sm {
+    width: 58px;
+    height: 58px;
+  }
+  .rd-knob-lg {
+    width: 92px;
+    height: 92px;
   }
   .rd-tune-col {
     order: 1;
+  }
+  .rd-preset-btn {
+    min-height: 44px;
   }
   .rd-model-code {
     display: none;
