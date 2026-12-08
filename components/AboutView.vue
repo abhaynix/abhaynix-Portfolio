@@ -1167,5 +1167,34 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
     gap: 6px;
   }
+  .ab-links-dd {
+    gap: 2px 8px;
+  }
+  .ab-inline-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .ab-ship-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .ab-ship-item {
+    min-height: 44px;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .ab-ship-audit {
+    min-height: 44px;
+  }
+  .ab-map-credit {
+    top: 4px;
+    right: 8px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+  }
 }
 </style>

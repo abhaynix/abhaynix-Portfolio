@@ -1065,6 +1065,7 @@ const stars = Array.from(
   border-radius: 10px;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 8px 16px;
   font-size: 15px;
   font-weight: 500;
@@ -1153,6 +1154,7 @@ const stars = Array.from(
   border: 1px solid var(--color-border-glass-mid);
   border-radius: 10px;
   align-items: center;
+  min-height: 44px;
   padding: 8px 16px;
   font-size: 15px;
   font-weight: 500;
@@ -1676,6 +1678,7 @@ const stars = Array.from(
   .nh-mosaic {
     flex-direction: column;
     gap: 16px;
+    padding: 0 16px 124px;
     display: flex;
   }
   .nh-mosaic-column {

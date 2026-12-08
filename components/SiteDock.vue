@@ -1093,4 +1093,25 @@ onBeforeUnmount(() => {
     padding: 0 10px;
   }
 }
+
+@media (width <= 360px) {
+  .sd {
+    padding: 0 6px;
+  }
+  .sd-row {
+    gap: 4px;
+  }
+  .sd-shell {
+    padding: 3px;
+  }
+  .sd-ask {
+    width: 46px;
+    height: 48px;
+  }
+  .sd-item,
+  .sd-item.is-plain {
+    font-size: 11.5px;
+    padding: 0 8px;
+  }
+}
 </style>
