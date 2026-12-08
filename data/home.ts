@@ -38,7 +38,7 @@ export const CLIENTS = [
 export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   ssnlc: {
     slug: 'ssnlc',
-    name: 'SSNLC.IN — SSNLC Law College',
+    name: 'SSNLC.IN: SSNLC Law College',
     tags: 'Full-Stack • Production • Client',
     year: '2024 – Present',
     summary:
@@ -414,7 +414,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       href: isFr ? '/fr/writings/words-about-ai' : '/writings/words-about-ai',
       labelName: isFr ? 'L’IA et le savoir-faire backend' : 'AI integrations & backend craft',
       excerpt: isFr
-        ? 'Allier les API Gemini et Groq à une architecture robuste : validation stricte, OAuth et conteneurs Docker.'
+        ? 'Allier les API Gemini et Groq à une architecture fiable : validation stricte, OAuth et conteneurs Docker.'
         : 'Pairing Gemini and Groq APIs with reliable backend craft: strict validation, OAuth, and Alpine Docker builds.',
     },
     {
@@ -585,17 +585,6 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       labelName: 'KisanPool',
       labelTags: t.hackathonWinner,
       artwork: { variant: 'metrics-dark', accent: '#34d399', title: 'KisanPool · Best Solution' },
-    },
-    {
-      id: 'c3-05',
-      column: 3,
-      order: 5,
-      kind: 'entry',
-      entryKind: 'experiment',
-      mediaTag: 'img',
-      href: '/experiments/radio',
-      labelName: 'Radio',
-      artwork: { variant: 'dark-synth', accent: '#cfeaff' },
     },
     {
       id: 'c3-07',

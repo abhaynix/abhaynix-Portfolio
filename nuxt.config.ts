@@ -63,7 +63,6 @@ export default defineNuxtConfig({
       '/writings/**': { headers: htmlRouteHeaders },
       '/fr/writings': { headers: htmlRouteHeaders },
       '/fr/writings/**': { headers: htmlRouteHeaders },
-      '/experiments/**': { headers: htmlRouteHeaders },
     },
     prerender: {
       crawlLinks: false,
@@ -82,7 +81,6 @@ export default defineNuxtConfig({
         '/fr/about',
         '/services',
         '/fr/services',
-        '/experiments/radio',
         ...getArtworkPrerenderRoutes(),
       ],
     },

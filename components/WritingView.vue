@@ -43,8 +43,8 @@
       </nav>
 
       <article class="wra-article">
-        <div class="wra-date">{{ article.date }}</div>
         <h1 class="wra-title">{{ article.title }}</h1>
+        <div class="wra-date">{{ article.date }}</div>
 
         <p v-for="(p, idx) in article.intro" :key="`intro-${idx}`" class="wra-p">
           {{ p }}
@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
 }
 
 .wra-date {
-  margin: 0 0 14px;
+  margin: 0 0 32px;
   font-family: var(--font-geist-mono);
   font-size: 12px;
   line-height: 1.5;
@@ -311,7 +311,7 @@ onBeforeUnmount(() => {
 }
 
 .wra-title {
-  margin: 0 0 40px;
+  margin: 0 0 10px;
   color: var(--color-text-primary);
   font-size: 32px;
   font-weight: 500;

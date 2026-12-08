@@ -11,7 +11,7 @@
 - [Free Web & System Audit](https://abhay.runs-on.dev/audit): Request a free performance, auth, CORS/CSP, and caching audit.
 
 ## Selected Projects & Case Studies
-- [SSNLC.IN — SSNLC Law College](https://abhay.runs-on.dev/?work=ssnlc): Institutional Next.js portal, Express.js REST API, MongoDB Atlas, admissions inquiry workflow, and admin dashboard.
+- [SSNLC.IN: SSNLC Law College](https://abhay.runs-on.dev/?work=ssnlc): Institutional Next.js portal, Express.js REST API, MongoDB Atlas, admissions inquiry workflow, and admin dashboard.
 - [InterviewIQ.AI](https://abhay.runs-on.dev/?work=interviewiq): AI technical mock interview platform parsing resume PDFs with React, Node.js, Express, MongoDB, Groq & Gemini APIs, Google OAuth, and multi-stage Alpine Docker builds.
 - [KisanPool](https://abhay.runs-on.dev/?work=kisanpool): Rural agricultural machinery rental platform (MERN stack); Best Solution winner at Smart Kopargaon Hackathon 2026.
 - [Commercial Media & Portfolio App](https://abhay.runs-on.dev/?work=photostudio): Bespoke photographer media management and gallery delivery using Cloud Firestore and Cloudflare R2.
@@ -20,7 +20,6 @@
 ## Engineering Notes
 - [AI integrations & backend craft](https://abhay.runs-on.dev/writings/words-about-ai): Building reliable LLM workflows with Gemini, Groq, strict validation, OAuth, and Docker.
 - [Shipping for production](https://abhay.runs-on.dev/writings/portfolio-update): End-to-end full-stack delivery from Next.js and Express APIs to self-hosted Linux VPS hosting.
-- [Ambient Radio Experiment](https://abhay.runs-on.dev/experiments/radio): Interactive Web Audio white-noise synthesizer.
 
 ## Contact
 - [GitHub](https://github.com/abhaynix): Open-source repositories and project code.

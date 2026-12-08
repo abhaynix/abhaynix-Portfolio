@@ -336,14 +336,14 @@
         <div class="nh-lb-card">
           <div class="nh-lb-head">
             <div>
-              <div class="nh-lb-eyebrow">
+              <h2 class="nh-lb-title">{{ activeStudy.name }}</h2>
+              <div class="nh-lb-meta">
                 <span>{{ activeStudy.tags }}</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ activeStudy.year }}</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ studyIndexLabel }}</span>
               </div>
-              <h2 class="nh-lb-title">{{ activeStudy.name }}</h2>
             </div>
             <div class="nh-lb-head-actions">
               <a
@@ -1735,7 +1735,7 @@ const stars = Array.from(
   flex-shrink: 0;
 }
 
-.nh-lb-eyebrow {
+.nh-lb-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1745,7 +1745,7 @@ const stars = Array.from(
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-phosphor-70);
-  margin-bottom: 6px;
+  margin-top: 6px;
 }
 
 .nh-lb-title {

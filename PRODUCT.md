@@ -16,7 +16,7 @@ Abhay Jadhav's (`ABHAYNIX`) personal engineering portfolio (`https://abhay.runs-
 
 ## Positioning
 
-Instead of presenting a static resume, the portfolio proves engineering craft live inside the browser: interactive hardware/physics experiments (`DotMoon` hero canvas, interactive `/experiments/radio` Web Audio synthesizer), a deterministic phosphor halftone dossier built from Abhay's actual portrait (`/about`), an interactive `Ask` concierge backed by a server-side LLM endpoint (`server/api/chat.post.ts`), and a structured free Web & System Audit intake (`/audit`).
+Instead of presenting a static resume, the portfolio proves engineering craft live inside the browser: interactive visuals (`DotMoon` hero canvas), a halftone portrait & real Pune map (`/about`), an interactive `Ask` concierge backed by a server-side LLM endpoint (`server/api/chat.post.ts`), and a structured free Web & System Audit intake (`/audit`).
 
 ## Operating Context
 
@@ -27,7 +27,7 @@ Instead of presenting a static resume, the portfolio proves engineering craft li
 
 ## Capabilities and Constraints
 
-- **Core Routes:** `/` (Home & case studies), `/about` (Engineer dossier, bio, experience, stack), `/services` (Web/API, AI integrations, Linux VPS DevOps), `/audit` (Free Web & System Audit intake), `/writings` & `/writings/[slug]` (Engineering essays), `/experiments/radio` (Web Audio FM noise synthesizer), plus French translations under `/fr/*`.
+- **Core Routes:** `/` (Home & case studies), `/about` (Recruiter profile, halftone portrait & Pune map), `/services` (Web/API, AI integrations, Linux VPS DevOps), `/audit` (Free Web & System Audit intake), `/writings` & `/writings/[slug]` (Engineering essays), plus French translations under `/fr/*`.
 - **Interactive Concierge (`Ask`):** Uses `server/api/chat.post.ts` with `runtimeConfig.geminiApiKey` kept strictly server-side (verified empty in client/nitro bundle by `tests/optimization.test.mjs`).
 - **Factual Integrity Constraint:** Future updates must maintain strict factual accuracy—never invent client names, testimonials, metrics, awards, or unverified claims.
 - **Automated Regression Suite:** Changes must satisfy `node --test tests/*.test.mjs` (`design-spec`, `dossier-and-radio`, `flows`, `format-answer`, and `optimization` build verification).

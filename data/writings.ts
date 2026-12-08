@@ -11,11 +11,11 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
       intro: isFr
         ? [
             'Intégrer des modèles comme Gemini ou Groq dans une application web ne se résume pas à un appel API. Ce qui fait tenir un produit en production, c’est l’architecture autour.',
-            'Avec InterviewIQ.AI, l’enjeu principal était de transformer un PDF de CV et une fiche de poste en questions techniques pertinentes — de façon fiable, sécurisée et rapide.',
+            'Avec InterviewIQ.AI, l’enjeu principal était de transformer un PDF de CV et une fiche de poste en questions techniques pertinentes, de façon fiable, sécurisée et rapide.',
           ]
         : [
             'Integrating LLMs like Google Gemini and Groq into a web application is rarely just a single API call. What keeps a product reliable in production is the backend engineering wrapped around it.',
-            'While building InterviewIQ.AI, the real challenge was turning raw candidate resume PDFs and job specifications into contextual technical interview questions—predictably, securely, and fast.',
+            'While building InterviewIQ.AI, the real challenge was turning raw candidate resume PDFs and job specifications into contextual technical interview questions: predictably, securely, and fast.',
           ],
       sections: [
         {
@@ -46,7 +46,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
               ]
             : [
                 'AI-backed software still needs predictable, reproducible deployments. Multi-stage Alpine Docker builds keep container images lean, fast to ship, and consistent across development and Linux VPS hosts.',
-                'The same discipline carries over to live client portals like SSNLC.IN—hardening API auth routes, tightening CORS/CSP headers, and tuning CDN caching.',
+                'The same discipline carries over to live client portals like SSNLC.IN, from hardening API auth routes and tightening CORS/CSP headers to tuning CDN caching.',
               ],
           inlineLinks: [
             { text: 'SSNLC.IN', url: '/?work=ssnlc' },
@@ -69,7 +69,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
                   'Des systèmes fiables, une architecture backend claire et des workflows intelligents conçus pour durer en production.',
                 ]
               : [
-                  'Software craftsmanship, clean backend architecture, and reliable production systems—from local prototype to self-hosted VPS.',
+                  'Software craftsmanship, clean backend architecture, and reliable production systems, from local prototype to self-hosted VPS.',
                 ],
             author: 'ABHAY JADHAV',
           },
@@ -89,7 +89,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
             'De mes études en génie informatique à Pune jusqu’à la maintenance de systèmes en ligne, voici comment j’aborde le développement full-stack et l’hébergement en production.',
           ]
         : [
-            'From Computer Engineering coursework in Pune to maintaining live institutional portals and self-hosted Linux infrastructure—here is how I approach full-stack engineering.',
+            'From Computer Engineering coursework in Pune to maintaining live institutional portals and self-hosted Linux infrastructure, here is how I approach full-stack engineering.',
           ],
       sections: [
         {
@@ -108,7 +108,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           inlineLinks: [
             { text: 'SSNLC.IN', url: '/?work=ssnlc' },
           ],
-          media: { tag: 'video', caption: 'SSNL.IN — NEXT.JS + EXPRESS + MONGODB', variant: 'hero-ui', accent: '#60aaff' },
+          media: { tag: 'video', caption: 'SSNLC.IN: NEXT + EXPRESS + MONGO', variant: 'hero-ui', accent: '#60aaff' },
         },
         {
           id: 'self-hosted-vps-and-devops',
@@ -117,11 +117,11 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           paragraphs: isFr
             ? [
                 'J’auto-héberge des applications de production sur des serveurs Linux VPS avec Docker, le reverse proxy Traefik, des certificats SSL/TLS Let’s Encrypt automatisés et des pipelines GitHub Actions CI/CD.',
-                'Gérer l’infrastructure de production de bout en bout — durcissement des routes d’authentification, ajustement des politiques CORS/CSP et mise en cache CDN — fait partie intégrante du travail.',
+                'Gérer l’infrastructure de production de bout en bout (durcissement des routes d’authentification, ajustement des politiques CORS/CSP et mise en cache CDN) fait partie intégrante du travail.',
               ]
             : [
                 'I self-host production applications on Linux VPS environments using Docker, Traefik reverse proxy, automated Let’s Encrypt SSL/TLS certificates, Caddy, and GitHub Actions CI/CD pipelines.',
-                'Managing production infrastructure end-to-end—hardening API authentication routes, tightening CORS/CSP policies, and configuring asset delivery via CDN caching—is where code meets reality.',
+                'Managing production infrastructure end-to-end (hardening API authentication routes, tightening CORS/CSP policies, and configuring asset delivery via CDN caching) is where code meets reality.',
               ],
           media: { tag: 'video', caption: 'DOCKER + TRAEFIK + CI/CD', variant: 'feature-grid', accent: '#34d399' },
         },

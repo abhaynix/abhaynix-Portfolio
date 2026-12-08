@@ -29,18 +29,18 @@
 
       <div class="au-wrap">
         <header class="au-head">
-          <p class="au-badge">
+          <h1 class="au-title">{{ meta.heading }}</h1>
+          <p class="au-lede">{{ meta.lede }}</p>
+          <p class="au-avail">
             <span class="au-badge-dot" aria-hidden="true" />
             {{ meta.badge }}
           </p>
-          <h1 class="au-title">{{ meta.heading }}</h1>
-          <p class="au-lede">{{ meta.lede }}</p>
         </header>
 
         <section v-if="submitted" class="au-panel au-done" aria-live="polite">
           <h2>{{ meta.submittedTitle }}</h2>
           <p v-if="emailHref">{{ meta.submittedCopy }}</p>
-          <p v-if="fileName" class="au-file-reminder">{{ fileName }} — {{ meta.attachReminder }}</p>
+          <p v-if="fileName" class="au-file-reminder">{{ fileName }}: {{ meta.attachReminder }}</p>
           <a v-if="emailHref" class="au-submit au-mailto" :href="emailHref">
             {{ meta.openEmail }}
           </a>
@@ -342,16 +342,10 @@ function resetForm() {
   gap: 18px;
 }
 
-.au-badge {
-  margin: 0;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border-glass-strong);
-  background: var(--color-surface-card);
-  color: var(--color-text-soft);
+.au-avail {
+  margin: -4px 0 0;
+  color: var(--color-text-dim);
   font-size: 13px;
-  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 8px;
