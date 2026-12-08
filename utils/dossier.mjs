@@ -1,3 +1,9 @@
+import {
+  PORTRAIT_COLS,
+  PORTRAIT_HALFTONE_B64,
+  PORTRAIT_ROWS,
+} from './portraitData.mjs'
+
 /**
  * Pure deterministic helpers for the About phosphor dossier and Hardware Radio UI.
  */
@@ -79,83 +85,47 @@ export function formatIndiaTime(date = new Date()) {
   }
 }
 
+let decodedPortraitGrid = null
+
+function getPortraitGrid() {
+  if (decodedPortraitGrid) return decodedPortraitGrid
+  if (typeof atob === 'function') {
+    const bin = atob(PORTRAIT_HALFTONE_B64)
+    const arr = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) {
+      arr[i] = bin.charCodeAt(i)
+    }
+    decodedPortraitGrid = arr
+  } else {
+    decodedPortraitGrid = Uint8Array.from(Buffer.from(PORTRAIT_HALFTONE_B64, 'base64'))
+  }
+  return decodedPortraitGrid
+}
+
 /**
  * Computes deterministic luminance (0..1) for the stylized halftone dossier portrait
- * at normalized coordinates nx, ny in [0, 1]. Higher values produce denser/brighter
- * phosphor dots in the outer halo and subtle facial sculptural shading.
+ * at normalized coordinates nx, ny in [0, 1] by bilinearly sampling the pre-processed
+ * phosphor portrait field.
  */
 export function samplePortraitHalftone(nx, ny) {
-  // Subtle framing vignette and stippled backdrop field like rmoon.me's phosphor portrait
-  const cx = 0.5
-  const cy = 0.44
-  const dx = (nx - cx) / 0.25
-  const dy = (ny - cy) / 0.27
-  const headDist = Math.hypot(dx, dy)
+  const grid = getPortraitGrid()
+  const gx = clamp(nx * PORTRAIT_COLS - 0.5, 0, PORTRAIT_COLS - 1)
+  const gy = clamp(ny * PORTRAIT_ROWS - 0.5, 0, PORTRAIT_ROWS - 1)
 
-  // Shoulders silhouette
-  const shDx = (nx - 0.5) / 0.44
-  const shDy = (ny - 0.96) / 0.34
-  const shoulderDist = Math.hypot(shDx, shDy)
+  const x0 = Math.floor(gx)
+  const y0 = Math.floor(gy)
+  const x1 = Math.min(PORTRAIT_COLS - 1, x0 + 1)
+  const y1 = Math.min(PORTRAIT_ROWS - 1, y0 + 1)
+  const tx = gx - x0
+  const ty = gy - y0
 
-  // Hair cap (dark contrast mass on top of head)
-  const hairDx = (nx - 0.5) / 0.27
-  const hairDy = (ny - 0.27) / 0.16
-  const hairDist = Math.hypot(hairDx, hairDy)
+  const p00 = grid[y0 * PORTRAIT_COLS + x0] / 255
+  const p10 = grid[y0 * PORTRAIT_COLS + x1] / 255
+  const p01 = grid[y1 * PORTRAIT_COLS + x0] / 255
+  const p11 = grid[y1 * PORTRAIT_COLS + x1] / 255
 
-  // Neck bridge
-  const inNeck = Math.abs(nx - 0.5) < 0.095 && ny > 0.62 && ny < 0.78
-
-  // Bright stippled background outside silhouette
-  let lum = 0.88 - Math.hypot(nx - 0.5, ny - 0.5) * 0.22
-
-  // Shoulders (dark jacket with faint rim lighting)
-  if (shoulderDist < 1.0 && ny > 0.66) {
-    const rim = Math.max(0, 1 - Math.abs(shoulderDist - 0.92) * 7)
-    const lapel = Math.abs(nx - 0.5) < 0.11 && ny > 0.72 && ny < 0.92 ? 0.24 : 0
-    lum = 0.14 + rim * 0.42 + lapel
-  }
-
-  // Neck shadow
-  if (inNeck) {
-    lum = 0.26 + (1 - Math.abs(nx - 0.5) / 0.095) * 0.14
-  }
-
-  // Head & sculpted facial lighting (key light from upper-left)
-  if (headDist < 1.0) {
-    const z = Math.sqrt(Math.max(0, 1 - headDist * headDist))
-    const keyLight = Math.max(0, -dx * 0.42 - dy * 0.28 + z * 0.84)
-    lum = 0.22 + keyLight * 0.62
-
-    // Eyes & brow sockets
-    const leftEye = Math.hypot((nx - 0.415) / 0.052, (ny - 0.42) / 0.028)
-    const rightEye = Math.hypot((nx - 0.585) / 0.052, (ny - 0.42) / 0.028)
-    if (leftEye < 1.0) lum *= 0.25 + leftEye * 0.55
-    if (rightEye < 1.0) lum *= 0.25 + rightEye * 0.55
-
-    // Subtle nose bridge highlight & nostril shadow
-    const noseBridge = Math.hypot((nx - 0.5) / 0.026, (ny - 0.49) / 0.075)
-    if (noseBridge < 1.0) lum = Math.min(0.95, lum + (1 - noseBridge) * 0.22)
-    const noseUnder = Math.hypot((nx - 0.5) / 0.042, (ny - 0.555) / 0.02)
-    if (noseUnder < 1.0) lum *= 0.45 + noseUnder * 0.45
-
-    // Subtle beard/jawline & mouth shadow
-    const mouth = Math.hypot((nx - 0.5) / 0.072, (ny - 0.605) / 0.02)
-    if (mouth < 1.0) lum *= 0.34 + mouth * 0.55
-    if (ny > 0.57 && headDist > 0.65) lum *= 0.58
-
-    // Glasses subtle phosphor frame glint
-    const leftRim = Math.abs(Math.hypot((nx - 0.415) / 0.078, (ny - 0.425) / 0.055) - 1)
-    const rightRim = Math.abs(Math.hypot((nx - 0.585) / 0.078, (ny - 0.425) / 0.055) - 1)
-    if (leftRim < 0.14 || rightRim < 0.14) lum = Math.min(0.95, lum + 0.18)
-  }
-
-  // Hair volume on crown
-  if (hairDist < 1.0 && ny < 0.37) {
-    const wave = Math.sin(nx * 28 + ny * 12) * 0.04
-    lum = 0.08 + Math.max(0, 1 - hairDist) * 0.08 + wave
-  }
-
-  // Slight organic halftone texture modulation
-  const grain = Math.sin(nx * 131.7 + ny * 217.3) * Math.cos(nx * 89.1 - ny * 157.9) * 0.045
-  return clamp(lum + grain, 0.04, 1)
+  const top = p00 * (1 - tx) + p10 * tx
+  const bottom = p01 * (1 - tx) + p11 * tx
+  const lum = top * (1 - ty) + bottom * ty
+  return clamp(lum, 0.04, 1)
 }

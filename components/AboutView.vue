@@ -28,8 +28,8 @@
             <canvas
               ref="portraitCanvasRef"
               class="ab-portrait-canvas"
-              width="340"
-              height="420"
+              width="680"
+              height="840"
               :aria-label="locale === 'fr' ? 'Portrait matriciel phosphore de Abhay Jadhav' : 'Phosphor halftone portrait of Abhay Jadhav'"
               role="img"
             />
@@ -400,8 +400,8 @@ function drawPortrait() {
   ctx.fillStyle = bgGrad
   ctx.fillRect(0, 0, w, h)
 
-  const cols = 54
-  const rows = 66
+  const cols = 84
+  const rows = 104
   const cellW = w / cols
   const cellH = h / rows
 
@@ -416,9 +416,12 @@ function drawPortrait() {
           lum = Math.min(1, lum + (1 - dist / 0.24) * 0.24)
         }
       }
-      const radius = 0.55 + lum * (Math.min(cellW, cellH) * 0.43)
+      const radius = 0.65 + lum * (Math.min(cellW, cellH) * 0.39)
       const alpha = 0.12 + lum * 0.86
-      ctx.fillStyle = lum > 0.72 ? `rgba(214, 238, 255, ${alpha.toFixed(3)})` : `rgba(116, 184, 255, ${alpha.toFixed(3)})`
+      const colorMix = Math.max(0, Math.min(1, (lum - 0.48) / 0.30))
+      const cr = Math.round(116 * (1 - colorMix) + 214 * colorMix)
+      const cg = Math.round(184 * (1 - colorMix) + 238 * colorMix)
+      ctx.fillStyle = `rgba(${cr}, ${cg}, 255, ${alpha.toFixed(3)})`
       ctx.beginPath()
       ctx.arc(col * cellW + cellW * 0.5, row * cellH + cellH * 0.5, radius, 0, Math.PI * 2)
       ctx.fill()
