@@ -403,7 +403,7 @@ onBeforeUnmount(() => {
 
 .srv-toc-label {
   font-family: var(--font-geist-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--color-text-placeholder);
   margin-bottom: 12px;
@@ -568,7 +568,7 @@ onBeforeUnmount(() => {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--color-phosphor-70);
+  background: var(--color-text-placeholder);
 }
 
 .srv-item-foot {
@@ -599,21 +599,18 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border-glass-strong);
-  background: transparent;
-  color: var(--color-accent);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--color-border-glass-strong);
+  color: var(--color-text-primary);
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.18s ease-out, background-color 0.18s ease-out, color 0.18s ease-out;
+  transition: border-color 0.18s ease-out, color 0.18s ease-out;
 }
 
 .srv-action-link:hover {
-  border-color: var(--color-phosphor-40);
-  background: rgba(207, 234, 255, 0.06);
-  color: var(--color-text-primary);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 /* 3. SELECTED WORK */
@@ -674,7 +671,7 @@ onBeforeUnmount(() => {
   padding-top: 6px;
   font-family: var(--font-geist-mono);
   font-size: 11px;
-  color: var(--color-phosphor-70);
+  color: var(--color-text-dim);
 }
 
 /* 4. PROCESS */
@@ -816,6 +813,31 @@ onBeforeUnmount(() => {
 
 @media (width <= 1160px) {
   .srv-toc {
+    position: static;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto 28px;
+  }
+  .srv-toc-label {
+    margin-bottom: 10px;
+  }
+  .srv-toc-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .srv-toc-link {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-subtle);
+    font-size: 12.5px;
+  }
+  .srv-toc-link.is-active {
+    border-color: var(--color-phosphor-40);
+    background: rgba(207, 234, 255, 0.06);
+  }
+  .srv-toc-rail {
     display: none;
   }
 }
@@ -824,10 +846,17 @@ onBeforeUnmount(() => {
   .srv-page {
     padding: 72px 16px 148px;
   }
+  .srv-top {
+    margin-bottom: 32px;
+  }
   .srv-item {
     grid-template-columns: 1fr;
     gap: 12px;
     padding: 22px 0;
+  }
+  .srv-sample-link,
+  .srv-action-link {
+    min-height: 44px;
   }
   .srv-specs,
   .srv-work-grid,
@@ -836,6 +865,21 @@ onBeforeUnmount(() => {
   }
   .srv-stack-cell {
     gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srv-work-card,
+  .srv-toc-rail,
+  .srv-toc-link,
+  .srv-sample-link,
+  .srv-action-link,
+  .srv-btn-primary,
+  .srv-btn-secondary {
+    transition: none;
+  }
+  .srv-work-card:hover {
+    transform: none;
   }
 }
 </style>

@@ -399,6 +399,21 @@ onBeforeUnmount(() => {
   right: 0;
 }
 
+.sd::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 96px;
+  background: linear-gradient(
+    to top,
+    rgba(11, 11, 11, 0.88) 0%,
+    rgba(11, 11, 11, 0.45) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
 .sd-prompt,
 .sd-row {
   pointer-events: auto;
@@ -421,6 +436,16 @@ onBeforeUnmount(() => {
   border-radius: 27px;
   padding: 4px;
   box-shadow: inset 0 1px var(--color-border-glass), inset 0 0 0 1px var(--color-border-glass-subtle);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sd-shell {
+    background: #141414;
+    border-color: var(--color-border-subtle);
+  }
+  .sd::before {
+    background: linear-gradient(to top, #0b0b0b 0%, rgba(11, 11, 11, 0.85) 60%, transparent 100%);
+  }
 }
 
 .sd-ask {
