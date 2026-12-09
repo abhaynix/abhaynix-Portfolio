@@ -10,6 +10,7 @@ const htmlRouteHeaders = {
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
+  modules: ['@vercel/analytics'],
   runtimeConfig: {
     geminiApiKey: '',
     public: {
