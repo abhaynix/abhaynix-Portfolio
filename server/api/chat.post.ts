@@ -8,8 +8,7 @@ const SYSTEM_INSTRUCTIONS = {
 } as const
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig(event)
-  const geminiApiKey = config.geminiApiKey || process.env.NUXT_GEMINI_API_KEY || process.env.GEMINI_API || process.env.GEMINI_API_KEY || ''
+  const geminiApiKey = process.env.GEMINI_API || ''
   if (!geminiApiKey) {
     throw createError({ statusCode: 503, statusMessage: 'Chat is not configured' })
   }
