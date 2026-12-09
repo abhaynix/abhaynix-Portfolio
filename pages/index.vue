@@ -3,14 +3,21 @@
 </template>
 
 <script setup lang="ts">
-useHead({
-  htmlAttrs: { lang: 'en' },
-  title: 'Abhay Jadhav, Full-Stack Developer',
-  meta: [
-    {
-      name: 'description',
-      content: 'Full-Stack Developer building and deploying web applications, REST APIs, and AI integrations with React, Next.js, Node.js, Python (FastAPI), and Docker.',
-    },
-  ],
-})
+import { buildPersonSchema, buildSeoHead, buildWebsiteSchema } from '~/utils/seo'
+
+useHead(
+  buildSeoHead({
+    locale: 'en',
+    path: '/',
+    alternateEnPath: '/',
+    alternateFrPath: '/fr',
+    title: 'Abhay Jadhav — Full-Stack Developer & Computer Engineering Student',
+    description:
+      'Abhay Jadhav is a Full-Stack Developer from Maharashtra, India, building modern web applications, AI integrations, and reliable deployment infrastructure.',
+    schemas: [
+      buildPersonSchema('en'),
+      buildWebsiteSchema('en'),
+    ],
+  }),
+)
 </script>

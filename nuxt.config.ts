@@ -12,8 +12,16 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   runtimeConfig: {
     geminiApiKey: '',
+    public: {
+      googleSiteVerification: '',
+      bingSiteVerification: '',
+    },
   },
   devtools: { enabled: false },
+  devServer: {
+    port: 3000,
+    host: '0.0.0.0',
+  },
   ssr: true,
   experimental: {
     payloadExtraction: false,
@@ -34,6 +42,7 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    preset: 'node-server',
     compressPublicAssets: {
       gzip: true,
       brotli: true,
@@ -48,6 +57,12 @@ export default defineNuxtConfig({
       '/robots.txt': {
         headers: { 'cache-control': 'public, max-age=3600', 'content-type': 'text/plain; charset=utf-8' },
       },
+      '/sitemap.xml': {
+        headers: { 'cache-control': 'public, max-age=3600', 'content-type': 'application/xml; charset=utf-8' },
+      },
+      '/og-image.png': {
+        headers: { 'cache-control': 'public, max-age=86400' },
+      },
       '/favicon.svg': {
         headers: { 'cache-control': 'public, max-age=86400' },
       },
@@ -57,6 +72,10 @@ export default defineNuxtConfig({
       '/fr/about': { headers: htmlRouteHeaders },
       '/services': { headers: htmlRouteHeaders },
       '/fr/services': { headers: htmlRouteHeaders },
+      '/work': { headers: htmlRouteHeaders },
+      '/work/**': { headers: htmlRouteHeaders },
+      '/fr/work': { headers: htmlRouteHeaders },
+      '/fr/work/**': { headers: htmlRouteHeaders },
       '/audit': { headers: htmlRouteHeaders },
       '/fr/audit': { headers: htmlRouteHeaders },
       '/writings': { headers: htmlRouteHeaders },
@@ -71,6 +90,18 @@ export default defineNuxtConfig({
         '/fr',
         '/audit',
         '/fr/audit',
+        '/work',
+        '/work/ssnlc',
+        '/work/interviewiq',
+        '/work/kisanpool',
+        '/work/photostudio',
+        '/work/vps-infra',
+        '/fr/work',
+        '/fr/work/ssnlc',
+        '/fr/work/interviewiq',
+        '/fr/work/kisanpool',
+        '/fr/work/photostudio',
+        '/fr/work/vps-infra',
         '/writings',
         '/writings/portfolio-update',
         '/writings/words-about-ai',
@@ -81,6 +112,7 @@ export default defineNuxtConfig({
         '/fr/about',
         '/services',
         '/fr/services',
+        '/sitemap.xml',
         ...getArtworkPrerenderRoutes(),
       ],
     },

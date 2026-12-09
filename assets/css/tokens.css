@@ -260,6 +260,23 @@ button {
   }
 }
 
+.image-card:focus-visible .media-hover-label,
+.image-card:focus-within .media-hover-label,
+.site-testimonial:focus-within .media-hover-label,
+.entry:focus-within .media-hover-label {
+  opacity: 1;
+  transform: none;
+}
+
+.image-card:focus-visible .media-hover-label-arrow,
+.image-card:focus-within .media-hover-label-arrow,
+.site-testimonial:focus-within .media-hover-label-arrow,
+.entry:focus-within .media-hover-label-arrow {
+  color: var(--color-accent);
+  opacity: 1;
+  transform: translateX(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .media-hover-label,
   .media-hover-label-arrow {

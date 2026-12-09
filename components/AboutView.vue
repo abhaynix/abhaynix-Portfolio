@@ -105,25 +105,25 @@
 
               <ul class="ab-ship-list">
                 <li>
-                  <NuxtLink :to="locale === 'fr' ? '/fr?work=ssnlc' : '/?work=ssnlc'" class="ab-ship-item">
+                  <NuxtLink :to="locale === 'fr' ? '/fr/work/ssnlc' : '/work/ssnlc'" class="ab-ship-item">
                     <span class="ab-ship-name">SSNLC.IN</span>
                     <span class="ab-ship-stack">Next.js · Express</span>
                   </NuxtLink>
                 </li>
                 <li>
-                  <NuxtLink :to="locale === 'fr' ? '/fr?work=interviewiq' : '/?work=interviewiq'" class="ab-ship-item">
+                  <NuxtLink :to="locale === 'fr' ? '/fr/work/interviewiq' : '/work/interviewiq'" class="ab-ship-item">
                     <span class="ab-ship-name">InterviewIQ.AI</span>
                     <span class="ab-ship-stack">React · Gemini &amp; Groq</span>
                   </NuxtLink>
                 </li>
                 <li>
-                  <NuxtLink :to="locale === 'fr' ? '/fr?work=kisanpool' : '/?work=kisanpool'" class="ab-ship-item">
+                  <NuxtLink :to="locale === 'fr' ? '/fr/work/kisanpool' : '/work/kisanpool'" class="ab-ship-item">
                     <span class="ab-ship-name">KisanPool</span>
                     <span class="ab-ship-stack">MERN · Hackathon ’26</span>
                   </NuxtLink>
                 </li>
                 <li>
-                  <NuxtLink :to="locale === 'fr' ? '/fr?work=vps-infra' : '/?work=vps-infra'" class="ab-ship-item">
+                  <NuxtLink :to="locale === 'fr' ? '/fr/work/vps-infra' : '/work/vps-infra'" class="ab-ship-item">
                     <span class="ab-ship-name">VPS &amp; CI/CD</span>
                     <span class="ab-ship-stack">Docker · Traefik · TLS</span>
                   </NuxtLink>
@@ -333,7 +333,7 @@
           }}
         </p>
         <div class="ab-closing-actions">
-          <NuxtLink :to="locale === 'fr' ? '/fr#works-mosaic' : '/#works-mosaic'" class="ab-btn-primary">
+          <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="ab-btn-primary">
             {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
             <span aria-hidden="true">→</span>
           </NuxtLink>
@@ -746,7 +746,7 @@ onBeforeUnmount(() => {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--color-text-primary);
-  transition: color 0.18s ease-out;
+  transition: color 0.18s ease-out, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ab-ship-stack {
@@ -754,10 +754,26 @@ onBeforeUnmount(() => {
   font-size: 10.5px;
   color: var(--color-text-dim);
   text-align: right;
+  transition: color 0.18s ease-out;
 }
 
-.ab-ship-item:hover .ab-ship-name {
+.ab-ship-item:hover {
+  border-top-color: var(--color-phosphor-22);
+}
+
+.ab-ship-item:hover .ab-ship-name,
+.ab-ship-item:focus-visible .ab-ship-name {
   color: var(--color-accent);
+  transform: translateX(3px);
+}
+
+.ab-ship-item:hover .ab-ship-stack {
+  color: var(--color-text-soft);
+}
+
+.ab-ship-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .ab-ship-foot {
@@ -1195,6 +1211,14 @@ onBeforeUnmount(() => {
     display: inline-flex;
     align-items: center;
     padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-ship-name,
+  .ab-ship-stack {
+    transition: color 0.18s ease-out !important;
+    transform: none !important;
   }
 }
 </style>

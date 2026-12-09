@@ -74,11 +74,14 @@ export interface WorkCaseStudy {
   name: string
   tags: string
   year: string
+  techStack: string[]
   summary: string
   deliverables: string[]
   highlights: string[]
   accent: string
   url?: string
+  liveUrl?: string
+  repoUrl?: string
   linkLabel?: string
   artwork: MosaicArtwork
 }

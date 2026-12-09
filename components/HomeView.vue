@@ -65,7 +65,7 @@
           <div class="nh-actions">
             <span class="nh-cta-wrap">
               <a
-                href="#book"
+                href="#works-mosaic"
                 class="nh-cta"
                 :class="{ 'is-lit': ctaLit }"
                 :style="{ '--nh-cta-mx': `${ctaMx}px`, '--nh-cta-my': `${ctaMy}px` }"
@@ -111,7 +111,7 @@
           <ul>
             <li v-for="client in clients" :key="client.name">
               <a
-                :href="client.url"
+                :href="locale === 'fr' ? `/fr/work/${client.slug}` : `/work/${client.slug}`"
                 class="nh-client"
                 @click.prevent="openWorkByClient(client.slug)"
               >
@@ -125,7 +125,10 @@
         </nav>
       </section>
 
-      <nav id="works-mosaic" class="nh-mosaic" aria-label="Works" :inert="Boolean(activeStudy || focusedTile)" :aria-hidden="Boolean(activeStudy || focusedTile)">
+      <nav id="works-mosaic" class="nh-mosaic" aria-labelledby="works-mosaic-heading" :inert="Boolean(activeStudy || focusedTile)" :aria-hidden="Boolean(activeStudy || focusedTile)">
+        <h2 id="works-mosaic-heading" class="sr-only">
+          {{ locale === 'fr' ? 'Projets sélectionnés et réalisations' : 'Selected projects and engineering work' }}
+        </h2>
         <div
           v-for="col in [1, 2, 3]"
           :key="col"
@@ -160,7 +163,7 @@
               />
               <a
                 v-if="cell.workSlug"
-                :href="`?work=${cell.workSlug}`"
+                :href="locale === 'fr' ? `/fr/work/${cell.workSlug}` : `/work/${cell.workSlug}`"
                 class="site-testimonial-cover"
                 :aria-label="`${locale === 'fr' ? 'Voir le projet' : 'Go to project'}: ${cell.labelName}`"
                 @click.prevent="openWork(cell.workSlug)"
@@ -200,12 +203,11 @@
                       decoding="async"
                     />
                     <a
-                      href="#profile"
+                      :href="cell.workSlug ? (locale === 'fr' ? `/fr/work/${cell.workSlug}` : `/work/${cell.workSlug}`) : (locale === 'fr' ? '/fr/about' : '/about')"
                       class="site-testimonial-name is-link"
                       @click.prevent="cell.workSlug ? openWork(cell.workSlug) : undefined"
                     >
                       {{ cell.authorName }}
-                      <span class="sr-only"> ({{ meta.opensNewTab }})</span>
                     </a>
                     <span class="site-testimonial-role">{{ cell.authorRole }}</span>
                   </div>
@@ -263,24 +265,38 @@
             </article>
 
             <!-- LINKED MEDIA TILE -->
-            <a
+            <div
               v-else-if="cell.workSlug"
-              :href="`?work=${cell.workSlug}`"
               class="image-card group has-hover-label"
-              :aria-label="cell.labelName"
               :style="{ '--tile-ratio': cell.ratio || '16 / 10' }"
-              @click.prevent="openWork(cell.workSlug)"
             >
+              <a
+                :href="locale === 'fr' ? `/fr/work/${cell.workSlug}` : `/work/${cell.workSlug}`"
+                class="image-card-cover"
+                :aria-label="cell.labelName"
+                @click.prevent="openWork(cell.workSlug)"
+              />
               <img
                 class="image-card-img is-visible"
                 :src="getArtworkPath(cell.artwork!, cell.ratio)"
-                :alt="cell.mediaTag === 'video' ? '' : cell.labelName"
-                :aria-hidden="cell.mediaTag === 'video' ? 'true' : undefined"
+                :alt="cell.labelTags ? `${cell.labelName} — ${cell.labelTags}` : cell.labelName"
                 :width="parseArtworkDims(cell.ratio).w"
                 :height="parseArtworkDims(cell.ratio).h"
                 :loading="cell.order >= 3 ? 'lazy' : undefined"
                 decoding="async"
               />
+              <div
+                v-if="CASE_STUDIES[cell.workSlug]?.liveUrl || CASE_STUDIES[cell.workSlug]?.repoUrl"
+                class="media-hover-links"
+              >
+                <ProjectActionLinks
+                  :live-url="CASE_STUDIES[cell.workSlug].liveUrl"
+                  :repo-url="CASE_STUDIES[cell.workSlug].repoUrl"
+                  :project-name="CASE_STUDIES[cell.workSlug].name"
+                  :locale="locale"
+                  variant="icon"
+                />
+              </div>
               <span class="media-hover-label" aria-hidden="true">
                 <span class="media-hover-label-text">
                   <span class="media-hover-label-name">{{ cell.labelName }}</span>
@@ -292,7 +308,10 @@
                   </svg>
                 </span>
               </span>
-            </a>
+              <div v-if="CASE_STUDIES[cell.workSlug]" class="media-hover-stack" aria-hidden="true">
+                <TechStackBadges :stack="CASE_STUDIES[cell.workSlug].techStack.slice(0, 4)" compact />
+              </div>
+            </div>
 
             <!-- FOCUS-ONLY MEDIA TILE -->
             <button
@@ -306,8 +325,7 @@
               <img
                 class="image-card-img is-visible"
                 :src="getArtworkPath(cell.artwork!, cell.ratio)"
-                :alt="cell.mediaTag === 'video' ? '' : cell.labelName"
-                :aria-hidden="cell.mediaTag === 'video' ? 'true' : undefined"
+                :alt="cell.labelTags ? `${cell.labelName} — ${cell.labelTags}` : cell.labelName"
                 :width="parseArtworkDims(cell.ratio).w"
                 :height="parseArtworkDims(cell.ratio).h"
                 :loading="cell.order >= 3 ? 'lazy' : undefined"
@@ -346,18 +364,19 @@
               </div>
             </div>
             <div class="nh-lb-head-actions">
-              <a
-                v-if="activeStudy.url"
-                :href="activeStudy.url"
-                target="_blank"
-                rel="noopener noreferrer"
+              <NuxtLink
+                :to="locale === 'fr' ? `/fr/work/${activeStudy.slug}` : `/work/${activeStudy.slug}`"
                 class="nh-lb-visit"
               >
-                <span>{{ activeStudy.linkLabel || (locale === 'fr' ? 'Voir' : 'Visit') }}</span>
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.25M8.5 3.5V7.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
+                <span>{{ locale === 'fr' ? 'Étude de cas' : 'Case study' }}</span>
+              </NuxtLink>
+              <ProjectActionLinks
+                :live-url="activeStudy.liveUrl"
+                :repo-url="activeStudy.repoUrl"
+                :project-name="activeStudy.name"
+                :locale="locale"
+                variant="pill"
+              />
               <button
                 type="button"
                 class="nh-lb-close"
@@ -379,6 +398,11 @@
           </div>
 
           <p class="nh-lb-summary">{{ activeStudy.summary }}</p>
+
+          <TechStackBadges
+            :stack="activeStudy.techStack"
+            :aria-label="locale === 'fr' ? 'Technologies utilisées' : 'Technology stack'"
+          />
 
           <div class="nh-lb-cols">
             <div class="nh-lb-col">
@@ -459,7 +483,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { CASE_STUDIES, CLIENTS, HOME_META, getMosaicCells } from '~/data/home'
 import type { Locale, MosaicCell } from '~/data/types'
 import { getArtworkPath, getAvatarPath, getTestimonialBgPath, parseArtworkDims } from '~/utils/artworkRef'
-import { pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
+import { bindPointerSpotlight, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
 
 const props = defineProps<{
   locale: Locale
@@ -731,6 +755,7 @@ onMounted(() => {
   }
 
   // 3. Below-the-fold mosaic staggered reveal via native IntersectionObserver
+  const revealTimers: number[] = []
   if ('IntersectionObserver' in window) {
     const mosaicCells = Array.from(root.querySelectorAll<HTMLElement>('.nh-mosaic-cell'))
     const thresholdY = window.innerHeight * 0.98
@@ -744,9 +769,16 @@ onMounted(() => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
           const target = entry.target as HTMLElement
-          target.style.transitionDelay = `${Math.min(batchIdx, 5) * 55}ms`
+          const colEl = target.parentElement
+          const colIdx = colEl?.parentElement ? Array.from(colEl.parentElement.children).indexOf(colEl) : 0
+          const delayMs = Math.max(0, colIdx) * 45 + Math.min(batchIdx, 4) * 55
+          target.style.transitionDelay = `${delayMs}ms`
           target.classList.remove('is-pending-reveal')
           target.classList.add('is-revealed')
+          const clearId = window.setTimeout(() => {
+            target.style.transitionDelay = ''
+          }, delayMs + 650)
+          revealTimers.push(clearId)
           revealObs.unobserve(target)
           batchIdx += 1
         }
@@ -754,9 +786,20 @@ onMounted(() => {
       for (const cell of pendingCells) {
         revealObs.observe(cell)
       }
-      cleanups.push(() => revealObs.disconnect())
+      cleanups.push(() => {
+        revealObs.disconnect()
+        for (const id of revealTimers) clearTimeout(id)
+      })
     }
   }
+
+  // 4. Subtle phosphor cursor spotlight on project showcase cards
+  cleanups.push(
+    bindPointerSpotlight(
+      root,
+      '.nh-mosaic-cell > .image-card, .nh-mosaic-cell > .entry, .nh-mosaic-cell > .site-testimonial',
+    ),
+  )
 
   cleanupHomeEffects = () => {
     for (const fn of cleanups) fn()
@@ -1368,17 +1411,17 @@ const stars = Array.from(
   min-width: 0;
   display: flex;
   flex-shrink: 0;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1), transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nh-mosaic-cell.is-pending-reveal {
   opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.985);
+  transform: translate3d(0, 22px, 0) scale(0.985);
 }
 
 .nh-mosaic-cell.is-revealed {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .nh-mosaic-cell > button.image-card {
@@ -1406,7 +1449,40 @@ const stars = Array.from(
   display: flex;
   container: media-tile / inline-size;
   text-decoration: none;
-  transition: border-color 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    border-color 0.2s ease-out,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.image-card-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.image-card-cover:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.image-card::after,
+.site-testimonial::after,
+.entry::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(207, 234, 255, 0.13),
+    transparent 68%
+  );
+  transition: opacity 0.22s ease-out;
 }
 
 .image-card-img {
@@ -1415,7 +1491,8 @@ const stars = Array.from(
   aspect-ratio: var(--tile-ratio, 16 / 10);
   object-fit: cover;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease-out;
+  transform: scale(1);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), filter 0.26s ease-out;
 }
 
 /* TESTIMONIALS */
@@ -1435,6 +1512,10 @@ const stars = Array.from(
   position: relative;
   overflow: hidden;
   container: media-tile / inline-size;
+  transition:
+    border-color 0.2s ease-out,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .site-testimonial.is-light {
@@ -1450,6 +1531,8 @@ const stars = Array.from(
   height: 100%;
   position: absolute;
   inset: 0;
+  transform: scale(1);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease-out;
 }
 
 .site-testimonial-cover {
@@ -1624,15 +1707,97 @@ const stars = Array.from(
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .nh-mosaic-cell:hover > .image-card,
-  .nh-mosaic-cell:hover > .entry {
-    border-color: var(--color-phosphor-30);
-    transform: translateY(-2px);
+  .nh-mosaic-cell > .image-card:hover,
+  .nh-mosaic-cell > .entry:hover,
+  .nh-mosaic-cell > .site-testimonial.is-linked:hover {
+    border-color: var(--color-phosphor-40);
+    transform: translate3d(0, -3px, 0);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(207, 234, 255, 0.12);
   }
-  .entry:hover .entry-kind {
+  .nh-mosaic-cell > .image-card:hover::after,
+  .nh-mosaic-cell > .entry:hover::after,
+  .nh-mosaic-cell > .site-testimonial.is-linked:hover::after {
+    opacity: 1;
+  }
+  .nh-mosaic-cell > .image-card:hover .image-card-img,
+  .nh-mosaic-cell > .image-card:focus-visible .image-card-img,
+  .nh-mosaic-cell > .image-card:focus-within .image-card-img {
+    transform: scale(1.032);
+    filter: brightness(1.04);
+  }
+  .nh-mosaic-cell > .entry:hover .image-card-img,
+  .nh-mosaic-cell > .entry:focus-within .image-card-img {
+    transform: scale(1.038);
+  }
+  .nh-mosaic-cell > .site-testimonial.is-linked:hover .site-testimonial-bg {
+    transform: scale(1.045);
+    opacity: 0.34;
+  }
+  .entry:hover .entry-kind,
+  .entry:focus-within .entry-kind {
     color: var(--color-accent);
     transform: scale(1.08);
   }
+  .nh-mosaic-cell > .image-card:hover .media-hover-stack,
+  .nh-mosaic-cell > .image-card:hover .media-hover-links {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.media-hover-links {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  transition: opacity 0.2s ease-out, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.media-hover-stack {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 0.2s ease-out, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(11, 11, 13, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  width: fit-content;
+  max-width: calc(100% - 28px);
+}
+
+.nh-mosaic-cell > .image-card:focus-within .media-hover-stack,
+.nh-mosaic-cell > .image-card:focus-within .media-hover-links {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@container media-tile (width <= 300px) {
+  .media-hover-stack {
+    display: none;
+  }
+}
+
+.nh-mosaic-cell > .image-card:active,
+.nh-mosaic-cell > .entry:active,
+.nh-mosaic-cell > .site-testimonial.is-linked:active {
+  transform: translate3d(0, -1px, 0) scale(0.992);
+}
+
+.nh-mosaic-cell > .image-card:focus-visible,
+.nh-mosaic-cell > .image-card:focus-within,
+.nh-mosaic-cell > .entry:focus-within,
+.nh-mosaic-cell > .site-testimonial.is-linked:focus-within {
+  border-color: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1647,9 +1812,16 @@ const stars = Array.from(
   .nh-cta-icon,
   .nh-secondary,
   .image-card,
+  .image-card::after,
   .image-card-img,
+  .site-testimonial,
+  .site-testimonial::after,
+  .site-testimonial-bg,
   .entry,
-  .entry-kind {
+  .entry::after,
+  .entry-kind,
+  .media-hover-stack,
+  .media-hover-links {
     transition: border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.2s ease-out !important;
     transform: none !important;
   }

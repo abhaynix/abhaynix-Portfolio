@@ -71,7 +71,7 @@
 
                 <div class="srv-item-foot">
                   <NuxtLink
-                    :to="locale === 'fr' ? `/fr?work=${service.workSlug}` : `/?work=${service.workSlug}`"
+                    :to="locale === 'fr' ? `/fr/work/${service.workSlug}` : `/work/${service.workSlug}`"
                     class="srv-sample-link"
                   >
                     {{ service.sampleLabel }} ↗
@@ -95,19 +95,42 @@
           </h2>
 
           <div class="srv-work-grid">
-            <NuxtLink
+            <article
               v-for="item in selectedWork"
               :key="item.slug"
-              :to="locale === 'fr' ? `/fr?work=${item.slug}` : `/?work=${item.slug}`"
               class="srv-work-card"
             >
+              <NuxtLink
+                :to="locale === 'fr' ? `/fr/work/${item.slug}` : `/work/${item.slug}`"
+                class="srv-work-cover"
+                :aria-label="`${item.title} — ${locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study'}`"
+              />
               <div class="srv-work-top">
                 <span class="srv-work-name">{{ item.title }}</span>
                 <span class="srv-work-year">{{ item.year }}</span>
               </div>
               <p class="srv-work-desc">{{ item.summary }}</p>
-              <span class="srv-work-tags">{{ item.tags }}</span>
-            </NuxtLink>
+              <TechStackBadges
+                :stack="item.techStack"
+                compact
+                :aria-label="locale === 'fr' ? 'Technologies utilisées' : 'Technology stack'"
+              />
+              <div class="srv-work-foot">
+                <span class="srv-work-tags">{{ item.tags }}</span>
+                <div class="srv-work-foot-right">
+                  <div v-if="item.liveUrl || item.repoUrl" class="srv-work-actions">
+                    <ProjectActionLinks
+                      :live-url="item.liveUrl"
+                      :repo-url="item.repoUrl"
+                      :project-name="item.title"
+                      :locale="locale"
+                      variant="icon"
+                    />
+                  </div>
+                  <span class="srv-work-arrow" aria-hidden="true">↗</span>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -159,7 +182,7 @@
               {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
               <span aria-hidden="true">→</span>
             </NuxtLink>
-            <NuxtLink :to="locale === 'fr' ? '/fr#works-mosaic' : '/#works-mosaic'" class="srv-btn-secondary">
+            <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
               {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
             </NuxtLink>
           </div>
@@ -175,7 +198,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CASE_STUDIES } from '~/data/home'
 import type { Locale } from '~/data/types'
-import { createEntranceContext, scrollToTarget } from '~/utils/motion'
+import { bindPointerSpotlight, createEntranceContext, scrollToTarget } from '~/utils/motion'
 
 const props = defineProps<{ locale: Locale }>()
 
@@ -247,6 +270,9 @@ const selectedWork = computed(() => {
       title: spec.title,
       year: study.year,
       tags: study.tags,
+      techStack: study.techStack,
+      liveUrl: study.liveUrl,
+      repoUrl: study.repoUrl,
       summary: study.summary,
     }
   })
@@ -297,7 +323,10 @@ const stackGroups = computed(() => {
 })
 
 let cleanup = () => {}
+let cleanupSpotlight = () => {}
 let observer: IntersectionObserver | null = null
+let workRevealObserver: IntersectionObserver | null = null
+const workRevealTimers: number[] = []
 
 function jumpTo(id: string) {
   activeSection.value = id
@@ -306,6 +335,7 @@ function jumpTo(id: string) {
 
 onMounted(() => {
   cleanup = createEntranceContext(rootRef.value, '.srv-hero, .srv-section, .srv-closing')
+  cleanupSpotlight = bindPointerSpotlight(rootRef.value, '.srv-work-card')
 
   if (typeof IntersectionObserver !== 'undefined' && rootRef.value) {
     const sections = ['overview', 'services', 'work', 'process', 'stack', 'contact']
@@ -325,13 +355,43 @@ onMounted(() => {
     )
 
     sections.forEach((sec) => observer?.observe(sec))
+
+    const workCards = Array.from(rootRef.value.querySelectorAll<HTMLElement>('.srv-work-card'))
+    const pendingWorkCards = workCards.filter((card) => card.getBoundingClientRect().top > window.innerHeight * 0.96)
+    if (pendingWorkCards.length) {
+      pendingWorkCards.forEach((card) => card.classList.add('is-pending-reveal'))
+      workRevealObserver = new IntersectionObserver(
+        (entries) => {
+          let idx = 0
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            const target = entry.target as HTMLElement
+            const delayMs = idx * 65
+            target.style.transitionDelay = `${delayMs}ms`
+            target.classList.remove('is-pending-reveal')
+            target.classList.add('is-revealed')
+            workRevealTimers.push(window.setTimeout(() => {
+              target.style.transitionDelay = ''
+            }, delayMs + 580))
+            workRevealObserver?.unobserve(target)
+            idx += 1
+          }
+        },
+        { rootMargin: '0px 0px -6% 0px', threshold: 0.05 },
+      )
+      pendingWorkCards.forEach((card) => workRevealObserver?.observe(card))
+    }
   }
 })
 
 onBeforeUnmount(() => {
   cleanup()
+  cleanupSpotlight()
   observer?.disconnect()
   observer = null
+  workRevealObserver?.disconnect()
+  workRevealObserver = null
+  for (const id of workRevealTimers) clearTimeout(id)
 })
 </script>
 
@@ -621,6 +681,8 @@ onBeforeUnmount(() => {
 }
 
 .srv-work-card {
+  position: relative;
+  overflow: hidden;
   padding: 18px 20px;
   border-radius: 10px;
   border: 1px solid var(--color-border-subtle);
@@ -629,14 +691,82 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color 0.2s ease-out, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease-out,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.srv-work-card.is-pending-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+}
+
+.srv-work-card.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.srv-work-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(207, 234, 255, 0.12),
+    transparent 68%
+  );
+  transition: opacity 0.22s ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .srv-work-card:hover {
-    border-color: var(--color-phosphor-30);
-    transform: translateY(-1px);
+    border-color: var(--color-phosphor-40);
+    transform: translate3d(0, -3px, 0);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(207, 234, 255, 0.1);
   }
+  .srv-work-card:hover::after {
+    opacity: 1;
+  }
+  .srv-work-card:hover .srv-work-name {
+    color: var(--color-accent);
+  }
+  .srv-work-card:hover .srv-work-arrow {
+    color: var(--color-accent);
+    opacity: 1;
+    transform: translate3d(2px, -2px, 0);
+  }
+}
+
+.srv-work-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.srv-work-cover:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.srv-work-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.992);
+}
+
+.srv-work-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.srv-work-actions {
+  position: relative;
+  z-index: 3;
 }
 
 .srv-work-top {
@@ -650,6 +780,7 @@ onBeforeUnmount(() => {
   font-size: 15px;
   font-weight: 500;
   color: var(--color-text-primary);
+  transition: color 0.18s ease-out;
 }
 
 .srv-work-year {
@@ -666,12 +797,27 @@ onBeforeUnmount(() => {
   color: var(--color-text-muted);
 }
 
-.srv-work-tags {
+.srv-work-foot {
   margin-top: auto;
   padding-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.srv-work-tags {
   font-family: var(--font-geist-mono);
   font-size: 11px;
   color: var(--color-text-dim);
+}
+
+.srv-work-arrow {
+  font-family: var(--font-geist-mono);
+  font-size: 13px;
+  color: var(--color-text-dim);
+  opacity: 0.7;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 /* 4. PROCESS */
@@ -870,16 +1016,20 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .srv-work-card,
+  .srv-work-card::after,
+  .srv-work-name,
+  .srv-work-arrow,
   .srv-toc-rail,
   .srv-toc-link,
   .srv-sample-link,
   .srv-action-link,
   .srv-btn-primary,
   .srv-btn-secondary {
-    transition: none;
+    transition: border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.2s ease-out !important;
+    transform: none !important;
   }
-  .srv-work-card:hover {
-    transform: none;
+  .srv-work-card.is-pending-reveal {
+    opacity: 1 !important;
   }
 }
 </style>

@@ -35,6 +35,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getWritings } from '~/data/writings'
 import { createEntranceContext } from '~/utils/motion'
+import { buildCollectionSchema, buildSeoHead } from '~/utils/seo'
 
 const list = Object.values(getWritings('en'))
 const rootRef = ref<HTMLElement | null>(null)
@@ -48,10 +49,29 @@ onBeforeUnmount(() => {
   cleanup()
 })
 
-useHead({
-  htmlAttrs: { lang: 'en' },
-  title: 'Writings, Abhay Jadhav',
-})
+const title = 'Engineering Writings — AI, Full-Stack & DevOps | Abhay Jadhav'
+const description =
+  'Engineering notes by Abhay Jadhav on LLM backend workflows with Gemini and Groq, Next.js and Express applications, and self-hosted Docker VPS hosting.'
+
+useHead(
+  buildSeoHead({
+    locale: 'en',
+    path: '/writings',
+    alternateEnPath: '/writings',
+    alternateFrPath: '/fr/writings',
+    title,
+    description,
+    schemas: [
+      buildCollectionSchema(
+        'en',
+        '/writings',
+        title,
+        description,
+        list.map((item) => ({ name: item.title, path: `/writings/${item.slug}` })),
+      ),
+    ],
+  }),
+)
 </script>
 
 <style scoped>

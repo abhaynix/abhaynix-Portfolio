@@ -41,6 +41,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     name: 'SSNLC.IN: SSNLC Law College',
     tags: 'Full-Stack • Production • Client',
     year: '2024 – Present',
+    techStack: ['Next.js', 'Express.js', 'MongoDB Atlas', 'CDN'],
     summary:
       'Engineered and maintain SSNLC.IN, the live institutional web portal for SSNLC Law College, combining a Next.js frontend with an Express.js REST API and MongoDB Atlas.',
     deliverables: [
@@ -55,7 +56,8 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       'Configured institutional media and page asset delivery with CDN caching.',
     ],
     accent: '#60aaff',
-    url: 'https://SSNLC.IN',
+    url: 'https://ssnlc.in',
+    liveUrl: 'https://ssnlc.in',
     linkLabel: 'Visit SSNLC.IN',
     artwork: { variant: 'hero-ui', accent: '#60aaff', secondary: '#818cf8', title: 'SSNLC.IN Portal' },
   },
@@ -64,6 +66,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     name: 'InterviewIQ.AI',
     tags: 'AI Integration • Full-Stack • Docker',
     year: '2026',
+    techStack: ['React', 'Node.js', 'Express.js', 'MongoDB', 'Gemini', 'Groq', 'Docker'],
     summary:
       'AI-powered technical mock interview web application that parses candidate resume PDFs and job specifications to dynamically generate contextual technical interview questions.',
     deliverables: [
@@ -80,6 +83,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     ],
     accent: '#818cf8',
     url: 'https://github.com/abhaynix',
+    repoUrl: 'https://github.com/abhaynix',
     linkLabel: 'github.com/abhaynix',
     artwork: { variant: 'prompt-glow', accent: '#818cf8', secondary: '#38bdf8', title: 'InterviewIQ.AI' },
   },
@@ -88,6 +92,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     name: 'KisanPool',
     tags: 'Hackathon Winner • MERN Stack',
     year: '2026',
+    techStack: ['React', 'Node.js', 'Express.js', 'MongoDB'],
     summary:
       'Full-stack rural equipment rental platform connecting local farmers with agricultural machinery across Pune and surrounding regions.',
     deliverables: [
@@ -102,6 +107,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     ],
     accent: '#34d399',
     url: 'https://github.com/abhaynix',
+    repoUrl: 'https://github.com/abhaynix',
     linkLabel: 'github.com/abhaynix',
     artwork: { variant: 'framework-green', accent: '#34d399', secondary: '#10b981', title: 'KisanPool · Winner 2026' },
   },
@@ -110,6 +116,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     name: 'Commercial Media & Portfolio App',
     tags: 'Client • Cloud Firestore • Cloudflare R2',
     year: '2024 – Present',
+    techStack: ['Cloud Firestore', 'Cloudflare R2', 'CDN'],
     summary:
       'Bespoke media management web app and portfolio platform built for a commercial photographer, pairing Cloud Firestore metadata with Cloudflare R2 object storage.',
     deliverables: [
@@ -130,6 +137,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     name: 'Self-Hosted VPS & CI/CD Stack',
     tags: 'DevOps • Docker • Traefik',
     year: '2024 – Present',
+    techStack: ['Docker', 'Traefik', 'Caddy', 'Linux VPS', 'GitHub Actions'],
     summary:
       'Self-hosted Linux VPS production infrastructure running containerized web applications behind Traefik and Caddy with automated SSL/TLS and GitHub Actions deployments.',
     deliverables: [

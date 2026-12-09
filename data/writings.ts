@@ -32,7 +32,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
                 'Google OAuth with proper session handling protects user state, while Node.js and Express orchestrate parsing before calling the Groq and Gemini APIs.',
               ],
           inlineLinks: [
-            { text: 'InterviewIQ.AI', url: '/?work=interviewiq' },
+            { text: 'InterviewIQ.AI', url: isFr ? '/fr/work/interviewiq' : '/work/interviewiq' },
           ],
         },
         {
@@ -49,7 +49,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
                 'The same discipline carries over to live client portals like SSNLC.IN, from hardening API auth routes and tightening CORS/CSP headers to tuning CDN caching.',
               ],
           inlineLinks: [
-            { text: 'SSNLC.IN', url: '/?work=ssnlc' },
+            { text: 'SSNLC.IN', url: isFr ? '/fr/work/ssnlc' : '/work/ssnlc' },
           ],
         },
         {
@@ -106,7 +106,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
                 'I also built a bespoke media management web app and portfolio platform for a commercial photographer, integrating Cloud Firestore with Cloudflare R2 object storage.',
               ],
           inlineLinks: [
-            { text: 'SSNLC.IN', url: '/?work=ssnlc' },
+            { text: 'SSNLC.IN', url: isFr ? '/fr/work/ssnlc' : '/work/ssnlc' },
           ],
           media: { tag: 'video', caption: 'SSNLC.IN: NEXT + EXPRESS + MONGO', variant: 'hero-ui', accent: '#60aaff' },
         },
@@ -139,7 +139,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
                 'It was awarded Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026 for high-impact social engineering and real-world system architecture.',
               ],
           inlineLinks: [
-            { text: 'KisanPool', url: '/?work=kisanpool' },
+            { text: 'KisanPool', url: isFr ? '/fr/work/kisanpool' : '/work/kisanpool' },
           ],
           media: { tag: 'img', caption: 'SYSTEM OVERVIEW', variant: 'agent-sheet', accent: '#18181b' },
         },

@@ -3,15 +3,21 @@
 </template>
 
 <script setup lang="ts">
-useHead({
-  htmlAttrs: { lang: 'fr' },
-  title: 'Services, Abhay Jadhav',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Développement web full-stack, intégration IA et déploiement conteneurisé sur VPS Linux par Abhay Jadhav.',
-    },
-  ],
-})
+import { buildPersonSchema, buildProfessionalServiceSchema, buildSeoHead } from '~/utils/seo'
+
+useHead(
+  buildSeoHead({
+    locale: 'fr',
+    path: '/fr/services',
+    alternateEnPath: '/services',
+    alternateFrPath: '/fr/services',
+    title: 'Services — Développement Web, IA & Docker DevOps | Abhay Jadhav',
+    description:
+      'Développement web full-stack (React, Next.js, Node.js, FastAPI), intégrations IA (Gemini, Groq) et déploiement Docker sur VPS Linux par Abhay Jadhav.',
+    schemas: [
+      buildProfessionalServiceSchema('fr'),
+      buildPersonSchema('fr'),
+    ],
+  }),
+)
 </script>

@@ -10,9 +10,13 @@ const isNotFound = computed(() => props.error.statusCode === 404)
 const code = computed(() => isNotFound.value ? '404' : String(props.error.statusCode || 500))
 
 useHead({
+  htmlAttrs: { lang: locale },
   title: computed(() => isNotFound.value
     ? (locale.value === 'fr' ? 'Page introuvable — Abhay Jadhav' : 'Page not found — Abhay Jadhav')
     : (locale.value === 'fr' ? 'Erreur — Abhay Jadhav' : 'Something went wrong — Abhay Jadhav')),
+  meta: [
+    { name: 'robots', content: 'noindex, nofollow' },
+  ],
 })
 
 function returnHome() {
