@@ -10,9 +10,9 @@ export default defineNitroPlugin((nitroApp) => {
     }
 
     const preloadFonts: string[] = []
-    const roobertMatch = joinedHead.match(/\/_nuxt\/roobert-vf\.[A-Za-z0-9_-]+\.ttf/)
+    const roobertMatch = joinedHead.match(/\/_nuxt\/roobert-vf\.[A-Za-z0-9_-]+\.woff2/)
     if (roobertMatch) {
-      preloadFonts.push(`<link rel="preload" as="font" type="font/ttf" crossorigin href="${roobertMatch[0]}">`)
+      preloadFonts.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${roobertMatch[0]}">`)
     }
     const geistMonoMatch = joinedHead.match(/\/_nuxt\/geist-mono-latin-wght-normal\.[A-Za-z0-9_-]+\.woff2/)
     if (geistMonoMatch) {
