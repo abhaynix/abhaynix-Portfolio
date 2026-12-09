@@ -18,6 +18,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { prefersReducedMotion } from '~/utils/motion'
+import { projectSatelliteTriangles, SATELLITE_TRIANGLE_COUNT } from '~/utils/satellite3d.mjs'
 
 const emit = defineEmits<{
   ready: []
@@ -499,9 +500,7 @@ interface WebGLRendererState {
   rResolution: WebGLUniformLocation | null
   rPxScale: WebGLUniformLocation | null
   // Satellite uniforms
-  sPos: WebGLUniformLocation | null
   sResolution: WebGLUniformLocation | null
-  sPxScale: WebGLUniformLocation | null
   // Attributes
   dQuadLoc: number
   pPosLoc: number
@@ -509,9 +508,12 @@ interface WebGLRendererState {
   pAlbLoc: number
   rDataLoc: number
   rColorLoc: number
-  sModeLoc: number
+  sPosLoc: number
+  sColorLoc: number
   cleanup: () => void
 }
+
+const satVertexBuffer = new Float32Array(SATELLITE_TRIANGLE_COUNT * 18)
 
 let glState: WebGLRendererState | null = null
 
@@ -731,41 +733,19 @@ const RING_FS = `
 `
 
 const SAT_VS = `
-  attribute float aMode;
-  uniform vec2 uPos;
+  attribute vec2 aPos;
+  attribute vec4 aColor;
   uniform vec2 uResolution;
-  uniform float uPxScale;
-  varying float vMode;
-  varying float vBoxSize;
+  varying vec4 vColor;
   void main() {
-    vMode = aMode;
-    float r = aMode < 0.5 ? 14.5 * uPxScale : 7.5 * uPxScale;
-    vBoxSize = ceil(r * 2.0);
-    gl_Position = vec4((uPos.x / uResolution.x) * 2.0 - 1.0, 1.0 - (uPos.y / uResolution.y) * 2.0, 0.0, 1.0);
-    gl_PointSize = vBoxSize;
+    gl_Position = vec4((aPos.x / uResolution.x) * 2.0 - 1.0, 1.0 - (aPos.y / uResolution.y) * 2.0, 0.0, 1.0);
+    vColor = aColor;
   }
 `
 const SAT_FS = `
-  uniform float uPxScale;
-  varying float vMode;
-  varying float vBoxSize;
+  varying vec4 vColor;
   void main() {
-    float d = length((gl_PointCoord - 0.5) * vBoxSize);
-    if (vMode < 0.5) {
-      float halo = exp(-d / (4.5 * uPxScale)) * 0.65;
-      float core = smoothstep(3.3 * uPxScale, 2.5 * uPxScale, d);
-      vec3 col = mix(vec3(120.0, 190.0, 255.0) / 255.0, vec3(234.0, 246.0, 255.0) / 255.0, core);
-      float a = clamp(max(halo, core), 0.0, 1.0);
-      if (a <= 0.005) discard;
-      gl_FragColor = vec4(col * a, a);
-    } else {
-      float ringR = 6.2 * uPxScale;
-      float halfW = 0.55 * uPxScale;
-      float a = smoothstep(halfW + 0.6, max(0.0, halfW - 0.2), abs(d - ringR)) * 0.35;
-      if (a <= 0.002) discard;
-      vec3 col = vec3(155.0, 206.0, 255.0) / 255.0;
-      gl_FragColor = vec4(col * a, a);
-    }
+    gl_FragColor = vec4(vColor.rgb * vColor.a, vColor.a);
   }
 `
 
@@ -837,7 +817,7 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
   gl.bufferData(gl.ARRAY_BUFFER, ringBuilt.data, gl.STATIC_DRAW)
 
   gl.bindBuffer(gl.ARRAY_BUFFER, satVbo)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([1, 0]), gl.STATIC_DRAW)
+  gl.bufferData(gl.ARRAY_BUFFER, satVertexBuffer.byteLength, gl.DYNAMIC_DRAW)
 
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -873,16 +853,15 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
     rSinT: gl.getUniformLocation(ringProg, 'uSinT'),
     rResolution: gl.getUniformLocation(ringProg, 'uResolution'),
     rPxScale: gl.getUniformLocation(ringProg, 'uPxScale'),
-    sPos: gl.getUniformLocation(satProg, 'uPos'),
     sResolution: gl.getUniformLocation(satProg, 'uResolution'),
-    sPxScale: gl.getUniformLocation(satProg, 'uPxScale'),
     dQuadLoc: gl.getAttribLocation(diskProg, 'aQuad'),
     pPosLoc: gl.getAttribLocation(dotsProg, 'aPos'),
     pNormLoc: gl.getAttribLocation(dotsProg, 'aNorm'),
     pAlbLoc: gl.getAttribLocation(dotsProg, 'aAlbedo'),
     rDataLoc: gl.getAttribLocation(ringProg, 'aRing'),
     rColorLoc: gl.getAttribLocation(ringProg, 'aColor'),
-    sModeLoc: gl.getAttribLocation(satProg, 'aMode'),
+    sPosLoc: gl.getAttribLocation(satProg, 'aPos'),
+    sColorLoc: gl.getAttribLocation(satProg, 'aColor'),
     cleanup() {
       gl.deleteBuffer(diskVbo)
       gl.deleteBuffer(dotsVbo)
@@ -948,15 +927,19 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
   }
 
   const drawSatellite = () => {
+    const triCount = projectSatelliteTriangles(ssx, ssy, pxScale, satAngle, rx, ry, cosT, sinT, satVertexBuffer)
+    if (triCount === 0) return
     gl.useProgram(state.satProg)
     gl.bindBuffer(gl.ARRAY_BUFFER, state.satVbo)
-    gl.enableVertexAttribArray(state.sModeLoc)
-    gl.vertexAttribPointer(state.sModeLoc, 1, gl.FLOAT, false, 4, 0)
-    gl.uniform2f(state.sPos, ssx, ssy)
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, satVertexBuffer.subarray(0, triCount * 18))
+    gl.enableVertexAttribArray(state.sPosLoc)
+    gl.vertexAttribPointer(state.sPosLoc, 2, gl.FLOAT, false, 24, 0)
+    gl.enableVertexAttribArray(state.sColorLoc)
+    gl.vertexAttribPointer(state.sColorLoc, 4, gl.FLOAT, false, 24, 8)
     gl.uniform2f(state.sResolution, w, h)
-    gl.uniform1f(state.sPxScale, pxScale)
-    gl.drawArrays(gl.POINTS, 0, 2)
-    gl.disableVertexAttribArray(state.sModeLoc)
+    gl.drawArrays(gl.TRIANGLES, 0, triCount * 3)
+    gl.disableVertexAttribArray(state.sPosLoc)
+    gl.disableVertexAttribArray(state.sColorLoc)
   }
 
   // 1. Back ring and back satellite
@@ -1153,16 +1136,23 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
   }
 
   const drawSatellite = () => {
+    const triCount = projectSatelliteTriangles(ssx, ssy, pxScale, satAngle, rx, ry, cosT, sinT, satVertexBuffer)
+    if (triCount === 0) return
     ctx.save()
-    ctx.strokeStyle = 'rgba(155, 206, 255, 0.35)'
-    ctx.lineWidth = 1.1 * pxScale
-    ctx.beginPath()
-    ctx.arc(ssx, ssy, 6.2 * pxScale, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.fillStyle = '#eaf6ff'
-    ctx.beginPath()
-    ctx.arc(ssx, ssy, 3.0 * pxScale, 0, Math.PI * 2)
-    ctx.fill()
+    for (let i = 0; i < triCount; i++) {
+      const o = i * 18
+      const r = Math.round(satVertexBuffer[o + 2] * 255)
+      const g = Math.round(satVertexBuffer[o + 3] * 255)
+      const b = Math.round(satVertexBuffer[o + 4] * 255)
+      const a = satVertexBuffer[o + 5]
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`
+      ctx.beginPath()
+      ctx.moveTo(satVertexBuffer[o], satVertexBuffer[o + 1])
+      ctx.lineTo(satVertexBuffer[o + 6], satVertexBuffer[o + 7])
+      ctx.lineTo(satVertexBuffer[o + 12], satVertexBuffer[o + 13])
+      ctx.closePath()
+      ctx.fill()
+    }
     ctx.restore()
   }
 
