@@ -310,6 +310,11 @@ onBeforeUnmount(() => {
   color: var(--color-text-dim);
 }
 
+.wk-card-meta > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .wk-card-title {
   margin: 0;
   font-size: 20px;

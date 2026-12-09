@@ -6,7 +6,7 @@ export const AUDIT_META = {
     back: '← Back',
     badge: 'Open for freelance & builds',
     heading: 'I’ll find what’s slowing down your web app. For free.',
-    lede: 'Send me a link to your website, web app, or REST API. I’ll review your frontend performance, auth & CORS/CSP posture, and caching setup with actionable fixes.',
+    lede: 'Send me a link to your website, web app, or REST API. I’ll review your frontend performance, auth & CORS/CSP posture, and caching setup with specific fixes.',
     nameLabel: 'Name',
     namePlaceholder: 'Your name',
     emailLabel: 'Email',

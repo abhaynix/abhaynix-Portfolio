@@ -1,9 +1,9 @@
 @font-face {
-  font-family: "Public Sans";
+  font-family: "Roobert";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("../fonts/roobert-vf.ttf") format("truetype");
 }
 
 @font-face {
@@ -23,7 +23,7 @@
 }
 
 :root {
-  --font-public-sans: "Public Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-public-sans: "Roobert", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, monospace;
   --geist-features: "ss04" 1, "kern" 1, "liga" 1, "calt" 1;
@@ -282,5 +282,30 @@ button {
   .media-hover-label-arrow {
     transition: opacity 0.16s ease-out !important;
     transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .media-hover-label {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #0e0e0e;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-body: #d4d4d4;
+    --color-text-muted: #c8c8c8;
+    --color-text-dim: #bdbdbd;
+    --color-text-placeholder: #b4b4b4;
+    --color-border-subtle: #3a3b36;
+    --color-border-glass: #ffffff40;
+    --color-border-glass-strong: #ffffff55;
+    --color-border-glass-faint: #ffffff28;
+    --color-border-glass-subtle: #ffffff24;
+    --color-border-glass-mid: #ffffff52;
+    --color-border-glass-hover: #ffffff66;
+    --color-border-soft: #ffffff38;
   }
 }

@@ -186,30 +186,30 @@
       <article class="ab-profile" aria-label="Professional profile">
         <header class="ab-profile-head">
           <h2 class="ab-profile-title">
-            {{ locale === 'fr' ? 'Profil professionnel' : 'Professional Profile' }}
+            {{ locale === 'fr' ? 'Profil' : 'Profile' }}
           </h2>
           <p class="ab-profile-summary">
             {{
               locale === 'fr'
-                ? 'Abhay Jadhav est développeur Full-Stack et étudiant en B.E. Computer Engineering (SPPU) basé à Pune, Maharashtra, Inde. Il conçoit et déploie des applications web, des API REST et des workflows IA avec React, Next.js, Node.js, Express, Python, FastAPI, MongoDB, PostgreSQL et Docker.'
-                : 'Abhay Jadhav is a Full-Stack Developer and B.E. Computer Engineering student (SPPU) based in Pune, Maharashtra, India. He builds and deploys web applications, REST APIs, and AI-integrated workflows using React, Next.js, Node.js, Express, Python, FastAPI, MongoDB, PostgreSQL, and Docker.'
+                ? 'Je suis développeur Full-Stack et étudiant en B.E. Computer Engineering (SPPU) basé à Pune, Maharashtra, Inde. Je conçois et déploie des applications web, des API REST et des workflows IA avec React, Next.js, Node.js, Express, Python, FastAPI, MongoDB, PostgreSQL et Docker.'
+                : 'I’m a Full-Stack Developer and B.E. Computer Engineering student (SPPU) based in Pune, Maharashtra, India. I build and deploy web applications, REST APIs, and AI workflows using React, Next.js, Node.js, Express, Python, FastAPI, MongoDB, PostgreSQL, and Docker.'
             }}
           </p>
         </header>
 
         <section class="ab-section">
           <h3 class="ab-sec-title">
-            {{ locale === 'fr' ? 'Expérience & Réalisations' : 'Experience & Achievements' }}
+            {{ locale === 'fr' ? 'Expérience & réalisations' : 'Experience & achievements' }}
           </h3>
           <div class="ab-timeline">
             <div class="ab-tl-row">
               <div class="ab-tl-left">
-                <strong>{{ locale === 'fr' ? 'Développeur Full-Stack Freelance Indépendant' : 'Independent Freelance Full-Stack Developer' }}</strong>
+                <strong>{{ locale === 'fr' ? 'Développeur Full-Stack Freelance' : 'Freelance Full-Stack Developer' }}</strong>
                 <p class="ab-tl-desc">
                   {{
                     locale === 'fr'
-                      ? 'Développement et mise en production de SSNLC.IN (Next.js, Express.js, MongoDB Atlas), d’une plateforme média Cloud Firestore et Cloudflare R2, et de services Linux VPS sous Docker et Traefik.'
-                      : 'Delivered client web applications including SSNLC.IN (Next.js, Express.js, MongoDB Atlas), a Cloud Firestore and Cloudflare R2 media platform, and containerized Linux VPS deployments using Docker and Traefik.'
+                      ? 'Conception et mise en production de SSNLC.IN (Next.js, Express.js, MongoDB Atlas), d’une plateforme média Cloud Firestore et Cloudflare R2, et de services Linux VPS sous Docker et Traefik.'
+                      : 'Built and deployed client web apps including SSNLC.IN (Next.js, Express.js, MongoDB Atlas), a Cloud Firestore and Cloudflare R2 media platform, and containerized Linux VPS setups with Docker and Traefik.'
                   }}
                 </p>
               </div>
@@ -257,7 +257,7 @@
 
         <section class="ab-section">
           <h3 class="ab-sec-title">
-            {{ locale === 'fr' ? 'Compétences techniques' : 'Technical Skills' }}
+            {{ locale === 'fr' ? 'Compétences techniques' : 'Technical skills' }}
           </h3>
           <dl class="ab-stack-dl">
             <div class="ab-stack-row">
@@ -285,7 +285,7 @@
 
         <section class="ab-section">
           <h3 class="ab-sec-title">
-            {{ locale === 'fr' ? 'Contact & Liens' : 'Contact & Professional Links' }}
+            {{ locale === 'fr' ? 'Contact & liens' : 'Contact & links' }}
           </h3>
           <dl class="ab-stack-dl">
             <div class="ab-stack-row">
@@ -323,13 +323,13 @@
       <!-- Closing CTA Band -->
       <section class="ab-closing">
         <h2 class="ab-closing-title">
-          {{ locale === 'fr' ? 'Projets & opportunités' : 'Selected work & inquiries' }}
+          {{ locale === 'fr' ? 'Projets & demandes' : 'Work & inquiries' }}
         </h2>
         <p class="ab-closing-sub">
           {{
             locale === 'fr'
-              ? 'Consultez les projets livrés ou demandez un audit technique.'
-              : 'Review shipped engineering work or request a technical review.'
+              ? 'Consultez les projets livrés ou demandez un audit gratuit.'
+              : 'See shipped projects or request a free web audit.'
           }}
         </p>
         <div class="ab-closing-actions">
@@ -588,7 +588,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   font-family: var(--font-geist-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--color-text-soft);
 }
@@ -707,7 +707,7 @@ onBeforeUnmount(() => {
 
 .ab-ship-label {
   font-family: var(--font-geist-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--color-text-placeholder);
 }
@@ -734,9 +734,10 @@ onBeforeUnmount(() => {
 .ab-ship-item {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 6px 0;
+  min-height: 36px;
+  padding: 8px 0;
   border-top: 1px solid var(--color-border-glass-subtle);
   text-decoration: none;
   transition: border-color 0.18s ease-out;
@@ -751,7 +752,7 @@ onBeforeUnmount(() => {
 
 .ab-ship-stack {
   font-family: var(--font-geist-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--color-text-dim);
   text-align: right;
   transition: color 0.18s ease-out;
@@ -861,12 +862,12 @@ onBeforeUnmount(() => {
   top: 10px;
   right: 12px;
   z-index: 2;
-  padding: 3px 7px;
+  padding: 5px 8px;
   border-radius: 4px;
   background: rgba(8, 11, 16, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-family: var(--font-geist-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--color-text-dim);
   text-decoration: none;

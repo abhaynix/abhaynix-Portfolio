@@ -22,18 +22,23 @@ function wrapLines(text: string, maxChars: number, maxLines = 3): string[] {
   const words = text.split(/\s+/).filter(Boolean)
   const lines: string[] = []
   let current = ''
+  let truncated = false
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word
     if (candidate.length <= maxChars) {
       current = candidate
-    } else {
+    } else if (lines.length < maxLines - 1) {
       if (current) lines.push(current)
       current = word
-      if (lines.length === maxLines - 1) break
+    } else {
+      truncated = true
+      break
     }
   }
-  if (current && lines.length < maxLines) lines.push(current)
-  return lines.map((l, idx) => (idx === maxLines - 1 && words.join(' ').length > lines.join(' ').length ? truncateText(l, maxChars) : l))
+  if (current && lines.length < maxLines) {
+    lines.push(truncated ? truncateText(current, maxChars) : current)
+  }
+  return lines
 }
 
 export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
@@ -82,7 +87,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <circle cx="${cx}" cy="${h * 0.39}" r="${Math.min(w, h) * 0.13}" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="4 4"/>
         <circle cx="${cx}" cy="${h * 0.39}" r="${Math.min(w, h) * 0.085}" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-opacity="0.8" stroke-width="1.5"/>
         <circle cx="${cx}" cy="${h * 0.39}" r="5" fill="#fafafa"/>
-        ${title ? `<text x="${cx}" y="${h * 0.61}" text-anchor="middle" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4">${title}</text>` : ''}
+        ${title ? `<text x="${cx}" y="${h * 0.61}" text-anchor="middle" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4">${title}</text>` : ''}
         <!-- Lower metric strip -->
         <rect x="${w * 0.14}" y="${h * 0.68}" width="${w * 0.22}" height="${h * 0.14}" rx="8" fill="#171d29" stroke="#ffffff" stroke-opacity="0.09"/>
         <rect x="${w * 0.39}" y="${h * 0.68}" width="${w * 0.22}" height="${h * 0.14}" rx="8" fill="${accent}" fill-opacity="0.13" stroke="${accent}" stroke-opacity="0.38"/>
@@ -106,7 +111,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <!-- Left clean typographic card (never overlapped) -->
         <rect x="${w * 0.06}" y="${h * 0.14}" width="${w * 0.54}" height="${h * 0.72}" rx="14" fill="#121722" stroke="#ffffff" stroke-opacity="0.12"/>
         <rect x="${w * 0.1}" y="${h * 0.24}" width="32" height="5" rx="2.5" fill="${accent}"/>
-        ${title ? `<text x="${w * 0.1}" y="${h * 0.46}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.3">${title}</text>` : ''}
+        ${title ? `<text x="${w * 0.1}" y="${h * 0.46}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.3">${title}</text>` : ''}
         <rect x="${w * 0.1}" y="${h * 0.57}" width="${w * 0.36}" height="6" rx="3" fill="#ffffff" fill-opacity="0.22"/>
         <rect x="${w * 0.1}" y="${h * 0.67}" width="${w * 0.26}" height="6" rx="3" fill="#ffffff" fill-opacity="0.12"/>
         <!-- Right glass security emblem card -->
@@ -203,7 +208,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect x="0" y="0" width="${w}" height="28" fill="#ededef"/>
         <circle cx="20" cy="14" r="3.5" fill="#d4d4d8"/>
         <circle cx="32" cy="14" r="3.5" fill="#d4d4d8"/>
-        <text x="${cx}" y="${h * 0.36}" text-anchor="middle" fill="#18181b" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600">${title || 'Built for production.'}</text>
+        <text x="${cx}" y="${h * 0.36}" text-anchor="middle" fill="#18181b" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600">${title || 'Built for production.'}</text>
         <rect x="${cx - 72}" y="${h * 0.43}" width="144" height="5" rx="2.5" fill="#d4d4d8"/>
         <rect x="${cx - 56}" y="${h * 0.51}" width="52" height="18" rx="9" fill="#18181b"/>
         <rect x="${cx + 4}" y="${h * 0.51}" width="52" height="18" rx="9" fill="#e4e4e7"/>
@@ -249,7 +254,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect x="${w * 0.5}" y="${h * 0.22}" width="${w * 0.18}" height="${h * 0.26}" rx="8" fill="#1a2029" stroke="#ffffff" stroke-opacity="0.1"/>
         <rect x="${w * 0.71}" y="${h * 0.22}" width="${w * 0.18}" height="${h * 0.26}" rx="8" fill="#1a2029" stroke="#ffffff" stroke-opacity="0.1"/>
         <rect x="${w * 0.5}" y="${h * 0.52}" width="${w * 0.39}" height="${h * 0.26}" rx="8" fill="${accent}" fill-opacity="0.12" stroke="${accent}" stroke-opacity="0.32"/>
-        <text x="${w * 0.14}" y="${h * 0.66}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600">${title}</text>
+        <text x="${w * 0.14}" y="${h * 0.66}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600">${title}</text>
       `
       break
 
@@ -273,7 +278,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect x="${w * 0.13}" y="${h * 0.22}" width="${w * 0.44}" height="${h * 0.56}" rx="10" fill="#1d2028" stroke="#ffffff" stroke-opacity="0.08"/>
         <rect x="${w * 0.61}" y="${h * 0.22}" width="${w * 0.26}" height="${h * 0.26}" rx="10" fill="${accent}" fill-opacity="0.15" stroke="${accent}" stroke-opacity="0.38"/>
         <rect x="${w * 0.61}" y="${h * 0.52}" width="${w * 0.26}" height="${h * 0.26}" rx="10" fill="#12141a" stroke="#ffffff" stroke-opacity="0.08"/>
-        ${title ? `<text x="${w * 0.17}" y="${h * 0.42}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600">${title}</text>` : ''}
+        ${title ? `<text x="${w * 0.17}" y="${h * 0.42}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600">${title}</text>` : ''}
         <rect x="${w * 0.17}" y="${h * 0.52}" width="${w * 0.3}" height="6" rx="3" fill="#ffffff" fill-opacity="0.22"/>
         <rect x="${w * 0.17}" y="${h * 0.61}" width="${w * 0.22}" height="6" rx="3" fill="#ffffff" fill-opacity="0.12"/>
       `
@@ -307,7 +312,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="url(#cb-g)"/>
         <rect x="${w * 0.1}" y="${h * 0.16}" width="${w * 0.8}" height="${h * 0.68}" rx="16" fill="#13151b" stroke="#ffffff" stroke-opacity="0.14"/>
         <circle cx="${w * 0.165}" cy="${h * 0.3}" r="6.5" fill="${accent}"/>
-        <text x="${w * 0.21}" y="${h * 0.318}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600">${title || 'Command menu'}</text>
+        <text x="${w * 0.21}" y="${h * 0.318}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600">${title || 'Command menu'}</text>
         <line x1="${w * 0.1}" y1="${h * 0.4}" x2="${w * 0.9}" y2="${h * 0.4}" stroke="#ffffff" stroke-opacity="0.08"/>
         <rect x="${w * 0.15}" y="${h * 0.47}" width="${w * 0.7}" height="${h * 0.11}" rx="8" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-opacity="0.35"/>
         <rect x="${w * 0.15}" y="${h * 0.63}" width="${w * 0.7}" height="${h * 0.11}" rx="8" fill="#ffffff" fill-opacity="0.05"/>
@@ -327,7 +332,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="#0a0b10"/>
         <rect width="${w}" height="${h}" fill="url(#pg-g)"/>
         <rect x="${w * 0.1}" y="${h * 0.15}" width="${w * 0.8}" height="${h * 0.7}" rx="16" fill="#11131b" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.1"/>
-        <text x="${cx}" y="${h * 0.38}" text-anchor="middle" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.5">${title}</text>
+        <text x="${cx}" y="${h * 0.38}" text-anchor="middle" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.5">${title}</text>
         <line x1="${w * 0.18}" y1="${h * 0.51}" x2="${w * 0.82}" y2="${h * 0.51}" stroke="${accent}" stroke-opacity="0.55" stroke-width="1.5"/>
         <rect x="${w * 0.22}" y="${h * 0.59}" width="${w * 0.56}" height="${h * 0.14}" rx="10" fill="#161925" stroke="${accent}" stroke-opacity="0.45"/>
         <circle cx="${w * 0.73}" cy="${h * 0.66}" r="12" fill="${accent}"/>
@@ -404,7 +409,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
       body = `
         <rect width="${w}" height="${h}" fill="#121215"/>
         <rect x="${w * 0.08}" y="${h * 0.14}" width="${w * 0.84}" height="${h * 0.72}" rx="14" fill="#18181d" stroke="#ffffff" stroke-opacity="0.1"/>
-        <text x="${w * 0.14}" y="${h * 0.52}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="68" font-weight="600" letter-spacing="-2">${title || 'Ag'}</text>
+        <text x="${w * 0.14}" y="${h * 0.52}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="68" font-weight="600" letter-spacing="-2">${title || 'Ag'}</text>
         <rect x="${w * 0.56}" y="${h * 0.34}" width="${w * 0.28}" height="8" rx="4" fill="#cfeaff" fill-opacity="0.4"/>
         <rect x="${w * 0.56}" y="${h * 0.47}" width="${w * 0.22}" height="6" rx="3" fill="#ffffff" fill-opacity="0.2"/>
         <rect x="${w * 0.56}" y="${h * 0.57}" width="${w * 0.25}" height="6" rx="3" fill="#ffffff" fill-opacity="0.12"/>
@@ -422,7 +427,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="#0b0f17"/>
         <rect width="${w}" height="${h}" fill="url(#md-g)"/>
         <rect x="${w * 0.1}" y="${h * 0.13}" width="${w * 0.8}" height="${h * 0.74}" rx="14" fill="#111723" stroke="#ffffff" stroke-opacity="0.12"/>
-        <text x="${cx}" y="${h * 0.31}" text-anchor="middle" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="24" font-weight="600">${title}</text>
+        <text x="${cx}" y="${h * 0.31}" text-anchor="middle" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="24" font-weight="600">${title}</text>
         <rect x="${w * 0.16}" y="${h * 0.44}" width="${w * 0.31}" height="${h * 0.31}" rx="10" fill="#172235" stroke="${accent}" stroke-opacity="0.38"/>
         <rect x="${w * 0.53}" y="${h * 0.44}" width="${w * 0.31}" height="${h * 0.31}" rx="10" fill="#172235" stroke="#ffffff" stroke-opacity="0.12"/>
         <polyline points="${w * 0.19},${h * 0.67} ${w * 0.26},${h * 0.59} ${w * 0.33},${h * 0.62} ${w * 0.43},${h * 0.5}" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -442,7 +447,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="#0a0f1c"/>
         <rect width="${w}" height="${h}" fill="url(#pc-g)"/>
         <rect x="${w * 0.12}" y="${h * 0.12}" width="${w * 0.76}" height="${h * 0.76}" rx="14" fill="#11192e" stroke="#60aaff" stroke-opacity="0.36"/>
-        <text x="${w * 0.18}" y="${h * 0.34}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="25" font-weight="600">${title}</text>
+        <text x="${w * 0.18}" y="${h * 0.34}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="25" font-weight="600">${title}</text>
         ${[0, 1, 2, 3].map((i) => `<rect x="${w * 0.18}" y="${h * 0.46 + i * 24}" width="${w * (0.5 - i * 0.05)}" height="7" rx="3.5" fill="#93c5fd" fill-opacity="${(0.55 - i * 0.08).toFixed(2)}"/>`).join('')}
       `
       break
@@ -481,7 +486,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="url(#fg-g)"/>
         <polygon points="${w * 0.74},${h * 0.2} ${w * 0.89},${h * 0.5} ${w * 0.74},${h * 0.8} ${w * 0.64},${h * 0.5}" fill="${accent}" fill-opacity="0.36" stroke="${accent}" stroke-opacity="0.72" stroke-width="1.5"/>
         <rect x="${w * 0.1}" y="${h * 0.28}" width="16" height="16" rx="4" fill="${accent}"/>
-        <text x="${w * 0.1}" y="${h * 0.56}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.5">${title}</text>
+        <text x="${w * 0.1}" y="${h * 0.56}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.5">${title}</text>
       `
       break
 
@@ -496,7 +501,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         </defs>
         <rect width="${w}" height="${h}" fill="#110e0f"/>
         <rect width="${w}" height="${h}" fill="url(#rp-g)"/>
-        <text x="${cx}" y="${h * 0.44}" text-anchor="middle" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-1">SMART KOPARGAON</text>
+        <text x="${cx}" y="${h * 0.44}" text-anchor="middle" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-1">SMART KOPARGAON</text>
         <text x="${cx}" y="${h * 0.56}" text-anchor="middle" fill="#fdba74" font-family="Geist Mono, monospace" font-size="22" letter-spacing="2">BEST SOLUTION 2026</text>
       `
       break
@@ -549,7 +554,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="#0e0f12"/>
         <circle cx="${w * 0.74}" cy="${h * 0.26}" r="42" fill="#181a20" stroke="#cfeaff" stroke-opacity="0.5" stroke-width="2"/>
         <circle cx="${w * 0.74}" cy="${h * 0.26}" r="14" fill="#cfeaff"/>
-        <text x="${w * 0.1}" y="${h * 0.47}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="600">${title}</text>
+        <text x="${w * 0.1}" y="${h * 0.47}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="22" font-weight="600">${title}</text>
         <rect x="${w * 0.1}" y="${h * 0.55}" width="${w * 0.74}" height="6" rx="3" fill="#ffffff" fill-opacity="0.18"/>
         <rect x="${w * 0.1}" y="${h * 0.65}" width="${w * 0.62}" height="6" rx="3" fill="#cfeaff" fill-opacity="0.24"/>
         <rect x="${w * 0.1}" y="${h * 0.75}" width="${w * 0.5}" height="6" rx="3" fill="#ffffff" fill-opacity="0.12"/>
@@ -567,12 +572,12 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="#0c0c13"/>
         <rect width="${w}" height="${h}" fill="url(#pk-g)"/>
         <polygon points="${w * 0.68},${h * 0.2} ${w * 0.84},${h * 0.34} ${w * 0.68},${h * 0.52} ${w * 0.52},${h * 0.34}" fill="${accent}" fill-opacity="0.65" stroke="#e9d5ff" stroke-opacity="0.6" stroke-width="1.5"/>
-        <text x="${w * 0.1}" y="${h * 0.73}" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="26" font-weight="600">${title}</text>
+        <text x="${w * 0.1}" y="${h * 0.73}" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="26" font-weight="600">${title}</text>
       `
       break
 
     case 'entry-excerpt': {
-      const lines = wrapLines(art.title || 'Notes on engineering and production systems.', 36, 3)
+      const lines = wrapLines(art.title || 'Notes on engineering and production systems.', 40, 4)
       body = `
         <defs>
           <radialGradient id="ea-g" cx="50%" cy="42%" r="68%">
@@ -582,9 +587,9 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         </defs>
         <rect width="${w}" height="${h}" fill="#0d0e11"/>
         <rect width="${w}" height="${h}" fill="url(#ea-g)"/>
-        <rect x="${w * 0.12}" y="${h * 0.18}" width="${w * 0.76}" height="${h * 0.64}" rx="14" fill="#12141b" stroke="#ffffff" stroke-opacity="0.1"/>
-        <text x="${w * 0.18}" y="${h * 0.32}" fill="#cfeaff" fill-opacity="0.72" font-family="Geist Mono, monospace" font-size="13" letter-spacing="1.4">FIELD NOTES</text>
-        ${lines.map((line, i) => `<text x="${w * 0.18}" y="${h * 0.46 + i * 32}" fill="#e5e5e5" font-family="Public Sans, system-ui, sans-serif" font-size="22" font-weight="500">${esc(line)}</text>`).join('')}
+        <rect x="${w * 0.12}" y="${h * 0.16}" width="${w * 0.76}" height="${h * 0.68}" rx="14" fill="#12141b" stroke="#ffffff" stroke-opacity="0.1"/>
+        <text x="${w * 0.18}" y="${h * 0.3}" fill="#cfeaff" fill-opacity="0.72" font-family="Geist Mono, monospace" font-size="13" letter-spacing="1.4">FIELD NOTES</text>
+        ${lines.map((line, i) => `<text x="${w * 0.18}" y="${h * 0.43 + i * 27}" fill="#e5e5e5" font-family="Roobert, system-ui, sans-serif" font-size="19" font-weight="500">${esc(line)}</text>`).join('')}
       `
       break
     }
@@ -594,7 +599,7 @@ export function buildArtworkSvg(art: MosaicArtwork, ratio?: string): string {
         <rect width="${w}" height="${h}" fill="#0e0e10"/>
         <circle cx="${cx}" cy="${cy}" r="${Math.min(w, h) * 0.34}" fill="${accent}" fill-opacity="0.22"/>
         <rect x="${cx - 44}" y="${cy - 20}" width="88" height="88" rx="18" transform="rotate(14 ${cx} ${cy + 24})" fill="#16161a" stroke="${accent}" stroke-opacity="0.5"/>
-        ${title ? `<text x="${cx}" y="${h * 0.3}" text-anchor="middle" fill="#fafafa" font-family="Public Sans, system-ui, sans-serif" font-size="28" font-weight="600">${title}</text>` : ''}
+        ${title ? `<text x="${cx}" y="${h * 0.3}" text-anchor="middle" fill="#fafafa" font-family="Roobert, system-ui, sans-serif" font-size="28" font-weight="600">${title}</text>` : ''}
       `
       break
   }

@@ -31,7 +31,7 @@ test('built output removes render-blocking duplicate CSS, externalizes SVGs, pre
 
   assert.equal(/<link\s+rel="stylesheet"/i.test(head), false, 'Expected no duplicate render-blocking stylesheet link in head')
   assert.equal(head.includes('_payload.json'), false, 'Expected no redundant payload preload')
-  assert.match(head, /<link\s+rel="preload"\s+as="font"\s+type="font\/woff2"\s+crossorigin\s+href="\/_nuxt\/public-sans-latin-wght-normal\.[^"]+\.woff2"/)
+  assert.match(head, /<link\s+rel="preload"\s+as="font"\s+type="font\/ttf"\s+crossorigin\s+href="\/_nuxt\/roobert-vf\.[^"]+\.ttf"/)
   assert.match(head, /<link\s+rel="preload"\s+as="font"\s+type="font\/woff2"\s+crossorigin\s+href="\/_nuxt\/geist-mono-latin-wght-normal\.[^"]+\.woff2"/)
   assert.ok(head.indexOf('rel="preload" as="font"') < head.indexOf('<style>'), 'Font preloads should appear before inline styles')
 

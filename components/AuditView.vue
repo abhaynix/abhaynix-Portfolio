@@ -282,7 +282,7 @@ function resetForm() {
   background: var(--color-bg);
   color: var(--color-text-secondary);
   min-height: 100dvh;
-  padding: 96px 16px 128px;
+  padding: 64px 16px 128px;
   position: relative;
   font-family: var(--font-public-sans);
   font-size: 14px;
@@ -339,7 +339,7 @@ function resetForm() {
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 18px;
+  gap: 12px;
 }
 
 .au-avail {
@@ -380,8 +380,8 @@ function resetForm() {
 
 .au-panel {
   max-width: 640px;
-  margin: 40px auto 0;
-  padding: 24px;
+  margin: 22px auto 0;
+  padding: 20px 24px;
   border-radius: 22px;
   background: var(--color-surface-card);
   border: 1px solid var(--color-border-soft);
@@ -391,7 +391,7 @@ function resetForm() {
 .au-form {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
 }
 
 .au-grid {
@@ -444,7 +444,7 @@ function resetForm() {
 }
 
 .au-textarea {
-  height: 150px;
+  height: 92px;
   padding: 12px 14px;
   resize: vertical;
 }

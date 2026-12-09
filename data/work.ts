@@ -71,7 +71,7 @@ const FR_CONTENT: Record<string, {
     ],
     highlights: [
       'Prix Best Solution (Transportation & Mobility) au Smart Kopargaon Hackathon 2026.',
-      'Récompensé pour son impact social et son architecture système pragmatique.',
+      'Conçu sur la stack MERN pour faciliter le partage d’équipements autour de Pune.',
     ],
     linkLabel: 'github.com/abhaynix',
   },
@@ -80,7 +80,7 @@ const FR_CONTENT: Record<string, {
     tags: 'Client • Cloud Firestore • Cloudflare R2',
     year: '2024 – Présent',
     summary:
-      'Application web de gestion média et portfolio réalisée sur mesure pour un photographe commercial, associant Cloud Firestore au stockage objet Cloudflare R2.',
+      'Application web de gestion média et portfolio réalisée pour un photographe commercial, associant Cloud Firestore au stockage objet Cloudflare R2.',
     deliverables: [
       'Interface de gestion média sur mesure',
       'Intégration Cloud Firestore',

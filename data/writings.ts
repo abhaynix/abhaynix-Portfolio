@@ -10,12 +10,12 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
       title: isFr ? 'L’IA et le savoir-faire backend' : 'AI integrations & backend craft',
       intro: isFr
         ? [
-            'Intégrer des modèles comme Gemini ou Groq dans une application web ne se résume pas à un appel API. Ce qui fait tenir un produit en production, c’est l’architecture autour.',
-            'Avec InterviewIQ.AI, l’enjeu principal était de transformer un PDF de CV et une fiche de poste en questions techniques pertinentes, de façon fiable, sécurisée et rapide.',
+            'Intégrer Gemini ou Groq dans une application web demande plus qu’un simple appel API. En production, la fiabilité dépend de l’architecture backend qui entoure le modèle.',
+            'Avec InterviewIQ.AI, l’objectif était de transformer un CV en PDF et une fiche de poste en questions techniques pertinentes, sans lenteur ni erreurs de format.',
           ]
         : [
-            'Integrating LLMs like Google Gemini and Groq into a web application is rarely just a single API call. What keeps a product reliable in production is the backend engineering wrapped around it.',
-            'While building InterviewIQ.AI, the real challenge was turning raw candidate resume PDFs and job specifications into contextual technical interview questions: predictably, securely, and fast.',
+            'Integrating LLMs like Google Gemini and Groq takes more than an API call. In production, reliability depends on the backend engineering around the model.',
+            'With InterviewIQ.AI, the main problem was turning a candidate’s resume PDF and a job description into relevant technical questions without slow responses or malformed outputs.',
           ],
       sections: [
         {
@@ -41,11 +41,11 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           heading: isFr ? 'FIABILITÉ ET CONTENEURS' : 'CONTAINERIZED RELIABILITY',
           paragraphs: isFr
             ? [
-                'Une application IA doit se déployer de manière reproductible. Les builds Docker multi-étapes basés sur Alpine permettent de garder des images légères, rapides à démarrer et simples à maintenir.',
+                'Une application IA doit se déployer de façon reproductible. Les builds Docker multi-étapes basés sur Alpine gardent des images légères et cohérentes entre le poste de développement et le VPS Linux.',
                 'La même rigueur s’applique aux projets clients en production comme SSNLC.IN : routes d’authentification durcies, politiques CORS/CSP propres et mise en cache CDN.',
               ]
             : [
-                'AI-backed software still needs predictable, reproducible deployments. Multi-stage Alpine Docker builds keep container images lean, fast to ship, and consistent across development and Linux VPS hosts.',
+                'AI-backed software still needs reproducible deployments. Multi-stage Alpine Docker builds keep container images small and consistent between local development and Linux VPS hosts.',
                 'The same discipline carries over to live client portals like SSNLC.IN, from hardening API auth routes and tightening CORS/CSP headers to tuning CDN caching.',
               ],
           inlineLinks: [
@@ -58,18 +58,18 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           heading: isFr ? 'ARCHITECTURE PROPRE' : 'CLEAN ARCHITECTURE',
           paragraphs: isFr
             ? [
-                'Que ce soit avec React, Next.js, Express ou Python (FastAPI), le vrai objectif reste le même : bâtir des systèmes fiables qui résolvent des problèmes concrets.',
+                'Que ce soit avec React, Next.js, Express ou Python (FastAPI), je cherche avant tout une architecture backend claire et des systèmes fiables en production.',
               ]
             : [
-                'Whether working in React, Next.js, Express, or Python with FastAPI, the goal stays consistent: clean backend architecture and reliable production systems that solve real problems.',
+                'Across React, Next.js, Express, and Python with FastAPI, I focus on clear backend structure and production systems that hold up under real traffic.',
               ],
           quote: {
             lines: isFr
               ? [
-                  'Des systèmes fiables, une architecture backend claire et des workflows intelligents conçus pour durer en production.',
+                  'Une architecture backend claire et des systèmes fiables, du prototype local jusqu’au VPS auto-hébergé.',
                 ]
               : [
-                  'Software craftsmanship, clean backend architecture, and reliable production systems, from local prototype to self-hosted VPS.',
+                  'Clean backend architecture and reliable production systems, from local prototype to self-hosted VPS.',
                 ],
             author: 'ABHAY JADHAV',
           },
@@ -86,10 +86,10 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
       title: isFr ? 'Construire pour la production' : 'Shipping for production',
       intro: isFr
         ? [
-            'De mes études en génie informatique à Pune jusqu’à la maintenance de systèmes en ligne, voici comment j’aborde le développement full-stack et l’hébergement en production.',
+            'Entre mes études en génie informatique à Pune, la maintenance de portails en ligne et l’hébergement sur Linux, mon travail couvre toute la chaîne jusqu’à la production.',
           ]
         : [
-            'From Computer Engineering coursework in Pune to maintaining live institutional portals and self-hosted Linux infrastructure, here is how I approach full-stack engineering.',
+            'Between Computer Engineering coursework in Pune, maintaining live portals, and running self-hosted Linux servers, my work centers on owning the full stack in production.',
           ],
       sections: [
         {
@@ -103,7 +103,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
               ]
             : [
                 'Engineering and maintaining SSNLC.IN for SSNLC Law College meant owning the entire lifecycle: Next.js frontend, Express.js REST API, MongoDB Atlas, an online admissions inquiry workflow, and an administrative dashboard.',
-                'I also built a bespoke media management web app and portfolio platform for a commercial photographer, integrating Cloud Firestore with Cloudflare R2 object storage.',
+                'I also built a custom media management web app and portfolio for a commercial photographer, integrating Cloud Firestore with Cloudflare R2 object storage.',
               ],
           inlineLinks: [
             { text: 'SSNLC.IN', url: isFr ? '/fr/work/ssnlc' : '/work/ssnlc' },
@@ -121,7 +121,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
               ]
             : [
                 'I self-host production applications on Linux VPS environments using Docker, Traefik reverse proxy, automated Let’s Encrypt SSL/TLS certificates, Caddy, and GitHub Actions CI/CD pipelines.',
-                'Managing production infrastructure end-to-end (hardening API authentication routes, tightening CORS/CSP policies, and configuring asset delivery via CDN caching) is where code meets reality.',
+                'Managing production infrastructure end-to-end means hardening API auth routes, tightening CORS/CSP policies, and configuring CDN caching for static assets.',
               ],
           media: { tag: 'video', caption: 'DOCKER + TRAEFIK + CI/CD', variant: 'feature-grid', accent: '#34d399' },
         },
@@ -132,11 +132,11 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           paragraphs: isFr
             ? [
                 'Avec KisanPool, nous avons conçu une plateforme de location d’équipements agricoles reliant les agriculteurs locaux aux machines disponibles avec React, Node.js, Express et MongoDB.',
-                'Le projet a remporté le prix Best Solution (Transportation & Mobility) au Smart Kopargaon Hackathon 2026 pour son impact social et son architecture système.',
+                'Le projet a remporté le prix Best Solution (Transportation & Mobility) au Smart Kopargaon Hackathon 2026.',
               ]
             : [
                 'With KisanPool, we designed and delivered a full-stack rural equipment rental platform connecting local farmers with agricultural machinery using React, Node.js, Express, and MongoDB.',
-                'It was awarded Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026 for high-impact social engineering and real-world system architecture.',
+                'It won Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026.',
               ],
           inlineLinks: [
             { text: 'KisanPool', url: isFr ? '/fr/work/kisanpool' : '/work/kisanpool' },

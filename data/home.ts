@@ -6,7 +6,7 @@ export const HOME_META = {
     altName: 'abhaynix',
     role: 'FULL-STACK DEVELOPER',
     intro:
-      'I build things for the future.\nFull-Stack Developer · Computer Engineering Student ',
+      'I build things for the web.\nFull-Stack Developer · Computer Engineering Student',
     bookCall: 'Explore work',
     auditCta: 'Web / code audit',
     availability: 'Pune, Maharashtra, India · 2024 – Present',
@@ -43,7 +43,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     year: '2024 – Present',
     techStack: ['Next.js', 'Express.js', 'MongoDB Atlas', 'CDN'],
     summary:
-      'Engineered and maintain SSNLC.IN, the live institutional web portal for SSNLC Law College, combining a Next.js frontend with an Express.js REST API and MongoDB Atlas.',
+      'Built and maintain SSNLC.IN, the live institutional web portal for SSNLC Law College, pairing a Next.js frontend with an Express.js REST API and MongoDB Atlas.',
     deliverables: [
       'Next.js Institutional Frontend',
       'Express.js REST API',
@@ -51,7 +51,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       'Admissions Inquiry & Admin Dashboard',
     ],
     highlights: [
-      'Built an end-to-end online admissions inquiry workflow backed by an administrative management dashboard.',
+      'Built an online admissions inquiry workflow backed by an admin dashboard.',
       'Hardened API authentication routes and configured CORS/CSP headers in production.',
       'Configured institutional media and page asset delivery with CDN caching.',
     ],
@@ -68,7 +68,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     year: '2026',
     techStack: ['React', 'Node.js', 'Express.js', 'MongoDB', 'Gemini', 'Groq', 'Docker'],
     summary:
-      'AI-powered technical mock interview web application that parses candidate resume PDFs and job specifications to dynamically generate contextual technical interview questions.',
+      'Technical mock interview web app that reads a candidate’s resume PDF and job description to generate relevant interview questions.',
     deliverables: [
       'React Frontend',
       'Node.js & Express API',
@@ -77,7 +77,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       'Multi-Stage Alpine Docker Build',
     ],
     highlights: [
-      'Parses candidate resume PDFs alongside job descriptions to tailor contextual interview rounds via Groq and Gemini APIs.',
+      'Parses resume PDFs alongside job descriptions to generate tailored interview rounds with the Groq and Gemini APIs.',
       'Integrated secure Google OAuth with session handling and strict server-side input validation.',
       'Containerized for reproducible deployment using lean multi-stage Alpine Docker builds.',
     ],
@@ -94,7 +94,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     year: '2026',
     techStack: ['React', 'Node.js', 'Express.js', 'MongoDB'],
     summary:
-      'Full-stack rural equipment rental platform connecting local farmers with agricultural machinery across Pune and surrounding regions.',
+      'Rural equipment rental platform connecting local farmers with agricultural machinery across Pune and surrounding regions.',
     deliverables: [
       'React Web Application',
       'Node.js & Express REST APIs',
@@ -103,7 +103,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     ],
     highlights: [
       'Awarded Best Solution (Transportation & Mobility) at Smart Kopargaon Hackathon 2026.',
-      'Recognized for high-impact social engineering and practical, real-world system architecture.',
+      'Built on the MERN stack with a machinery-sharing workflow for farmers around Pune.',
     ],
     accent: '#34d399',
     url: 'https://github.com/abhaynix',
@@ -118,7 +118,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     year: '2024 – Present',
     techStack: ['Cloud Firestore', 'Cloudflare R2', 'CDN'],
     summary:
-      'Bespoke media management web app and portfolio platform built for a commercial photographer, pairing Cloud Firestore metadata with Cloudflare R2 object storage.',
+      'Custom media management web app and portfolio built for a commercial photographer, using Cloud Firestore for metadata and Cloudflare R2 for object storage.',
     deliverables: [
       'Bespoke Media Management UI',
       'Cloud Firestore Integration',
@@ -139,7 +139,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     year: '2024 – Present',
     techStack: ['Docker', 'Traefik', 'Caddy', 'Linux VPS', 'GitHub Actions'],
     summary:
-      'Self-hosted Linux VPS production infrastructure running containerized web applications behind Traefik and Caddy with automated SSL/TLS and GitHub Actions deployments.',
+      'Self-hosted Linux VPS setup running containerized web apps behind Traefik and Caddy with automated SSL/TLS and GitHub Actions deployments.',
     deliverables: [
       'Docker & Docker Compose',
       'Traefik & Caddy Reverse Proxy',
@@ -809,8 +809,8 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       labelTags: t.fullStackProd,
       testimonialAccent: '#60aaff',
       quote: isFr
-        ? 'Flux de demandes d’admission en ligne de bout en bout, relié à un tableau de bord d’administration.'
-        : 'Built an end-to-end online admissions inquiry workflow backed by an administrative management dashboard.',
+        ? 'Flux de demandes d’admission en ligne relié à un tableau de bord d’administration.'
+        : 'Built an online admissions inquiry workflow backed by an admin dashboard.',
       companyMark: 'SSNLC.IN',
       authorName: 'Abhay Jadhav',
       authorRole: isFr ? 'Notes de build' : 'Build notes',
@@ -845,7 +845,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       testimonialAccent: '#818cf8',
       quote: isFr
         ? 'Analyse les CV en PDF avec les offres d’emploi pour adapter les tours d’entretien via les API Groq et Gemini.'
-        : 'Parses candidate resume PDFs alongside job descriptions to tailor contextual interview rounds via Groq and Gemini APIs.',
+        : 'Parses resume PDFs alongside job descriptions to generate tailored interview rounds with the Groq and Gemini APIs.',
       companyMark: 'InterviewIQ.AI',
       authorName: 'Abhay Jadhav',
       authorRole: isFr ? 'Notes de build' : 'Build notes',
@@ -869,8 +869,8 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
     },
     {
       id: 'c1-38',
-      column: 1,
-      order: 38,
+      column: 3,
+      order: 56,
       kind: 'testimonial',
       href: '?work=photostudio',
       workSlug: 'photostudio',

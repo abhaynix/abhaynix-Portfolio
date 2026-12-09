@@ -36,15 +36,15 @@
           <h1 class="srv-title">
             {{
               locale === 'fr'
-                ? 'De l’architecture initiale à la mise en production.'
-                : 'Engineering from idea to production.'
+                ? 'De l’idée à la mise en production.'
+                : 'From idea to production.'
             }}
           </h1>
           <p class="srv-intro">
             {{
               locale === 'fr'
-                ? 'Je conçois des applications web modernes, j’intègre des workflows IA utiles et je déploie des infrastructures fiables, du premier choix d’architecture jusqu’à la production.'
-                : 'I build modern web applications, integrate practical AI workflows, and deploy reliable infrastructure, from the first architecture decision to production.'
+                ? 'Je conçois des applications web, j’ajoute des fonctionnalités IA et je gère les serveurs Linux qui les hébergent.'
+                : 'I build web apps, add AI features, and manage the Linux servers they run on.'
             }}
           </p>
         </header>
@@ -91,7 +91,7 @@
         <!-- 3. Selected Work -->
         <section id="work" class="srv-section" aria-labelledby="srv-work-heading">
           <h2 id="srv-work-heading" class="srv-sec-heading">
-            {{ locale === 'fr' ? 'Projets sélectionnés' : 'Selected Work' }}
+            {{ locale === 'fr' ? 'Projets sélectionnés' : 'Selected work' }}
           </h2>
 
           <div class="srv-work-grid">
@@ -110,11 +110,6 @@
                 <span class="srv-work-year">{{ item.year }}</span>
               </div>
               <p class="srv-work-desc">{{ item.summary }}</p>
-              <TechStackBadges
-                :stack="item.techStack"
-                compact
-                :aria-label="locale === 'fr' ? 'Technologies utilisées' : 'Technology stack'"
-              />
               <div class="srv-work-foot">
                 <span class="srv-work-tags">{{ item.tags }}</span>
                 <div class="srv-work-foot-right">
@@ -154,7 +149,7 @@
         <!-- 5. Technology Stack -->
         <section id="stack" class="srv-section" aria-labelledby="srv-stack-heading">
           <h2 id="srv-stack-heading" class="srv-sec-heading">
-            {{ locale === 'fr' ? 'Stack technique' : 'Technology Stack' }}
+            {{ locale === 'fr' ? 'Stack technique' : 'Technology stack' }}
           </h2>
 
           <dl class="srv-stack-grid">
@@ -173,8 +168,8 @@
           <p class="srv-closing-sub">
             {{
               locale === 'fr'
-                ? 'Échangeons sur ce que vous construisez et comment je peux vous aider.'
-                : 'Let’s discuss what you’re building and how I can help.'
+                ? 'Décrivez-moi ce que vous construisez.'
+                : 'Tell me what you’re building.'
             }}
           </p>
           <div class="srv-closing-actions">
@@ -208,7 +203,7 @@ const activeSection = ref('overview')
 const tocItems = computed(() => [
   { id: 'overview', label: props.locale === 'fr' ? 'Aperçu' : 'Overview' },
   { id: 'services', label: 'Services' },
-  { id: 'work', label: props.locale === 'fr' ? 'Projets' : 'Selected Work' },
+  { id: 'work', label: props.locale === 'fr' ? 'Projets' : 'Selected work' },
   { id: 'process', label: props.locale === 'fr' ? 'Méthode' : 'Process' },
   { id: 'stack', label: 'Stack' },
   { id: 'contact', label: 'Contact' },
@@ -219,10 +214,10 @@ const services = computed(() => {
   return [
     {
       num: '01',
-      title: isFr ? 'Développement Full-Stack' : 'Full-Stack Development',
+      title: isFr ? 'Développement full-stack' : 'Full-stack development',
       description: isFr
-        ? 'Des applications web modernes conçues autour de vos besoins produit, avec des interfaces réactives, des API fiables et des bases de données structurées.'
-        : 'Modern web applications built around your product requirements, with responsive interfaces, reliable APIs, and structured databases.',
+        ? 'Applications web conçues autour de votre produit, de l’interface et des API REST jusqu’à la base de données.'
+        : 'Web applications built around your product, from the UI and REST APIs down to the database.',
       capabilities: isFr
         ? ['React et Next.js', 'Node.js et FastAPI', 'Développement d’API REST', 'Conception de base de données et authentification']
         : ['React and Next.js', 'Node.js and FastAPI', 'REST API development', 'Database design and authentication'],
@@ -231,22 +226,22 @@ const services = computed(() => {
     },
     {
       num: '02',
-      title: isFr ? 'Intégration IA & Automatisation' : 'AI Integration & Automation',
+      title: isFr ? 'Intégration IA & automatisation' : 'AI integration & automation',
       description: isFr
-        ? 'Des fonctionnalités IA pratiques et des workflows automatisés reliant modèles de langage, documents et applications existantes.'
-        : 'Practical AI features and automated workflows that connect language models, documents, and existing applications.',
+        ? 'Fonctionnalités IA et workflows qui relient modèles de langage et documents à votre application.'
+        : 'AI features and workflows that connect language models and documents to your existing app.',
       capabilities: isFr
-        ? ['Intégrations Gemini et Groq', 'Fonctionnalités applicatives IA', 'Traitement de PDF et documents', 'Extraction structurée et automatisation']
-        : ['Gemini and Groq integrations', 'AI-powered application features', 'PDF and document processing', 'Structured data extraction and automation'],
+        ? ['Intégrations Gemini et Groq', 'Fonctionnalités applicatives LLM', 'Traitement de PDF et documents', 'Extraction de données structurées']
+        : ['Gemini and Groq integrations', 'LLM application features', 'PDF and document processing', 'Structured data extraction'],
       workSlug: 'interviewiq',
       sampleLabel: isFr ? 'Exemple : InterviewIQ.AI' : 'Example: InterviewIQ.AI',
     },
     {
       num: '03',
-      title: isFr ? 'DevOps & Infrastructure' : 'DevOps & Infrastructure',
+      title: isFr ? 'DevOps & infrastructure' : 'DevOps & infrastructure',
       description: isFr
-        ? 'Déploiement applicatif conteneurisé et infrastructure serveur pensés pour un fonctionnement fiable et une maintenance simplifiée.'
-        : 'Containerized application deployment and server infrastructure designed for reliable operation and easier maintenance.',
+        ? 'Déploiements conteneurisés et serveurs Linux configurés pour rester simples à maintenir.'
+        : 'Containerized deployments and Linux servers set up to be straightforward to maintain.',
       capabilities: isFr
         ? ['Docker et Docker Compose', 'Configuration de VPS Linux', 'Caddy et Traefik', 'CI/CD et automatisation des déploiements']
         : ['Docker and Docker Compose', 'Linux VPS configuration', 'Caddy and Traefik', 'CI/CD and deployment automation'],
@@ -285,29 +280,29 @@ const processSteps = computed(() => {
       num: '01',
       title: isFr ? 'Découvrir' : 'Discover',
       description: isFr
-        ? 'Comprendre les besoins, les parcours utilisateurs et le périmètre du projet.'
-        : 'Understand requirements, user flows, and project scope.',
+        ? 'Passer en revue les besoins et tracer les parcours utilisateurs.'
+        : 'Review requirements and map out the user flows.',
     },
     {
       num: '02',
       title: isFr ? 'Planifier' : 'Plan',
       description: isFr
-        ? 'Définir l’architecture, la structure de base de données et la stratégie d’implémentation.'
-        : 'Define architecture, database structure, and implementation strategy.',
+        ? 'Choisir la stack, le schéma de base de données et le plan de mise en œuvre.'
+        : 'Pick the stack, database schema, and rollout plan.',
     },
     {
       num: '03',
       title: isFr ? 'Construire' : 'Build',
       description: isFr
-        ? 'Développer, intégrer et tester l’application de manière itérative.'
-        : 'Develop, integrate, and test the application iteratively.',
+        ? 'Écrire et tester chaque module par petites itérations.'
+        : 'Write and test each piece in small iterations.',
     },
     {
       num: '04',
       title: isFr ? 'Déployer' : 'Deploy',
       description: isFr
-        ? 'Configurer l’infrastructure, déployer, vérifier et documenter la transmission.'
-        : 'Configure infrastructure, deploy, verify, and document the handoff.',
+        ? 'Configurer le serveur, déployer et livrer la documentation.'
+        : 'Configure the server, deploy, and hand over the docs.',
     },
   ]
 })
@@ -324,6 +319,7 @@ const stackGroups = computed(() => {
 
 let cleanup = () => {}
 let cleanupSpotlight = () => {}
+let onWorkScrollCleanup = () => {}
 let observer: IntersectionObserver | null = null
 let workRevealObserver: IntersectionObserver | null = null
 const workRevealTimers: number[] = []
@@ -357,29 +353,57 @@ onMounted(() => {
     sections.forEach((sec) => observer?.observe(sec))
 
     const workCards = Array.from(rootRef.value.querySelectorAll<HTMLElement>('.srv-work-card'))
-    const pendingWorkCards = workCards.filter((card) => card.getBoundingClientRect().top > window.innerHeight * 0.96)
-    if (pendingWorkCards.length) {
+    const pendingWorkCards = new Set(
+      workCards.filter((card) => card.getBoundingClientRect().top > window.innerHeight * 0.96),
+    )
+    if (pendingWorkCards.size) {
+      const revealCard = (target: HTMLElement, idx = 0) => {
+        if (!pendingWorkCards.has(target)) return
+        pendingWorkCards.delete(target)
+        const delayMs = idx * 65
+        target.style.transitionDelay = `${delayMs}ms`
+        target.classList.remove('is-pending-reveal')
+        target.classList.add('is-revealed')
+        workRevealTimers.push(window.setTimeout(() => {
+          target.style.transitionDelay = ''
+        }, delayMs + 580))
+        workRevealObserver?.unobserve(target)
+      }
+
       pendingWorkCards.forEach((card) => card.classList.add('is-pending-reveal'))
       workRevealObserver = new IntersectionObserver(
         (entries) => {
           let idx = 0
           for (const entry of entries) {
             if (!entry.isIntersecting) continue
-            const target = entry.target as HTMLElement
-            const delayMs = idx * 65
-            target.style.transitionDelay = `${delayMs}ms`
-            target.classList.remove('is-pending-reveal')
-            target.classList.add('is-revealed')
-            workRevealTimers.push(window.setTimeout(() => {
-              target.style.transitionDelay = ''
-            }, delayMs + 580))
-            workRevealObserver?.unobserve(target)
+            revealCard(entry.target as HTMLElement, idx)
             idx += 1
           }
         },
-        { rootMargin: '0px 0px -6% 0px', threshold: 0.05 },
+        { rootMargin: '0px 0px 80px 0px', threshold: 0 },
       )
       pendingWorkCards.forEach((card) => workRevealObserver?.observe(card))
+
+      const onWorkScroll = () => {
+        if (!pendingWorkCards.size) {
+          window.removeEventListener('scroll', onWorkScroll)
+          return
+        }
+        const cutoff = window.innerHeight + 80
+        let idx = 0
+        for (const card of Array.from(pendingWorkCards)) {
+          if (card.getBoundingClientRect().top <= cutoff) {
+            revealCard(card, idx)
+            idx += 1
+          }
+        }
+        if (!pendingWorkCards.size) {
+          window.removeEventListener('scroll', onWorkScroll)
+        }
+      }
+      window.addEventListener('scroll', onWorkScroll, { passive: true })
+      workRevealTimers.push(window.setTimeout(onWorkScroll, 120))
+      onWorkScrollCleanup = () => window.removeEventListener('scroll', onWorkScroll)
     }
   }
 })
@@ -387,6 +411,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   cleanup()
   cleanupSpotlight()
+  onWorkScrollCleanup()
   observer?.disconnect()
   observer = null
   workRevealObserver?.disconnect()
@@ -400,13 +425,15 @@ onBeforeUnmount(() => {
   background: var(--color-bg);
   color: var(--color-text-secondary);
   min-height: 100dvh;
-  padding: 84px 20px 156px;
+  padding: 96px 20px 172px;
   position: relative;
 }
 
 .srv-top {
-  max-width: 1200px;
-  margin: 0 auto 48px;
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  right: 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -991,10 +1018,7 @@ onBeforeUnmount(() => {
 
 @media (width <= 720px) {
   .srv-page {
-    padding: 72px 16px 148px;
-  }
-  .srv-top {
-    margin-bottom: 32px;
+    padding: 72px 16px 164px;
   }
   .srv-item {
     grid-template-columns: 1fr;

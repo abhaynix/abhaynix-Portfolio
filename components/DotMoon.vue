@@ -568,13 +568,13 @@ function buildRingVertexArray(): { data: Float32Array; backCount: number; frontC
     const target = isFront ? front : back
 
     if (isFront) {
-      pushDot(target, cosA, sinA, 1.0, 0.88 + sinA * 0.42, 170, 216, 255, 0.78)
-      if (i % 2 === 0) pushDot(target, cosA, sinA, 1.068, 0.6, 155, 206, 255, 0.36)
-      if (i % 3 === 0) pushDot(target, cosA, sinA, 0.945, 0.54, 155, 206, 255, 0.28)
+      pushDot(target, cosA, sinA, 1.0, 1.25 + sinA * 0.55, 198, 232, 255, 0.95)
+      if (i % 2 === 0) pushDot(target, cosA, sinA, 1.068, 0.85, 175, 218, 255, 0.58)
+      if (i % 3 === 0) pushDot(target, cosA, sinA, 0.945, 0.78, 175, 218, 255, 0.48)
     } else {
-      pushDot(target, cosA, sinA, 1.0, 0.68, 155, 206, 255, 0.26)
-      if (i % 2 === 0) pushDot(target, cosA, sinA, 1.068, 0.46, 155, 206, 255, 0.12)
-      if (i % 3 === 0) pushDot(target, cosA, sinA, 0.945, 0.4, 155, 206, 255, 0.09)
+      pushDot(target, cosA, sinA, 1.0, 0.95, 175, 218, 255, 0.48)
+      if (i % 2 === 0) pushDot(target, cosA, sinA, 1.068, 0.65, 165, 212, 255, 0.26)
+      if (i % 3 === 0) pushDot(target, cosA, sinA, 0.945, 0.58, 165, 212, 255, 0.22)
     }
   }
 
@@ -1103,7 +1103,7 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
 
       const sx = cx + px * cosT - py * sinT
       const sy = cy + R * 0.04 + px * sinT + py * cosT
-      const dotR = (front ? 0.88 + sinA * 0.42 : 0.68) * pxScale
+      const dotR = (front ? 1.25 + sinA * 0.55 : 0.95) * pxScale
       primaryPath.moveTo(sx + dotR, sy)
       primaryPath.arc(sx, sy, dotR, 0, Math.PI * 2)
 
@@ -1112,7 +1112,7 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
         const opy = py * 1.068
         const osx = cx + opx * cosT - opy * sinT
         const osy = cy + R * 0.04 + opx * sinT + opy * cosT
-        const oDotR = (front ? 0.6 : 0.46) * pxScale
+        const oDotR = (front ? 0.85 : 0.65) * pxScale
         outerPath.moveTo(osx + oDotR, osy)
         outerPath.arc(osx, osy, oDotR, 0, Math.PI * 2)
       }
@@ -1122,16 +1122,16 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
         const ipy = py * 0.945
         const isx = cx + ipx * cosT - ipy * sinT
         const isy = cy + R * 0.04 + ipx * sinT + ipy * cosT
-        const iDotR = (front ? 0.54 : 0.4) * pxScale
+        const iDotR = (front ? 0.78 : 0.58) * pxScale
         innerPath.moveTo(isx + iDotR, isy)
         innerPath.arc(isx, isy, iDotR, 0, Math.PI * 2)
       }
     }
-    ctx.fillStyle = front ? 'rgba(170, 216, 255, 0.78)' : 'rgba(155, 206, 255, 0.26)'
+    ctx.fillStyle = front ? 'rgba(198, 232, 255, 0.95)' : 'rgba(175, 218, 255, 0.48)'
     ctx.fill(primaryPath)
-    ctx.fillStyle = front ? 'rgba(155, 206, 255, 0.36)' : 'rgba(155, 206, 255, 0.12)'
+    ctx.fillStyle = front ? 'rgba(175, 218, 255, 0.58)' : 'rgba(165, 212, 255, 0.26)'
     ctx.fill(outerPath)
-    ctx.fillStyle = front ? 'rgba(155, 206, 255, 0.28)' : 'rgba(155, 206, 255, 0.09)'
+    ctx.fillStyle = front ? 'rgba(175, 218, 255, 0.48)' : 'rgba(165, 212, 255, 0.22)'
     ctx.fill(innerPath)
   }
 

@@ -751,8 +751,24 @@ onMounted(() => {
   if ('IntersectionObserver' in window) {
     const mosaicCells = Array.from(root.querySelectorAll<HTMLElement>('.nh-mosaic-cell'))
     const thresholdY = window.innerHeight * 0.98
-    const pendingCells = mosaicCells.filter((cell) => cell.getBoundingClientRect().top > thresholdY)
-    if (pendingCells.length) {
+    const pendingCells = new Set(mosaicCells.filter((cell) => cell.getBoundingClientRect().top > thresholdY))
+    if (pendingCells.size) {
+      const revealCell = (target: HTMLElement, batchIdx = 0) => {
+        if (!pendingCells.has(target)) return
+        pendingCells.delete(target)
+        const colEl = target.parentElement
+        const colIdx = colEl?.parentElement ? Array.from(colEl.parentElement.children).indexOf(colEl) : 0
+        const delayMs = Math.max(0, colIdx) * 45 + Math.min(batchIdx, 4) * 55
+        target.style.transitionDelay = `${delayMs}ms`
+        target.classList.remove('is-pending-reveal')
+        target.classList.add('is-revealed')
+        const clearId = window.setTimeout(() => {
+          target.style.transitionDelay = ''
+        }, delayMs + 650)
+        revealTimers.push(clearId)
+        revealObs.unobserve(target)
+      }
+
       for (const cell of pendingCells) {
         cell.classList.add('is-pending-reveal')
       }
@@ -760,26 +776,36 @@ onMounted(() => {
         let batchIdx = 0
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
-          const target = entry.target as HTMLElement
-          const colEl = target.parentElement
-          const colIdx = colEl?.parentElement ? Array.from(colEl.parentElement.children).indexOf(colEl) : 0
-          const delayMs = Math.max(0, colIdx) * 45 + Math.min(batchIdx, 4) * 55
-          target.style.transitionDelay = `${delayMs}ms`
-          target.classList.remove('is-pending-reveal')
-          target.classList.add('is-revealed')
-          const clearId = window.setTimeout(() => {
-            target.style.transitionDelay = ''
-          }, delayMs + 650)
-          revealTimers.push(clearId)
-          revealObs.unobserve(target)
+          revealCell(entry.target as HTMLElement, batchIdx)
           batchIdx += 1
         }
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 })
+      }, { rootMargin: '0px 0px 80px 0px', threshold: 0 })
       for (const cell of pendingCells) {
         revealObs.observe(cell)
       }
+
+      const onRevealScroll = () => {
+        if (!pendingCells.size) {
+          window.removeEventListener('scroll', onRevealScroll)
+          return
+        }
+        const cutoff = window.innerHeight + 80
+        let batchIdx = 0
+        for (const cell of Array.from(pendingCells)) {
+          if (cell.getBoundingClientRect().top <= cutoff) {
+            revealCell(cell, batchIdx)
+            batchIdx += 1
+          }
+        }
+        if (!pendingCells.size) {
+          window.removeEventListener('scroll', onRevealScroll)
+        }
+      }
+      window.addEventListener('scroll', onRevealScroll, { passive: true })
+
       cleanups.push(() => {
         revealObs.disconnect()
+        window.removeEventListener('scroll', onRevealScroll)
         for (const id of revealTimers) clearTimeout(id)
       })
     }
@@ -843,7 +869,7 @@ const stars = Array.from(
   gap: 10px;
   color: var(--color-text-dim);
   font-family: var(--font-geist-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   transform: translateX(-50%);
 }
@@ -1386,7 +1412,7 @@ const stars = Array.from(
 .nh-mosaic {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  padding: 0 16px 16px;
+  padding: 0 16px 124px;
   display: grid;
 }
 
@@ -1767,6 +1793,14 @@ const stars = Array.from(
   max-width: calc(100% - 28px);
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .media-hover-stack {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #0b0b0d;
+  }
+}
+
 .nh-mosaic-cell > .image-card:focus-within .media-hover-stack,
 .nh-mosaic-cell > .image-card:focus-within .media-hover-links {
   opacity: 1;
@@ -2111,7 +2145,7 @@ const stars = Array.from(
 
 .nh-lb-nav-dir {
   font-family: var(--font-geist-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-dim);
