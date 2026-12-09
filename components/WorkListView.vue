@@ -225,15 +225,12 @@ onBeforeUnmount(() => {
 @media (hover: hover) and (pointer: fine) {
   .wk-card:hover {
     border-color: var(--color-phosphor-40);
+    background: var(--color-surface-card);
     transform: translate3d(0, -3px, 0);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(207, 234, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(207, 234, 255, 0.12);
   }
   .wk-card:hover::after {
     opacity: 1;
-  }
-  .wk-card:hover .wk-card-media img {
-    transform: scale(1.04);
-    filter: brightness(1.04);
   }
   .wk-card:hover .wk-card-title {
     color: var(--color-accent);
@@ -295,8 +292,6 @@ onBeforeUnmount(() => {
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1);
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), filter 0.26s ease-out;
 }
 
 .wk-card-body {

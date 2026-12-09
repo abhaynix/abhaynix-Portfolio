@@ -118,9 +118,7 @@ const repoAriaLabel = computed(() =>
   min-height: 36px;
   padding: 0;
   border-radius: 8px;
-  background: rgba(11, 11, 13, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--color-surface-card);
 }
 
 .pal-link:hover {
@@ -158,11 +156,11 @@ const repoAriaLabel = computed(() =>
 @media (width <= 720px) {
   .pal-link,
   .pal-wrap.is-icon .pal-link {
-    min-height: 40px;
+    min-height: 44px;
   }
   .pal-wrap.is-icon .pal-link {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
 

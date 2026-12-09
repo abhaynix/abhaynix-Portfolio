@@ -371,8 +371,9 @@ onBeforeUnmount(() => {
 @media (hover: hover) and (pointer: fine) {
   .wd-rel-card:hover {
     border-color: var(--color-phosphor-40);
+    background: var(--color-surface-card);
     transform: translate3d(0, -3px, 0);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(207, 234, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(207, 234, 255, 0.1);
   }
   .wd-rel-card:hover::after {
     opacity: 1;

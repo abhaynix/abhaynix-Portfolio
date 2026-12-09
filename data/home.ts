@@ -321,8 +321,8 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       mediaTag: 'img',
       roleButton: true,
       ratio: '420 / 420',
-      labelName: 'PostgreSQL · MongoDB · Prisma',
-      artwork: { variant: 'monochrome-grid', accent: '#34d399', title: 'Databases' },
+      labelName: 'System Architecture & Data',
+      artwork: { variant: 'monochrome-grid', accent: '#34d399', title: 'Domain Data Modeling' },
     },
     {
       id: 'c1-41',
@@ -433,8 +433,8 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       mediaTag: 'img',
       roleButton: true,
       ratio: '420 / 420',
-      labelName: 'React · Next.js · TypeScript',
-      artwork: { variant: 'command-bar', accent: '#a3a3a3', title: 'Frontend Stack' },
+      labelName: 'Web Product Engineering',
+      artwork: { variant: 'command-bar', accent: '#a3a3a3', title: 'Interface Systems' },
     },
     {
       id: 'c2-20',
@@ -447,7 +447,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       workSlug: 'interviewiq',
       labelName: 'InterviewIQ.AI',
       labelTags: t.aiFullStack,
-      artwork: { variant: 'prompt-glow', accent: '#818cf8', title: 'Groq + Gemini Engine' },
+      artwork: { variant: 'prompt-glow', accent: '#818cf8', title: 'AI Technical Interviews' },
     },
     {
       id: 'c2-25',
@@ -460,7 +460,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       workSlug: 'ssnlc',
       labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
-      artwork: { variant: 'pro-card', accent: '#60aaff', title: 'Next.js + MongoDB Atlas' },
+      artwork: { variant: 'pro-card', accent: '#60aaff', title: 'SSNLC Law College Portal' },
     },
     {
       id: 'c2-32',
@@ -510,9 +510,9 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       ratio: '16 / 10',
       href: '?work=photostudio',
       workSlug: 'photostudio',
-      labelName: 'Portfolio & R2 Storage',
+      labelName: 'Commercial Photo Platform',
       labelTags: t.cloudMedia,
-      artwork: { variant: 'light-editorial', accent: '#22c55e', title: 'CDN Cached Assets' },
+      artwork: { variant: 'light-editorial', accent: '#22c55e', title: 'Client Gallery Delivery' },
     },
     {
       id: 'c2-43',
@@ -740,7 +740,7 @@ export function getMosaicCells(locale: Locale): MosaicCell[] {
       workSlug: 'ssnlc',
       labelName: 'SSNLC.IN',
       labelTags: t.fullStackProd,
-      artwork: { variant: 'monochrome-grid', accent: '#fafafa', title: 'Express REST API' },
+      artwork: { variant: 'monochrome-grid', accent: '#fafafa', title: 'Admissions & Admin Portal' },
     },
     {
       id: 'c3-44',

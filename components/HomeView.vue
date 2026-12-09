@@ -308,9 +308,6 @@
                   </svg>
                 </span>
               </span>
-              <div v-if="CASE_STUDIES[cell.workSlug]" class="media-hover-stack" aria-hidden="true">
-                <TechStackBadges :stack="CASE_STUDIES[cell.workSlug].techStack.slice(0, 4)" compact />
-              </div>
             </div>
 
             <!-- FOCUS-ONLY MEDIA TILE -->
@@ -398,11 +395,6 @@
           </div>
 
           <p class="nh-lb-summary">{{ activeStudy.summary }}</p>
-
-          <TechStackBadges
-            :stack="activeStudy.techStack"
-            :aria-label="locale === 'fr' ? 'Technologies utilisées' : 'Technology stack'"
-          />
 
           <div class="nh-lb-cols">
             <div class="nh-lb-col">
@@ -1870,6 +1862,14 @@ const stars = Array.from(
   position: fixed;
   inset: 0;
   overflow-y: auto;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nh-lb {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-bg);
+  }
 }
 
 @keyframes nh-lb-in {

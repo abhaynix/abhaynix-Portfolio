@@ -13,7 +13,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     geminiApiKey: '',
     public: {
-      googleSiteVerification: '',
+      googleSiteVerification: 'GxQQ0BxHjFfjhPg5U7iH8o7o-LH8dEsl4mRKJapEUDE',
       bingSiteVerification: '',
     },
   },
@@ -25,6 +25,7 @@ export default defineNuxtConfig({
   ssr: true,
   experimental: {
     payloadExtraction: false,
+    appManifest: false,
   },
   css: [
     '~/assets/css/tokens.css',

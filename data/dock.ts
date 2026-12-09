@@ -1,6 +1,6 @@
 export const DOCK_META = {
   en: {
-    assistantLabel: 'PORTFOLIO Q&A',
+    assistantLabel: 'AI PORTFOLIO ASSISTANT',
     ask: 'Ask',
     works: 'Works',
     about: 'About',
@@ -22,7 +22,7 @@ export const DOCK_META = {
     auditLabel: 'Audit',
     auditValue: 'Web / System (Free)',
     askPlaceholder: 'Ask anything about Abhay…',
-    askGreeting: 'Ask about my tech stack, projects (SSNLC.IN, InterviewIQ.AI, KisanPool), DevOps setup, or education.',
+    askGreeting: 'Ask AI about Abhay’s tech stack, projects (SSNLC.IN, InterviewIQ.AI, KisanPool), DevOps setup, or education. Replies are generated from portfolio facts.',
     suggestions: [
       'What stack does Abhay use?',
       'Tell me about his projects',
@@ -30,7 +30,7 @@ export const DOCK_META = {
     ],
   },
   fr: {
-    assistantLabel: 'QUESTIONS SUR LE PORTFOLIO',
+    assistantLabel: 'ASSISTANT IA DU PORTFOLIO',
     ask: 'Questions',
     works: 'Projets',
     about: 'À propos',
@@ -52,7 +52,7 @@ export const DOCK_META = {
     auditLabel: 'Audit',
     auditValue: 'Web / Système (gratuit)',
     askPlaceholder: 'Posez une question sur Abhay…',
-    askGreeting: 'Posez vos questions sur ma stack technique, mes projets (SSNLC.IN, InterviewIQ.AI, KisanPool), mon setup DevOps ou ma formation.',
+    askGreeting: 'Posez vos questions à l’IA sur la stack technique d’Abhay, ses projets (SSNLC.IN, InterviewIQ.AI, KisanPool), son setup DevOps ou sa formation. Réponses générées à partir des faits du portfolio.',
     suggestions: [
       'Quelle stack utilise Abhay ?',
       'Parle-moi de ses projets',
