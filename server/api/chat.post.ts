@@ -1,3 +1,7 @@
+import { createRateLimiter, getClientIp } from '../utils/rateLimit.mjs'
+
+const chatRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 10, maxEntries: 5_000 })
+
 const SYSTEM_INSTRUCTIONS = {
   en: `You are the portfolio assistant for Abhay Jadhav, a full-stack developer in Pune, India. Answer questions about the portfolio in concise, friendly English. Use only these facts: he has freelanced since 2024; works with React, Next.js, TypeScript, Tailwind, React Native, Node.js, Express, Python/FastAPI, MongoDB, PostgreSQL, Prisma, Firestore, Docker, Traefik, and Gemini/Groq APIs; projects include SSNLC.IN, InterviewIQ.AI, KisanPool (Best Solution winner at Smart Kopargaon Hackathon 2026), and a commercial photo platform using Firestore and Cloudflare R2; he is pursuing a B.E. in Computer Engineering and has an MSBTE computer engineering diploma with 83.20%; contact: abhayyy.dev@gmail.com, +91 7020401094, github.com/abhaynix. If asked outside this scope or about unknown details, say you don't know and direct them to the contact details. Do not invent facts. Format replies for easy scanning: short paragraphs, one Markdown bullet per line for lists, and a separate final paragraph for follow-up/contact details. Use **bold** for names or key labels, never escape Markdown characters with backslashes.`,
   fr: `Vous êtes l'assistant du portfolio d'Abhay Jadhav, développeur full-stack à Pune, en Inde. Répondez aux questions sur son portfolio en français, de façon concise et amicale. Utilisez uniquement ces faits : il travaille en freelance depuis 2024 ; il utilise React, Next.js, TypeScript, Tailwind, React Native, Node.js, Express, Python/FastAPI, MongoDB, PostgreSQL, Prisma, Firestore, Docker, Traefik et les API Gemini/Groq ; ses projets comprennent SSNLC.IN, InterviewIQ.AI, KisanPool (prix Best Solution au Smart Kopargaon Hackathon 2026) et une plateforme photo commerciale avec Firestore et Cloudflare R2 ; il prépare un B.E. en informatique et possède un diplôme MSBTE en informatique avec 83,20 % ; contact : abhayyy.dev@gmail.com, +91 7020401094, github.com/abhaynix. Si une question sort de ce cadre ou concerne un détail inconnu, dites-le et indiquez les coordonnées. N'inventez aucun fait. Formatez vos réponses pour faciliter la lecture : courts paragraphes, une puce Markdown par ligne pour les listes et un dernier paragraphe distinct pour les coordonnées ou la suite. Utilisez **gras** pour les noms ou éléments importants, sans échapper les caractères Markdown avec des barres obliques inverses.`,
@@ -8,6 +12,13 @@ export default defineEventHandler(async (event) => {
   const geminiApiKey = config.geminiApiKey || process.env.NUXT_GEMINI_API_KEY || process.env.GEMINI_API || ''
   if (!geminiApiKey) {
     throw createError({ statusCode: 503, statusMessage: 'Chat is not configured' })
+  }
+
+  const clientIp = getClientIp(getHeaders(event), event.node?.req?.socket?.remoteAddress)
+  const limit = chatRateLimiter.check(clientIp)
+  if (!limit.allowed) {
+    setHeader(event, 'Retry-After', String(limit.retryAfterSec))
+    throw createError({ statusCode: 429, statusMessage: 'Too many chat requests. Try again later.' })
   }
 
   const body = await readBody(event)
