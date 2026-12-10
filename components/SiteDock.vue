@@ -406,8 +406,8 @@ onBeforeUnmount(() => {
   height: 96px;
   background: linear-gradient(
     to top,
-    rgba(11, 11, 11, 0.88) 0%,
-    rgba(11, 11, 11, 0.45) 48%,
+    rgba(9, 12, 18, 0.88) 0%,
+    rgba(9, 12, 18, 0.45) 48%,
     transparent 100%
   );
   pointer-events: none;
@@ -444,7 +444,7 @@ onBeforeUnmount(() => {
     border-color: var(--color-border-subtle);
   }
   .sd::before {
-    background: linear-gradient(to top, #0b0b0b 0%, rgba(11, 11, 11, 0.85) 60%, transparent 100%);
+    background: linear-gradient(to top, var(--color-bg) 0%, rgba(9, 12, 18, 0.85) 60%, transparent 100%);
   }
 }
 
@@ -633,8 +633,7 @@ onBeforeUnmount(() => {
 .sd-chat-tag,
 .sd-link-label {
   font-family: var(--font-geist-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: rgb(var(--phosphor) / 0.5);
   font-size: 11px;
 }
@@ -689,8 +688,7 @@ onBeforeUnmount(() => {
 .sd-copy {
   min-height: 44px;
   font-family: var(--font-geist-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--color-text-muted);
   cursor: pointer;
   border: 0;

@@ -20,7 +20,7 @@ const FR_CONTENT: Record<string, {
 }> = {
   ssnlc: {
     name: 'SSNLC.IN : SSNLC Law College',
-    tags: 'Full-Stack • Production • Client',
+    tags: 'Full-Stack, Production, Client',
     year: '2024 – Présent',
     summary:
       'Conception et maintenance de SSNLC.IN, le portail web institutionnel du SSNLC Law College, associant un frontend Next.js à une API REST Express.js et MongoDB Atlas.',
@@ -39,7 +39,7 @@ const FR_CONTENT: Record<string, {
   },
   interviewiq: {
     name: 'InterviewIQ.AI',
-    tags: 'Intégration IA • Full-Stack • Docker',
+    tags: 'Intégration IA, Full-Stack, Docker',
     year: '2026',
     summary:
       'Application web d’entretiens techniques assistés par IA analysant les CV au format PDF et les fiches de poste pour générer des questions contextuelles.',
@@ -59,7 +59,7 @@ const FR_CONTENT: Record<string, {
   },
   kisanpool: {
     name: 'KisanPool',
-    tags: 'Lauréat Hackathon • Stack MERN',
+    tags: 'Lauréat Hackathon, Stack MERN',
     year: '2026',
     summary:
       'Plateforme full-stack de location de matériel agricole reliant les agriculteurs locaux aux propriétaires de machines autour de Pune et dans la région.',
@@ -77,7 +77,7 @@ const FR_CONTENT: Record<string, {
   },
   photostudio: {
     name: 'Plateforme Photo & Médias',
-    tags: 'Client • Cloud Firestore • Cloudflare R2',
+    tags: 'Client, Cloud Firestore, Cloudflare R2',
     year: '2024 – Présent',
     summary:
       'Application web de gestion média et portfolio réalisée pour un photographe commercial, associant Cloud Firestore au stockage objet Cloudflare R2.',
@@ -94,7 +94,7 @@ const FR_CONTENT: Record<string, {
   },
   'vps-infra': {
     name: 'Infrastructure VPS & CI/CD auto-hébergée',
-    tags: 'DevOps • Docker • Traefik',
+    tags: 'DevOps, Docker, Traefik',
     year: '2024 – Présent',
     summary:
       'Infrastructure de production auto-hébergée sur VPS Linux exécutant des applications conteneurisées derrière Traefik et Caddy avec SSL/TLS automatisé et déploiements GitHub Actions.',

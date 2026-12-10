@@ -3,7 +3,7 @@
     <main class="wk-page">
       <nav class="wk-top" aria-label="Breadcrumb">
         <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="wk-link">
-          {{ locale === 'fr' ? '← RETOUR' : '← BACK' }}
+          {{ locale === 'fr' ? '← Retour' : '← Back' }}
         </NuxtLink>
         <div class="wk-langs">
           <NuxtLink to="/work" class="wk-link" :class="{ 'is-active': locale === 'en' }" lang="en">EN</NuxtLink>

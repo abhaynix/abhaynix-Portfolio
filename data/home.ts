@@ -39,7 +39,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   ssnlc: {
     slug: 'ssnlc',
     name: 'SSNLC.IN: SSNLC Law College',
-    tags: 'Full-Stack • Production • Client',
+    tags: 'Full-Stack, Production, Client',
     year: '2024 – Present',
     techStack: ['Next.js', 'Express.js', 'MongoDB Atlas', 'CDN'],
     summary:
@@ -64,7 +64,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   interviewiq: {
     slug: 'interviewiq',
     name: 'InterviewIQ.AI',
-    tags: 'AI Integration • Full-Stack • Docker',
+    tags: 'AI Integration, Full-Stack, Docker',
     year: '2026',
     techStack: ['React', 'Node.js', 'Express.js', 'MongoDB', 'Gemini', 'Groq', 'Docker'],
     summary:
@@ -90,7 +90,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   kisanpool: {
     slug: 'kisanpool',
     name: 'KisanPool',
-    tags: 'Hackathon Winner • MERN Stack',
+    tags: 'Hackathon Winner, MERN Stack',
     year: '2026',
     techStack: ['React', 'Node.js', 'Express.js', 'MongoDB'],
     summary:
@@ -114,7 +114,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   photostudio: {
     slug: 'photostudio',
     name: 'Commercial Media & Portfolio App',
-    tags: 'Client • Cloud Firestore • Cloudflare R2',
+    tags: 'Client, Cloud Firestore, Cloudflare R2',
     year: '2024 – Present',
     techStack: ['Cloud Firestore', 'Cloudflare R2', 'CDN'],
     summary:
@@ -135,7 +135,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
   'vps-infra': {
     slug: 'vps-infra',
     name: 'Self-Hosted VPS & CI/CD Stack',
-    tags: 'DevOps • Docker • Traefik',
+    tags: 'DevOps, Docker, Traefik',
     year: '2024 – Present',
     techStack: ['Docker', 'Traefik', 'Caddy', 'Linux VPS', 'GitHub Actions'],
     summary:
@@ -158,11 +158,11 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
 export function getMosaicCells(locale: Locale): MosaicCell[] {
   const isFr = locale === 'fr'
   const t = {
-    fullStackProd: isFr ? 'Full-Stack • Production • Client' : 'Full-Stack • Production • Client',
-    aiFullStack: isFr ? 'IA • Full-Stack • Docker' : 'AI • Full-Stack • Docker',
-    hackathonWinner: isFr ? 'Lauréat Hackathon • MERN' : 'Hackathon Winner • MERN',
-    cloudMedia: isFr ? 'Firestore • Cloudflare R2' : 'Firestore • Cloudflare R2',
-    devopsInfra: isFr ? 'Linux VPS • Traefik • CI/CD' : 'Linux VPS • Traefik • CI/CD',
+    fullStackProd: isFr ? 'Full-Stack, Production, Client' : 'Full-Stack, Production, Client',
+    aiFullStack: isFr ? 'IA, Full-Stack, Docker' : 'AI, Full-Stack, Docker',
+    hackathonWinner: isFr ? 'Lauréat Hackathon, MERN' : 'Hackathon Winner, MERN',
+    cloudMedia: isFr ? 'Firestore, Cloudflare R2' : 'Firestore, Cloudflare R2',
+    devopsInfra: isFr ? 'Linux VPS, Traefik, CI/CD' : 'Linux VPS, Traefik, CI/CD',
   }
 
   return [

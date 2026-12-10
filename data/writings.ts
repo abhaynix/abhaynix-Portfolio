@@ -71,7 +71,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
               : [
                   'Clean backend architecture and reliable production systems, from local prototype to self-hosted VPS.',
                 ],
-            author: 'ABHAY JADHAV',
+            author: 'Abhay Jadhav',
           },
         },
       ],
@@ -141,7 +141,7 @@ export function getWritings(locale: Locale): Record<string, WritingArticle> {
           inlineLinks: [
             { text: 'KisanPool', url: isFr ? '/fr/work/kisanpool' : '/work/kisanpool' },
           ],
-          media: { tag: 'img', caption: 'SYSTEM OVERVIEW', variant: 'agent-sheet', accent: '#18181b' },
+          media: { tag: 'img', caption: 'System overview', variant: 'agent-sheet', accent: '#18181b' },
         },
       ],
       prev: {

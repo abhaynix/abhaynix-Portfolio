@@ -5,7 +5,6 @@
       :key="tech"
       class="ts-badge"
     >
-      <span class="ts-dot" aria-hidden="true" />
       <span>{{ tech }}</span>
     </li>
   </ul>
@@ -61,11 +60,4 @@ withDefaults(
   gap: 5px;
 }
 
-.ts-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-phosphor-70);
-  flex-shrink: 0;
-}
 </style>
