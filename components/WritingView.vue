@@ -7,7 +7,7 @@
     <main class="wr-page">
       <nav class="wr-top" aria-label="Breadcrumb">
         <NuxtLink :to="locale === 'fr' ? '/fr/writings' : '/writings'" class="wr-link">
-          {{ locale === 'fr' ? '← RETOUR' : '← BACK' }}
+          {{ locale === 'fr' ? '← Retour' : '← Back' }}
         </NuxtLink>
 
         <div class="wr-langs">
@@ -109,7 +109,7 @@
           :to="`${locale === 'fr' ? '/fr' : ''}/writings/${article.prev.slug}`"
           class="wra-page-link is-prev"
         >
-          <span class="wra-page-dir">← {{ locale === 'fr' ? 'PRÉCÉDENT' : 'PREVIOUS' }}</span>
+          <span class="wra-page-dir">← {{ locale === 'fr' ? 'Précédent' : 'Previous' }}</span>
           <span class="wra-page-title">{{ article.prev.title }}</span>
         </NuxtLink>
         <span v-else aria-hidden="true" />
@@ -119,7 +119,7 @@
           :to="`${locale === 'fr' ? '/fr' : ''}/writings/${article.next.slug}`"
           class="wra-page-link is-next"
         >
-          <span class="wra-page-dir">{{ locale === 'fr' ? 'SUIVANT' : 'NEXT' }} →</span>
+          <span class="wra-page-dir">{{ locale === 'fr' ? 'Suivant' : 'Next' }} →</span>
           <span class="wra-page-title">{{ article.next.title }}</span>
         </NuxtLink>
       </nav>
@@ -227,11 +227,8 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-placeholder);
+  font-size: 13px;
+  color: var(--color-text-dim);
 }
 
 .wr-langs {
@@ -302,28 +299,27 @@ onBeforeUnmount(() => {
 
 .wra-date {
   margin: 0 0 32px;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-dim);
 }
 
 .wra-title {
   margin: 0 0 10px;
   color: var(--color-text-primary);
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 .wra-p {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   color: var(--color-text-body);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: 17px;
+  line-height: 1.72;
   text-wrap: pretty;
 }
 
@@ -335,20 +331,14 @@ onBeforeUnmount(() => {
 }
 
 .wra-h2 {
-  margin: 56px 0 14px;
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.64;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-phosphor-85);
+  margin: 56px 0 16px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
   scroll-margin-top: 48px;
-}
-
-.wra-h2::before {
-  content: "// ";
-  color: var(--color-phosphor-50);
+  text-wrap: balance;
 }
 
 .wra-quote {
@@ -366,12 +356,9 @@ onBeforeUnmount(() => {
 }
 
 .wra-quote-by {
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-phosphor-55);
+  color: var(--color-phosphor-70);
 }
 
 .wra-media {
@@ -415,9 +402,7 @@ onBeforeUnmount(() => {
 }
 
 .wra-page-dir {
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--color-text-dim);
 }
 
@@ -431,6 +416,14 @@ onBeforeUnmount(() => {
   color: var(--color-accent);
 }
 
+.wr-link:focus-visible,
+.wra-toc-item:focus-visible,
+.wra-inline-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .wra-page-link:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
@@ -439,6 +432,13 @@ onBeforeUnmount(() => {
 @media (width <= 1199px) {
   .wra-toc {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-link,
+  .wra-toc-item {
+    transition: none !important;
   }
 }
 

@@ -57,7 +57,7 @@
                 />
                 <div class="wk-card-foot">
                   <span class="wk-card-cta">
-                    {{ locale === 'fr' ? 'Lire l’étude de cas →' : 'Read case study →' }}
+                    {{ locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study' }}
                   </span>
                   <div v-if="project.liveUrl || project.repoUrl" class="wk-card-actions">
                     <ProjectActionLinks
@@ -79,7 +79,7 @@
             {{ locale === 'fr' ? 'Voir les services techniques' : 'Explore engineering services' }}
           </NuxtLink>
           <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="wk-foot-cta">
-            {{ locale === 'fr' ? 'Demander un audit gratuit →' : 'Request a free audit →' }}
+            {{ locale === 'fr' ? 'Demander un audit gratuit' : 'Request a free audit' }}
           </NuxtLink>
         </footer>
       </div>
@@ -135,9 +135,8 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  color: var(--color-text-placeholder);
+  font-size: 13px;
+  color: var(--color-text-dim);
 }
 
 .wk-langs {
@@ -305,8 +304,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-dim);
 }
 
@@ -317,16 +315,19 @@ onBeforeUnmount(() => {
 
 .wk-card-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--color-text-primary);
   transition: color 0.18s ease-out;
 }
 
 .wk-card-summary {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
+  text-wrap: pretty;
   color: var(--color-text-muted);
 }
 
@@ -334,9 +335,12 @@ onBeforeUnmount(() => {
   margin-top: auto;
   padding-top: 6px;
   display: inline-block;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--color-phosphor-30);
+  text-underline-offset: 4px;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease-out;
 }
 
@@ -366,6 +370,14 @@ onBeforeUnmount(() => {
 
 .wk-foot-link:hover {
   color: var(--color-text-primary);
+}
+
+.wk-link:focus-visible,
+.wk-foot-link:focus-visible,
+.wk-foot-cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .wk-foot-cta {

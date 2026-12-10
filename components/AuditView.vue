@@ -297,9 +297,8 @@ function resetForm() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-geist-mono);
   font-size: 13px;
-  color: var(--color-text-placeholder);
+  color: var(--color-text-dim);
 }
 
 .au-langs {
@@ -334,7 +333,7 @@ function resetForm() {
 }
 
 .au-head {
-  max-width: 453px;
+  max-width: 560px;
   margin: 0 auto;
   display: grid;
   justify-items: center;
@@ -360,11 +359,11 @@ function resetForm() {
 
 .au-title {
   margin: 0;
-  max-width: 453px;
+  max-width: 520px;
   color: var(--color-text-primary);
-  font-size: 40px;
+  font-size: clamp(34px, 5vw, 46px);
   font-weight: 600;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -522,22 +521,20 @@ function resetForm() {
 .au-submit {
   margin-top: 5px;
   width: 100%;
-  height: 51px;
-  border-radius: 10px;
-  border: 1px solid var(--color-shadow-strong);
-  background: linear-gradient(var(--color-button-top), var(--color-button-bottom));
-  color: var(--color-text-primary);
+  height: 50px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-accent);
+  color: #090c10;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: inset 0 1px var(--color-border-hover), inset 0 0 0 1px var(--color-border-glass-faint), 0 4px 12px var(--color-shadow-light);
-  transition: filter 0.18s ease-out, border-color 0.2s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: filter 0.18s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .au-submit:hover {
-    filter: brightness(1.08);
-    border-color: var(--color-phosphor-50);
+    filter: brightness(1.06);
     transform: translateY(-1px);
   }
 }
@@ -600,6 +597,13 @@ function resetForm() {
   }
   .au-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-submit {
+    transition: filter 0.18s ease-out !important;
+    transform: none !important;
   }
 }
 </style>

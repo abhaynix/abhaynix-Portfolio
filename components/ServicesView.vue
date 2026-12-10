@@ -14,7 +14,7 @@
 
       <!-- Fixed Left Table of Contents (Desktop) -->
       <aside class="srv-toc" aria-label="Section index">
-        <div class="srv-toc-label">{{ locale === 'fr' ? 'INDEX' : 'ON THIS PAGE' }}</div>
+        <div class="srv-toc-label">{{ locale === 'fr' ? 'Sommaire' : 'On this page' }}</div>
         <ul class="srv-toc-list">
           <li v-for="item in tocItems" :key="item.id">
             <a
@@ -58,7 +58,6 @@
           <div class="srv-list">
             <article v-for="service in services" :key="service.num" class="srv-item">
               <div class="srv-item-head">
-                <span class="srv-item-num">{{ service.num }}</span>
                 <h3 class="srv-item-title">{{ service.title }}</h3>
               </div>
 
@@ -175,7 +174,6 @@
           <div class="srv-closing-actions">
             <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
               {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
-              <span aria-hidden="true">→</span>
             </NuxtLink>
             <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
               {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
@@ -437,10 +435,8 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-geist-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
-  color: var(--color-text-placeholder);
+  font-size: 13px;
+  color: var(--color-text-dim);
 }
 
 .srv-langs {
@@ -489,10 +485,9 @@ onBeforeUnmount(() => {
 }
 
 .srv-toc-label {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--color-text-placeholder);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
   margin-bottom: 12px;
 }
 
@@ -572,10 +567,11 @@ onBeforeUnmount(() => {
 }
 
 .srv-sec-heading {
-  margin: 0 0 20px;
-  font-size: 15px;
+  margin: 0 0 22px;
+  font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   color: var(--color-text-primary);
 }
 
@@ -599,18 +595,10 @@ onBeforeUnmount(() => {
   gap: 6px;
 }
 
-.srv-item-num {
-  font-family: var(--font-geist-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: var(--color-text-placeholder);
-  font-variant-numeric: tabular-nums;
-}
-
 .srv-item-title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-text-primary);
   line-height: 1.3;
@@ -668,8 +656,7 @@ onBeforeUnmount(() => {
 }
 
 .srv-sample-link {
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--color-text-dim);
   text-decoration: none;
   min-height: 36px;
@@ -812,8 +799,7 @@ onBeforeUnmount(() => {
 }
 
 .srv-work-year {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-dim);
   white-space: nowrap;
 }
@@ -835,8 +821,7 @@ onBeforeUnmount(() => {
 }
 
 .srv-work-tags {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-dim);
 }
 
@@ -866,8 +851,8 @@ onBeforeUnmount(() => {
 }
 
 .srv-step-num {
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--color-text-placeholder);
   font-variant-numeric: tabular-nums;
 }

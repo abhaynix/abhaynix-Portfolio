@@ -1075,19 +1075,19 @@ const stars = Array.from(
 
 .nh-name {
   font-family: var(--font-public-sans);
-  letter-spacing: -0.76px;
+  letter-spacing: -0.03em;
   color: var(--color-text-primary);
-  font-size: 25.333px;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.1;
   font-weight: 600;
   cursor: default;
 }
 
 .nh-role {
-  font-family: var(--font-geist-mono);
-  letter-spacing: -0.42px;
-  text-transform: uppercase;
-  color: var(--color-text-soft);
-  font-size: 14px;
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .nh-intro {
@@ -1120,14 +1120,14 @@ const stars = Array.from(
   letter-spacing: -0.01em;
   text-transform: none;
   white-space: nowrap;
-  color: var(--color-text-primary);
-  background: var(--color-bg);
-  border: 1px solid var(--color-shadow-strong);
-  border-radius: 10px;
+  color: #090c10;
+  background: var(--color-accent);
+  border: 1px solid transparent;
+  border-radius: 999px;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 20px;
   font-size: 15px;
   font-weight: 500;
   line-height: 22px;
@@ -1135,7 +1135,7 @@ const stars = Array.from(
   transition: border-color 0.22s ease-out, box-shadow 0.22s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   display: inline-flex;
   position: relative;
-  box-shadow: inset 0 1px var(--color-border-hover), inset 0 0 0 1px var(--color-border-glass-faint), 0 1px 2px var(--color-shadow-soft), 0 4px 12px var(--color-shadow-light);
+  box-shadow: 0 6px 24px rgba(207, 234, 255, 0.16);
 }
 
 .nh-cta::after {
@@ -1143,30 +1143,25 @@ const stars = Array.from(
   z-index: -2;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(var(--color-button-top), var(--color-button-bottom));
-  transition: opacity 0.22s;
+  background: var(--color-accent);
+  transition: filter 0.22s;
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 1px var(--color-border-hover), inset 0 0 0 1px var(--color-border-glass-faint);
-}
-
-.nh-cta.is-lit {
-  border-color: var(--color-phosphor-90);
 }
 
 .nh-cta.is-lit::after {
-  opacity: 0;
+  filter: brightness(1.07);
 }
 
 .nh-cta-fill {
   z-index: -1;
   pointer-events: none;
-  border-radius: 9px;
+  border-radius: 999px;
   width: 100%;
   height: 100%;
   position: absolute;
   inset: 0;
-  background: radial-gradient(140px circle at var(--nh-cta-mx, 50%) var(--nh-cta-my, 50%), var(--color-phosphor-16), transparent 70%);
+  background: radial-gradient(140px circle at var(--nh-cta-mx, 50%) var(--nh-cta-my, 50%), rgba(255, 255, 255, 0.5), transparent 70%);
   opacity: 0;
   transition: opacity 0.24s ease-out;
 }
@@ -1213,10 +1208,10 @@ const stars = Array.from(
   color: var(--color-text-soft);
   background: transparent;
   border: 1px solid var(--color-border-glass-mid);
-  border-radius: 10px;
+  border-radius: 999px;
   align-items: center;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 20px;
   font-size: 15px;
   font-weight: 500;
   line-height: 22px;
@@ -1295,13 +1290,10 @@ const stars = Array.from(
 }
 
 .nh-clients-title {
-  font-family: var(--font-geist-mono);
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
   color: var(--color-text-primary);
   margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
 }
 
@@ -1367,7 +1359,7 @@ const stars = Array.from(
     padding: calc(12px + var(--nh-moon-top) + var(--nh-moon-w) * 410 / 1283) 16px 96px;
   }
   .nh-clients ul { row-gap: 2px; column-gap: 14px; }
-  .nh-clients-title { font-size: 11px; }
+  .nh-clients-title { font-size: 13px; }
   .nh-client { font-size: 13px; }
   .nh-halo {
     top: var(--nh-moon-top);
@@ -1391,7 +1383,7 @@ const stars = Array.from(
     gap: 12px;
   }
   .nh-name {
-    font-size: 22px;
+    font-size: 26px;
   }
   .nh-role {
     font-size: 13px;
@@ -1949,10 +1941,7 @@ const stars = Array.from(
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   color: var(--color-phosphor-70);
   margin-top: 6px;
 }
@@ -2056,9 +2045,7 @@ const stars = Array.from(
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--color-text-dim);
 }
 
@@ -2089,11 +2076,9 @@ const stars = Array.from(
 
 .nh-lb-col h3 {
   margin: 0 0 10px;
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 14px;
   color: var(--color-phosphor-85);
+  font-weight: 600;
 }
 
 .nh-lb-col ul {
@@ -2144,10 +2129,7 @@ const stars = Array.from(
 }
 
 .nh-lb-nav-dir {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   color: var(--color-text-dim);
 }
 
