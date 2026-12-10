@@ -177,6 +177,27 @@
                 </div>
               </div>
             </div>
+
+            <div v-if="!ghFailed" class="ab-gh-strip" :class="{ 'is-on': gh }">
+              <a
+                v-if="gh"
+                class="ab-gh"
+                :href="gh.url"
+                :title="gh.message"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="`GitHub, ${gh.repo}: ${gh.message}, ${ghAgo}`"
+              >
+                <span class="ab-gh-row">
+                  <span class="ab-gh-prompt">~/abhaynix $ gh status</span>
+                  <span class="ab-gh-ago">{{ ghAgo }}</span>
+                </span>
+                <span class="ab-gh-row">
+                  <span class="ab-gh-repo">{{ gh.repo }}</span>
+                  <span class="ab-gh-msg">“{{ gh.message }}”</span>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
         <div class="ab-hatch ab-hatch-right" aria-hidden="true" />
@@ -349,16 +370,33 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Locale } from '~/data/types'
 import { formatIndiaTime, samplePortraitHalftone } from '~/utils/dossier.mjs'
+import { formatAgo } from '~/utils/ghStatus.mjs'
 import { createEntranceContext, prefersReducedMotion } from '~/utils/motion'
 
-defineProps<{ locale: Locale }>()
+const props = defineProps<{ locale: Locale }>()
 
 const rootRef = ref<HTMLElement | null>(null)
 const portraitCanvasRef = ref<HTMLCanvasElement | null>(null)
 const indiaTime = ref('')
+const gh = ref<{ repo: string; message: string; at: string; url: string } | null>(null)
+const ghFailed = ref(false)
+const nowMs = ref(0)
+const ghAgo = computed(() => (gh.value && nowMs.value ? formatAgo(gh.value.at, nowMs.value, props.locale) : ''))
+
+// Client only, so the prerendered page never waits on GitHub. Space is reserved
+// while loading; on any failure the strip is removed and nothing is shown.
+async function loadGhStatus() {
+  try {
+    const data = await $fetch<typeof gh.value>('/api/gh-status')
+    if (data && typeof data.repo === 'string') gh.value = data
+    else ghFailed.value = true
+  } catch {
+    ghFailed.value = true
+  }
+}
 
 let cleanup = () => {}
 let clockTimer: ReturnType<typeof setInterval> | null = null
@@ -433,8 +471,11 @@ function onPortraitLeave() {
 onMounted(() => {
   drawPortrait()
   indiaTime.value = formatIndiaTime()
+  nowMs.value = Date.now()
+  void loadGhStatus()
   clockTimer = setInterval(() => {
     indiaTime.value = formatIndiaTime()
+    nowMs.value = Date.now()
   }, 30000)
   cleanup = createEntranceContext(rootRef.value, '.ab-dossier-card, .ab-profile-head, .ab-section, .ab-closing')
 })
@@ -686,7 +727,7 @@ onBeforeUnmount(() => {
 /* Right Telemetry & Shipped Systems Pane */
 .ab-telemetry-pane {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
 }
 
 .ab-ship-box {
@@ -922,6 +963,94 @@ onBeforeUnmount(() => {
   background: var(--color-accent);
   box-shadow: 0 0 8px rgba(130, 195, 255, 0.8);
   flex-shrink: 0;
+}
+
+/* GH STATUS STRIP. Height is reserved while loading so late data never shifts
+   layout; the border and background only appear once data is shown. */
+.ab-gh-strip {
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  border-top: 1px solid transparent;
+}
+
+.ab-gh-strip.is-on {
+  border-top-color: var(--color-border-soft);
+  background: rgba(14, 19, 27, 0.55);
+}
+
+.ab-gh {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-geist-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--color-text-dim);
+  text-decoration: none;
+  animation: ab-gh-in 0.35s ease-out both;
+}
+
+.ab-gh-row {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ab-gh-prompt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-placeholder);
+}
+
+.ab-gh-ago {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ab-gh-repo {
+  max-width: 55%;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-accent);
+}
+
+.ab-gh-msg {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ab-gh:hover .ab-gh-msg,
+.ab-gh:focus-visible .ab-gh-msg {
+  color: var(--color-text-primary);
+}
+
+.ab-gh:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@keyframes ab-gh-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-gh {
+    animation: none;
+  }
 }
 
 /* RECRUITER-FOCUSED PROFESSIONAL PROFILE */
