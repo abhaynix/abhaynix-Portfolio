@@ -99,8 +99,7 @@ const repoAriaLabel = computed(() =>
   border: 1px solid var(--color-border-glass-mid);
   background: rgba(14, 15, 19, 0.88);
   color: var(--color-text-secondary);
-  font-family: var(--font-geist-mono);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   text-decoration: none;

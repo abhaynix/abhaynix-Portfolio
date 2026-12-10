@@ -4,25 +4,25 @@ export const HOME_META = {
   en: {
     designerName: 'Abhay Jadhav',
     altName: 'abhaynix',
-    role: 'FULL-STACK DEVELOPER',
+    role: 'Full-stack developer',
     intro:
-      'I build things for the web.\nFull-Stack Developer · Computer Engineering Student',
+      'I build things for the web.\nComputer Engineering student in Pune, open to freelance work.',
     bookCall: 'Explore work',
     auditCta: 'Web / code audit',
     availability: 'Pune, Maharashtra, India · 2024 – Present',
-    clientsTitle: 'Projects & Clients',
+    clientsTitle: 'Projects & clients',
     opensNewTab: 'opens in a new tab',
   },
   fr: {
     designerName: 'Abhay Jadhav',
     altName: 'abhaynix',
-    role: 'DÉVELOPPEUR FULL-STACK',
+    role: 'Développeur full-stack',
     intro:
-      'Je crée des produits pour le web.\nDéveloppeur Full-Stack · Étudiant en génie informatique · Pune, Inde',
+      'Je crée des produits pour le web.\nÉtudiant en génie informatique à Pune, disponible en freelance.',
     bookCall: 'Voir les projets',
     auditCta: 'Audit web / code',
     availability: 'Pune, Maharashtra, Inde · 2024 – Présent',
-    clientsTitle: 'Projets & Clients',
+    clientsTitle: 'Projets & clients',
     opensNewTab: 's’ouvre dans un nouvel onglet',
   },
 } as const

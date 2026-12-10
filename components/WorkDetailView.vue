@@ -3,7 +3,7 @@
     <main class="wd-page">
       <nav class="wd-top" aria-label="Breadcrumb">
         <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="wd-link">
-          {{ locale === 'fr' ? '← PROJETS' : '← PROJECTS' }}
+          {{ locale === 'fr' ? '← Projets' : '← Projects' }}
         </NuxtLink>
         <div class="wd-langs">
           <NuxtLink :to="`/work/${study.slug}`" class="wd-link" :class="{ 'is-active': locale === 'en' }" lang="en">EN</NuxtLink>
@@ -62,7 +62,7 @@
           </div>
 
           <div class="wd-block">
-            <h2>{{ locale === 'fr' ? 'Points techniques clés' : 'Technical Highlights' }}</h2>
+            <h2>{{ locale === 'fr' ? 'Points techniques clés' : 'Technical highlights' }}</h2>
             <ul>
               <li v-for="item in study.highlights" :key="item">{{ item }}</li>
             </ul>
@@ -105,13 +105,13 @@
           </div>
           <div class="wd-internal-links">
             <NuxtLink :to="locale === 'fr' ? '/fr/services' : '/services'" class="wd-inline-link">
-              {{ locale === 'fr' ? 'Services Full-Stack, IA & DevOps →' : 'Full-Stack, AI & DevOps Services →' }}
+              {{ locale === 'fr' ? 'Services Full-Stack, IA & DevOps' : 'Full-Stack, AI & DevOps services' }}
             </NuxtLink>
             <NuxtLink :to="locale === 'fr' ? '/fr/about' : '/about'" class="wd-inline-link">
-              {{ locale === 'fr' ? 'À propos de Abhay Jadhav →' : 'About Abhay Jadhav →' }}
+              {{ locale === 'fr' ? 'À propos d’Abhay Jadhav' : 'About Abhay Jadhav' }}
             </NuxtLink>
             <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="wd-inline-link">
-              {{ locale === 'fr' ? 'Demander un audit web gratuit →' : 'Request a free web audit →' }}
+              {{ locale === 'fr' ? 'Demander un audit web gratuit' : 'Request a free web audit' }}
             </NuxtLink>
           </div>
         </section>
@@ -176,9 +176,8 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  color: var(--color-text-placeholder);
+  font-size: 13px;
+  color: var(--color-text-dim);
 }
 
 .wd-langs {
@@ -209,11 +208,10 @@ onBeforeUnmount(() => {
 .wd-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  gap: 4px 10px;
+  font-size: 13.5px;
   color: var(--color-text-dim);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .wd-title {
@@ -226,16 +224,19 @@ onBeforeUnmount(() => {
 }
 
 .wd-role {
-  margin: 0 0 16px;
-  font-family: var(--font-geist-mono);
-  font-size: 12.5px;
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--color-accent);
 }
 
 .wd-summary {
-  margin: 0 0 18px;
-  font-size: 16px;
+  margin: 0 0 22px;
+  max-width: 62ch;
+  font-size: 17px;
   line-height: 1.65;
+  text-wrap: pretty;
   color: var(--color-text-body);
 }
 
@@ -290,8 +291,7 @@ onBeforeUnmount(() => {
 
 .wd-caption {
   margin-top: 10px;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-dim);
 }
 
@@ -306,12 +306,12 @@ onBeforeUnmount(() => {
 
 .wd-block h2,
 .wd-related h2 {
-  margin: 0 0 12px;
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-phosphor-85);
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--color-text-primary);
 }
 
 .wd-block ul {
@@ -319,9 +319,9 @@ onBeforeUnmount(() => {
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 14.5px;
-  line-height: 1.55;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--color-text-muted);
 }
 
@@ -435,14 +435,27 @@ onBeforeUnmount(() => {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--color-accent);
-  text-decoration: none;
+}
+
+.wd-inline-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-phosphor-30);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.18s ease-out;
 }
 
 .wd-inline-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--color-accent);
+}
+
+.wd-inline-link:focus-visible,
+.wd-link:focus-visible,
+.wd-btn-secondary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 @media (width <= 640px) {

@@ -3,7 +3,7 @@
     <main class="ab-page">
       <nav class="ab-top" aria-label="Page navigation">
         <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="ab-top-link">
-          {{ locale === 'fr' ? '← RETOUR' : '← BACK' }}
+          {{ locale === 'fr' ? '← Retour' : '← Back' }}
         </NuxtLink>
         <div class="ab-langs">
           <NuxtLink to="/about" class="ab-top-link" :class="{ 'is-active': locale === 'en' }">EN</NuxtLink>
@@ -38,11 +38,11 @@
             <div class="ab-id-header">
               <div class="ab-id-toprow">
                 <span class="ab-id-role">
-                  {{ locale === 'fr' ? 'DÉVELOPPEUR FULL-STACK' : 'FULL-STACK DEVELOPER' }}
+                  {{ locale === 'fr' ? 'Développeur full-stack' : 'Full-stack developer' }}
                 </span>
                 <span class="ab-avail-pill">
                   <span class="ab-avail-dot" aria-hidden="true" />
-                  {{ locale === 'fr' ? 'DISPONIBLE' : 'OPEN FOR WORK' }}
+                  {{ locale === 'fr' ? 'Disponible' : 'Open for work' }}
                 </span>
               </div>
               <h1 class="ab-id-name">Abhay Jadhav</h1>
@@ -55,23 +55,23 @@
 
             <dl class="ab-id-rows">
               <div class="ab-id-row">
-                <dt>{{ locale === 'fr' ? 'SPÉCIALITÉS' : 'FOCUS' }}</dt>
+                <dt>{{ locale === 'fr' ? 'Spécialités' : 'Focus' }}</dt>
                 <dd>{{ locale === 'fr' ? 'Apps web · API REST · DevOps' : 'Web Apps · REST APIs · DevOps' }}</dd>
               </div>
               <div class="ab-id-row">
-                <dt>STACK</dt>
+                <dt>Stack</dt>
                 <dd>Next.js · Express · FastAPI · Docker</dd>
               </div>
               <div class="ab-id-row">
-                <dt>{{ locale === 'fr' ? 'INFRASTRUCTURE' : 'INFRA' }}</dt>
+                <dt>{{ locale === 'fr' ? 'Infrastructure' : 'Infra' }}</dt>
                 <dd>Linux VPS · Traefik · Caddy · R2</dd>
               </div>
               <div class="ab-id-row">
-                <dt>{{ locale === 'fr' ? 'PRIX' : 'RECOGNITION' }}</dt>
+                <dt>{{ locale === 'fr' ? 'Distinction' : 'Recognition' }}</dt>
                 <dd>{{ locale === 'fr' ? 'Best Solution · Hackathon Kopargaon 2026' : 'Best Solution · Kopargaon Hackathon ’26' }}</dd>
               </div>
               <div class="ab-id-row">
-                <dt>{{ locale === 'fr' ? 'LIENS' : 'CHANNELS' }}</dt>
+                <dt>{{ locale === 'fr' ? 'Liens' : 'Channels' }}</dt>
                 <dd class="ab-links-dd">
                   <a
                     href="https://github.com/abhaynix"
@@ -97,7 +97,7 @@
           <div class="ab-telemetry-pane">
             <div class="ab-ship-box">
               <div class="ab-ship-head">
-                <span class="ab-ship-label">{{ locale === 'fr' ? 'SYSTÈMES LIVRÉS' : 'SHIPPED SYSTEMS' }}</span>
+                <span class="ab-ship-label">{{ locale === 'fr' ? 'Systèmes livrés' : 'Shipped systems' }}</span>
                 <NuxtLink :to="locale === 'fr' ? '/fr/services' : '/services'" class="ab-ship-all">
                   {{ locale === 'fr' ? 'Services ↗' : 'Services ↗' }}
                 </NuxtLink>
@@ -132,7 +132,7 @@
 
               <div class="ab-ship-foot">
                 <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="ab-ship-audit">
-                  {{ locale === 'fr' ? 'Demander un audit gratuit →' : 'Request free audit →' }}
+                  {{ locale === 'fr' ? 'Demander un audit gratuit' : 'Request a free audit' }}
                 </NuxtLink>
               </div>
             </div>
@@ -356,7 +356,6 @@
         <div class="ab-closing-actions">
           <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="ab-btn-primary">
             {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
-            <span aria-hidden="true">→</span>
           </NuxtLink>
           <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="ab-btn-secondary">
             {{ locale === 'fr' ? 'Demander un audit' : 'Request audit' }}
@@ -506,9 +505,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-geist-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
+  font-size: 13px;
   color: var(--color-text-placeholder);
   z-index: 10;
 }
@@ -618,20 +615,18 @@ onBeforeUnmount(() => {
 }
 
 .ab-id-role {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--color-text-dim);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  font-weight: 500;
 }
 
 .ab-avail-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   color: var(--color-text-soft);
+  font-weight: 500;
 }
 
 .ab-avail-dot {
@@ -685,10 +680,8 @@ onBeforeUnmount(() => {
 }
 
 .ab-id-row dt {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--color-text-placeholder);
+  font-size: 13px;
+  color: var(--color-text-dim);
   flex-shrink: 0;
 }
 
@@ -747,17 +740,18 @@ onBeforeUnmount(() => {
 }
 
 .ab-ship-label {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--color-text-placeholder);
+
+  font-size: 14px;
+  color: var(--color-text-primary);
+  font-weight: 600;
 }
 
 .ab-ship-all {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
+
+  font-size: 13px;
   color: var(--color-phosphor-85);
   text-decoration: none;
+  font-weight: 500;
 }
 
 .ab-ship-all:hover {
@@ -792,8 +786,8 @@ onBeforeUnmount(() => {
 }
 
 .ab-ship-stack {
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
+
+  font-size: 13px;
   color: var(--color-text-dim);
   text-align: right;
   transition: color 0.18s ease-out;
@@ -1130,8 +1124,8 @@ onBeforeUnmount(() => {
 }
 
 .ab-tl-right {
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
+
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-dim);
   white-space: nowrap;
@@ -1244,8 +1238,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-geist-mono);
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--color-text-dim);
 }
 
