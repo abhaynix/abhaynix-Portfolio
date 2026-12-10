@@ -1,6 +1,6 @@
 export const DOCK_META = {
   en: {
-    assistantLabel: 'AI PORTFOLIO ASSISTANT',
+    assistantLabel: 'AI portfolio assistant',
     ask: 'Ask',
     works: 'Works',
     about: 'About',
@@ -30,7 +30,7 @@ export const DOCK_META = {
     ],
   },
   fr: {
-    assistantLabel: 'ASSISTANT IA DU PORTFOLIO',
+    assistantLabel: 'Assistant IA du portfolio',
     ask: 'Questions',
     works: 'Projets',
     about: 'À propos',

@@ -1,7 +1,7 @@
 <template>
   <div ref="rootRef" class="app-root" :class="{ 'is-loading': isLoading }">
     <div v-if="isLoading" class="nh-loading-status" role="status" aria-live="polite">
-      <span>LOADING PORTFOLIO</span>
+      <span>Loading portfolio</span>
       <span class="nh-loading-progress" aria-hidden="true" />
     </div>
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="false">
@@ -1028,7 +1028,7 @@ const stars = Array.from(
 
 .lang-veil {
   z-index: 2147483000;
-  background: var(--lang-veil-bg, #0b0b0b);
+  background: var(--lang-veil-bg, var(--color-bg));
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.42s ease-out;

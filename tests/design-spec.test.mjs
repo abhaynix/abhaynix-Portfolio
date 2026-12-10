@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-// Design values measured from the reference page. This pins them so the look
-// cannot drift unnoticed. Content (copy, clients, images) is deliberately not
+// Design tokens for this site. Pinned so the look cannot drift unnoticed. Content (copy, clients, images) is deliberately not
 // pinned: it is this site's own.
 const tokens = readFileSync(new URL('../assets/css/tokens.css', import.meta.url), 'utf8')
 
@@ -45,17 +44,17 @@ test('neutral and primary color scales match the measured reference', () => {
 
 test('surface, text and glass tokens match the measured reference', () => {
   const expected = {
-    'color-bg': '#0b0b0b',
-    'color-surface': '#0e0e0e',
-    'color-surface-card': '#121110',
+    'color-bg': '#090c12',
+    'color-surface': '#0d1119',
+    'color-surface-card': '#111721',
     'color-accent': '#cfeaff',
     'color-star': '#f9f7f3',
-    'color-text-primary': '#fafafa',
-    'color-text-muted': '#a3a3a3',
-    'color-surface-dock-top': '#1d1d20',
-    'color-surface-dock-bottom': '#141416',
-    'color-surface-raised-top': '#2a2a2e',
-    'color-surface-raised-bottom': '#222225',
+    'color-text-primary': '#f3f6fb',
+    'color-text-muted': '#9ea7b5',
+    'color-surface-dock-top': '#1b212b',
+    'color-surface-dock-bottom': '#12161e',
+    'color-surface-raised-top': '#272e39',
+    'color-surface-raised-bottom': '#1e242e',
     'color-inset-highlight': '#ffffff17',
     'color-border-hover': '#ffffff2e',
     'color-border-glass': '#ffffff14',

@@ -2,7 +2,7 @@
   <div ref="rootRef" class="app-root">
   <main class="sub-page">
     <nav class="sub-top">
-      <NuxtLink to="/" class="sub-link">← BACK</NuxtLink>
+      <NuxtLink to="/" class="sub-link">← Back</NuxtLink>
       <div class="sub-langs">
         <NuxtLink to="/writings" class="sub-link is-active">EN</NuxtLink>
         <span>/</span>
