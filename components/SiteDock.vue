@@ -972,6 +972,12 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 
+.sd-input:focus-visible {
+  outline: 2px solid rgb(var(--phosphor) / 0.7);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
 .sd-input::placeholder {
   color: var(--color-text-dim);
 }

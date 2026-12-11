@@ -439,7 +439,8 @@ function resetForm() {
 }
 
 .au-input:focus {
-  border-color: var(--color-phosphor-50);
+  border-color: var(--color-phosphor-70);
+  box-shadow: 0 0 0 3px rgb(var(--phosphor) / 0.15);
 }
 
 .au-textarea {
