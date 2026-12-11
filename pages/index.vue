@@ -11,9 +11,9 @@ useHead(
     path: '/',
     alternateEnPath: '/',
     alternateFrPath: '/fr',
-    title: 'Abhay Jadhav — Full-Stack Developer & Computer Engineering Student',
+    title: 'Abhay Jadhav — Full-Stack Developer in Pune, India',
     description:
-      'Abhay Jadhav is a Full-Stack Developer from Maharashtra, India, building modern web applications, AI integrations, and reliable deployment infrastructure.',
+      'Abhay Jadhav is a Full-Stack Developer in Pune, India building web apps, AI integrations and Docker VPS infrastructure. See his work or request a free audit.',
     schemas: [
       buildPersonSchema('en'),
       buildWebsiteSchema('en'),

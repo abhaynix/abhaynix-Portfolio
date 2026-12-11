@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { getWritings } from '~/data/writings'
-import { buildArticleSchema, buildPersonSchema, buildSeoHead } from '~/utils/seo'
+import { buildArticleSchema, buildBreadcrumbSchema, buildPersonSchema, buildSeoHead } from '~/utils/seo'
 
 const route = useRoute()
 const rawSlug = String(route.params.slug || '')
@@ -22,12 +22,12 @@ const ARTICLE_SEO: Record<string, { title: string; description: string }> = {
   'words-about-ai': {
     title: 'AI Integrations & Backend Craft — Abhay Jadhav',
     description:
-      'How InterviewIQ.AI pairs Gemini and Groq APIs with strict server-side validation, MongoDB models, Google OAuth, and multi-stage Alpine Docker builds.',
+      'How InterviewIQ.AI pairs Gemini and Groq with strict validation, MongoDB, Google OAuth and Alpine Docker builds. Read the engineering notes.',
   },
   'portfolio-update': {
-    title: 'Shipping for Production: Next.js, Express & VPS | Abhay Jadhav',
+    title: 'Shipping for Production: Next.js & VPS | Abhay Jadhav',
     description:
-      'Engineering notes from Pune on building SSNLC.IN, KisanPool, Cloud Firestore with Cloudflare R2, and self-hosted Docker and Traefik infrastructure.',
+      'Notes from Pune on shipping SSNLC.IN, KisanPool, Firestore with Cloudflare R2, and self-hosted Docker and Traefik. Read the full write-up.',
   },
 }
 
@@ -48,6 +48,11 @@ useHead(
     schemas: [
       buildArticleSchema(article, 'en', path, seo.description),
       buildPersonSchema('en'),
+      buildBreadcrumbSchema(path, [
+        { name: 'Home', path: '/' },
+        { name: 'Writings', path: '/writings' },
+        { name: article.title, path },
+      ]),
     ],
   }),
 )

@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { getWritings } from '~/data/writings'
-import { buildArticleSchema, buildPersonSchema, buildSeoHead } from '~/utils/seo'
+import { buildArticleSchema, buildBreadcrumbSchema, buildPersonSchema, buildSeoHead } from '~/utils/seo'
 
 const route = useRoute()
 const rawSlug = String(route.params.slug || '')
@@ -22,12 +22,12 @@ const ARTICLE_SEO: Record<string, { title: string; description: string }> = {
   'words-about-ai': {
     title: 'L’IA et le savoir-faire backend — Abhay Jadhav',
     description:
-      'Comment InterviewIQ.AI associe les API Gemini et Groq à une validation stricte, MongoDB, Google OAuth et des images Docker Alpine multi-étapes.',
+      'Comment InterviewIQ.AI associe Gemini et Groq à une validation stricte, MongoDB, Google OAuth et Docker Alpine. Lire les notes d’ingénierie.',
   },
   'portfolio-update': {
     title: 'Construire pour la production : Next.js & VPS | Abhay Jadhav',
     description:
-      'Retours d’expérience depuis Pune sur SSNLC.IN, KisanPool, Cloud Firestore avec Cloudflare R2 et le déploiement Docker derrière Traefik.',
+      'Retours de Pune sur SSNLC.IN, KisanPool, Firestore avec Cloudflare R2 et Docker derrière Traefik en auto-hébergement. Lire l’article complet.',
   },
 }
 
@@ -48,6 +48,11 @@ useHead(
     schemas: [
       buildArticleSchema(article, 'fr', path, seo.description),
       buildPersonSchema('fr'),
+      buildBreadcrumbSchema(path, [
+        { name: 'Accueil', path: '/fr' },
+        { name: 'Notes', path: '/fr/writings' },
+        { name: article.title, path },
+      ]),
     ],
   }),
 )

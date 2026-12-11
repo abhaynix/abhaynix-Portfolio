@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { buildPersonSchema, buildProfilePageSchema, buildSeoHead } from '~/utils/seo'
+import { buildBreadcrumbSchema, buildPersonSchema, buildProfilePageSchema, buildSeoHead } from '~/utils/seo'
 
 useHead(
   buildSeoHead({
@@ -12,12 +12,16 @@ useHead(
     alternateEnPath: '/about',
     alternateFrPath: '/fr/about',
     ogType: 'profile',
-    title: 'À propos d’Abhay Jadhav — Développeur Full-Stack à Pune, Inde',
+    title: 'À propos d’Abhay Jadhav — Développeur Full-Stack',
     description:
-      'Développeur Full-Stack et étudiant en génie informatique à Pune, Maharashtra, spécialisé en React, Next.js, Node.js, Python FastAPI et Docker.',
+      'Développeur Full-Stack et étudiant en génie informatique à Pune, spécialisé en React, Next.js, Node.js, FastAPI et Docker. Voir son parcours.',
     schemas: [
       buildProfilePageSchema('fr'),
       buildPersonSchema('fr'),
+      buildBreadcrumbSchema('/fr/about', [
+        { name: 'Accueil', path: '/fr' },
+        { name: 'À propos', path: '/fr/about' },
+      ]),
     ],
   }),
 )

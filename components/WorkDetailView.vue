@@ -53,6 +53,25 @@
           <figcaption class="wd-caption">{{ study.stackLabel }}</figcaption>
         </figure>
 
+        <section v-if="study.overview?.length" class="wd-overview" aria-labelledby="wd-overview-heading">
+          <h2 id="wd-overview-heading">
+            {{ locale === 'fr' ? 'Aperçu du projet' : 'Project overview' }}
+          </h2>
+          <p v-for="(para, idx) in study.overview" :key="`ov-${idx}`">{{ para }}</p>
+        </section>
+
+        <section v-if="study.facts?.length" class="wd-facts" aria-labelledby="wd-facts-heading">
+          <h2 id="wd-facts-heading">
+            {{ locale === 'fr' ? 'Faits clés' : 'Key facts' }}
+          </h2>
+          <dl>
+            <div v-for="fact in study.facts" :key="fact.label" class="wd-fact">
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          </dl>
+        </section>
+
         <section class="wd-grid">
           <div class="wd-block">
             <h2>{{ locale === 'fr' ? 'Livrables' : 'Deliverables' }}</h2>
@@ -295,6 +314,56 @@ onBeforeUnmount(() => {
   color: var(--color-text-dim);
 }
 
+.wd-overview,
+.wd-facts {
+  padding: 28px 0 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+.wd-overview h2,
+.wd-facts h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+.wd-overview p {
+  margin: 0 0 14px;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text-body);
+  text-wrap: pretty;
+}
+.wd-facts {
+  margin-bottom: 28px;
+}
+.wd-facts dl {
+  margin: 0;
+}
+.wd-fact {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.wd-fact dt {
+  color: var(--color-text-muted);
+}
+.wd-fact dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+@media (width <= 560px) {
+  .wd-fact {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
 .wd-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

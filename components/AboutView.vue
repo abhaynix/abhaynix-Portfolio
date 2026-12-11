@@ -81,7 +81,7 @@
                   >GitHub ↗</a>
                   <span class="ab-link-sep" aria-hidden="true">·</span>
                   <a
-                    href="https://www.linkedin.com/in/abhayjadhavdev"
+                    href="https://www.linkedin.com/in/abhay-jadhav-56a623309"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="ab-inline-link"
@@ -119,7 +119,7 @@
                 <li>
                   <NuxtLink :to="locale === 'fr' ? '/fr/work/kisanpool' : '/work/kisanpool'" class="ab-ship-item">
                     <span class="ab-ship-name">KisanPool</span>
-                    <span class="ab-ship-stack">MERN · Hackathon ’26</span>
+                    <span class="ab-ship-stack">Expo · Socket.io · Hackathon ’26</span>
                   </NuxtLink>
                 </li>
                 <li>
@@ -243,8 +243,8 @@
                 <p class="ab-tl-desc">
                   {{
                     locale === 'fr'
-                      ? 'Conception de KisanPool, une plateforme MERN de location d’équipements agricoles reliant les agriculteurs locaux aux propriétaires de machines.'
-                      : 'Built KisanPool, a MERN-stack rural agricultural machinery rental platform connecting local farmers with equipment owners.'
+                      ? 'Conception de KisanPool, une application de transport partagé de produits agricoles (Expo, Express, Socket.io, MongoDB) qui associe les agriculteurs à des véhicules vérifiés.'
+                      : 'Built KisanPool, a shared produce transport app (Expo, Express, Socket.io, MongoDB) that matches farmers with verified vehicles.'
                   }}
                 </p>
               </div>
@@ -330,11 +330,11 @@
               <dt>LinkedIn</dt>
               <dd>
                 <a
-                  href="https://www.linkedin.com/in/abhayjadhavdev"
+                  href="https://www.linkedin.com/in/abhay-jadhav-56a623309"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="ab-inline-link"
-                >linkedin.com/in/abhayjadhavdev</a>
+                >linkedin.com/in/abhay-jadhav-56a623309</a>
               </dd>
             </div>
           </dl>

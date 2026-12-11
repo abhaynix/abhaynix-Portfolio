@@ -5,6 +5,8 @@ export const SITE_NAME = 'Abhay Jadhav'
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`
 export const PERSON_ID = `${SITE_URL}/#person`
 export const WEBSITE_ID = `${SITE_URL}/#website`
+export const GITHUB_URL = 'https://github.com/abhaynix'
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/abhay-jadhav-56a623309'
 
 export const PROJECT_SLUGS = [
   'ssnlc',
@@ -74,10 +76,7 @@ export function buildPersonSchema(locale: Locale = 'en') {
       'Linux VPS',
       'AI Integration',
     ],
-    sameAs: [
-      'https://github.com/abhaynix',
-      'https://www.linkedin.com/in/abhayjadhavdev',
-    ],
+    sameAs: [GITHUB_URL, LINKEDIN_URL],
   }
 }
 
@@ -189,8 +188,8 @@ export function buildArticleSchema(
     url,
     mainEntityOfPage: url,
     inLanguage: locale === 'fr' ? 'fr-FR' : 'en-US',
-    datePublished: `${article.date}-01-01`,
-    dateModified: `${article.date}-01-01`,
+    datePublished: article.published,
+    dateModified: article.modified,
     image: OG_IMAGE_URL,
     author: { '@id': PERSON_ID },
     publisher: { '@id': PERSON_ID },
@@ -222,6 +221,71 @@ export function buildCollectionSchema(
         url: toAbsoluteUrl(item.path),
       })),
     },
+  }
+}
+
+export interface BreadcrumbItem {
+  name: string
+  path: string
+}
+
+export function buildBreadcrumbSchema(canonicalPath: string, items: BreadcrumbItem[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${toAbsoluteUrl(canonicalPath)}#breadcrumb`,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: toAbsoluteUrl(item.path),
+    })),
+  }
+}
+
+export interface FaqItem {
+  question: string
+  answer: string
+}
+
+export function buildFaqSchema(locale: Locale, canonicalPath: string, faqs: FaqItem[]) {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${toAbsoluteUrl(canonicalPath)}#faq`,
+    inLanguage: locale === 'fr' ? 'fr-FR' : 'en-US',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  }
+}
+
+export interface HowToStepInput {
+  title: string
+  description: string
+}
+
+export function buildHowToSchema(
+  locale: Locale,
+  canonicalPath: string,
+  name: string,
+  description: string,
+  steps: HowToStepInput[],
+) {
+  const url = toAbsoluteUrl(canonicalPath)
+  return {
+    '@type': 'HowTo',
+    '@id': `${url}#process`,
+    name,
+    description,
+    inLanguage: locale === 'fr' ? 'fr-FR' : 'en-US',
+    step: steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.title,
+      text: step.description,
+      url: `${url}#process`,
+    })),
   }
 }
 

@@ -43,6 +43,15 @@ function routeToHtmlPath(route) {
   return path.join(outputPublicDir, trimmed, 'index.html')
 }
 
+function decodeEntities(text) {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+}
+
 function canonicalUrl(route) {
   return route === '/' ? 'https://abhay.runs-on.dev/' : `https://abhay.runs-on.dev${route}`
 }
@@ -97,15 +106,15 @@ test('built SEO output validates metadata, canonicals, hreflang, sitemap, JSON-L
 
     const titleMatch = head.match(/<title>([^<]+)<\/title>/)
     assert.ok(titleMatch, `Missing <title> on ${route}`)
-    const title = titleMatch[1].trim()
-    assert.ok(title.length >= 15 && title.length <= 85, `Unexpected title length (${title.length}) on ${route}: ${title}`)
+    const title = decodeEntities(titleMatch[1].trim())
+    assert.ok(title.length >= 15 && title.length <= 60, `Unexpected title length (${title.length}) on ${route}: ${title}`)
     assert.equal(seenTitles.has(title), false, `Duplicate title "${title}" on ${route} and ${seenTitles.get(title)}`)
     seenTitles.set(title, route)
 
     const descMatch = head.match(/<meta[^>]+name="description"[^>]+content="([^"]+)"/)
     assert.ok(descMatch, `Missing meta description on ${route}`)
-    const desc = descMatch[1].trim()
-    assert.ok(desc.length >= 60 && desc.length <= 185, `Unexpected description length (${desc.length}) on ${route}`)
+    const desc = decodeEntities(descMatch[1].trim())
+    assert.ok(desc.length >= 60 && desc.length <= 160, `Unexpected description length (${desc.length}) on ${route}`)
     assert.equal(seenDescriptions.has(desc), false, `Duplicate description on ${route} and ${seenDescriptions.get(desc)}`)
     seenDescriptions.set(desc, route)
 
@@ -131,6 +140,40 @@ test('built SEO output validates metadata, canonicals, hreflang, sitemap, JSON-L
     const parsedLd = JSON.parse(ldMatches[0][1])
     assert.equal(parsedLd['@context'], 'https://schema.org')
     assert.ok(Array.isArray(parsedLd['@graph']) && parsedLd['@graph'].length >= 1, `Empty JSON-LD @graph on ${route}`)
+    const ldTypes = parsedLd['@graph'].map((node) => node['@type'])
+
+    const bareRoute = route.replace(/^\/fr(?=\/|$)/, '') || '/'
+    const expectsBreadcrumb = bareRoute !== '/'
+    assert.equal(ldTypes.includes('BreadcrumbList'), expectsBreadcrumb, `BreadcrumbList expectation failed on ${route}`)
+
+    if (bareRoute === '/services') {
+      const faq = parsedLd['@graph'].find((node) => node['@type'] === 'FAQPage')
+      assert.ok(faq, `Missing FAQPage JSON-LD on ${route}`)
+      assert.ok(faq.mainEntity.length >= 5, `Expected at least 5 FAQ entries on ${route}`)
+      for (const entry of faq.mainEntity) {
+        const words = entry.acceptedAnswer.text.trim().split(/\s+/).length
+        assert.ok(words >= 40 && words <= 60, `FAQ answer on ${route} should be 40-60 words, got ${words}: ${entry.name}`)
+        assert.ok(html.includes(entry.name.replace(/'/g, '&#39;')) || html.includes(entry.name), `FAQ question missing from visible page on ${route}: ${entry.name}`)
+      }
+      assert.ok(ldTypes.includes('HowTo'), `Missing HowTo JSON-LD on ${route}`)
+    }
+
+    if (bareRoute.startsWith('/writings/')) {
+      const article = parsedLd['@graph'].find((node) => node['@type'] === 'TechArticle')
+      assert.ok(article, `Missing TechArticle JSON-LD on ${route}`)
+      assert.equal(/-01-01$/.test(article.datePublished), false, `Placeholder datePublished on ${route}`)
+      assert.equal(/-01-01$/.test(article.dateModified), false, `Placeholder dateModified on ${route}`)
+      assert.ok(article.datePublished <= article.dateModified, `dateModified precedes datePublished on ${route}`)
+    }
+
+    const person = parsedLd['@graph'].find((node) => node['@type'] === 'Person')
+    if (person) {
+      assert.ok(person.sameAs.includes('https://www.linkedin.com/in/abhay-jadhav-56a623309'), `Person sameAs has wrong LinkedIn on ${route}`)
+    }
+    assert.equal(/abhayjadhavdev/.test(html), false, `Stale LinkedIn URL found on ${route}`)
+    if (bareRoute === '/work/kisanpool') {
+      assert.equal(/rental|MERN/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), false, `KisanPool page still describes a rental/MERN platform on ${route}`)
+    }
 
     // Verify internal links resolve to valid routes or existing static assets
     const hrefMatches = [...html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)(?:\?[^"#]*)?(?:#[^"]*)?"/g)]
@@ -152,4 +195,19 @@ test('built SEO output validates metadata, canonicals, hreflang, sitemap, JSON-L
       assert.match(tag, /\bheight="\d+"/, `Missing height attribute on img in ${route}: ${tag}`)
     }
   }
+})
+
+test('llms.txt matches the corrected KisanPool description and LinkedIn URL', () => {
+  const llms = fs.readFileSync(path.join(appDir, 'public/llms.txt'), 'utf8')
+  assert.match(llms, /KisanPool[^\n]*produce transport/i)
+  assert.equal(/rental/i.test(llms), false, 'llms.txt still calls KisanPool a rental platform')
+  assert.match(llms, /linkedin\.com\/in\/abhay-jadhav-56a623309/)
+  assert.equal(/abhayjadhavdev/.test(llms), false)
+})
+
+test('source data has no placeholder article dates and every article cites outside sources', async () => {
+  const src = fs.readFileSync(path.join(appDir, 'data/writings.ts'), 'utf8')
+  assert.equal(/-01-01/.test(src), false, 'data/writings.ts still contains a -01-01 placeholder date')
+  const refCount = (src.match(/url: 'https:\/\//g) || []).length
+  assert.ok(refCount >= 9, `Expected outside references across both articles, found ${refCount}`)
 })

@@ -4,11 +4,11 @@
 
 <script setup lang="ts">
 import { getAllLocalizedProjects } from '~/data/work'
-import { buildCollectionSchema, buildSeoHead } from '~/utils/seo'
+import { buildBreadcrumbSchema, buildCollectionSchema, buildSeoHead } from '~/utils/seo'
 
 const title = 'Projects & Case Studies — Abhay Jadhav'
 const description =
-  'Selected full-stack, AI integration, and Linux VPS DevOps projects by Abhay Jadhav, including SSNLC.IN, InterviewIQ.AI, KisanPool, and Commercial Media App.'
+  'Case studies by Abhay Jadhav: SSNLC.IN, InterviewIQ.AI, KisanPool and a self-hosted VPS stack. Browse the projects and the stack behind each one.'
 
 const projects = getAllLocalizedProjects('en')
 
@@ -28,6 +28,10 @@ useHead(
         description,
         projects.map((p) => ({ name: p.name, path: `/work/${p.slug}` })),
       ),
+      buildBreadcrumbSchema('/work', [
+        { name: 'Home', path: '/' },
+        { name: 'Projects', path: '/work' },
+      ]),
     ],
   }),
 )
