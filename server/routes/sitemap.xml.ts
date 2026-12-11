@@ -9,26 +9,26 @@ interface SitemapEntry {
 }
 
 const ENTRIES: SitemapEntry[] = [
-  { enPath: '/', frPath: '/fr', lastmod: '2026-12-09', changefreq: 'weekly', priority: '1.0' },
-  { enPath: '/about', frPath: '/fr/about', lastmod: '2026-12-09', changefreq: 'monthly', priority: '0.9' },
-  { enPath: '/services', frPath: '/fr/services', lastmod: '2026-12-09', changefreq: 'monthly', priority: '0.9' },
-  { enPath: '/work', frPath: '/fr/work', lastmod: '2026-12-09', changefreq: 'monthly', priority: '0.8' },
+  { enPath: '/', frPath: '/fr', lastmod: '2026-12-11', changefreq: 'weekly', priority: '1.0' },
+  { enPath: '/about', frPath: '/fr/about', lastmod: '2026-12-11', changefreq: 'monthly', priority: '0.9' },
+  { enPath: '/services', frPath: '/fr/services', lastmod: '2026-12-11', changefreq: 'monthly', priority: '0.9' },
+  { enPath: '/work', frPath: '/fr/work', lastmod: '2026-12-11', changefreq: 'monthly', priority: '0.8' },
   ...PROJECT_SLUGS.map((slug) => ({
     enPath: `/work/${slug}`,
     frPath: `/fr/work/${slug}`,
-    lastmod: '2026-12-09',
+    lastmod: '2026-12-11',
     changefreq: 'monthly',
     priority: '0.8',
   })),
-  { enPath: '/writings', frPath: '/fr/writings', lastmod: '2026-12-09', changefreq: 'monthly', priority: '0.7' },
+  { enPath: '/writings', frPath: '/fr/writings', lastmod: '2026-12-11', changefreq: 'monthly', priority: '0.7' },
   ...WRITING_SLUGS.map((slug) => ({
     enPath: `/writings/${slug}`,
     frPath: `/fr/writings/${slug}`,
-    lastmod: '2026-12-09',
+    lastmod: '2026-12-11',
     changefreq: 'monthly',
     priority: '0.7',
   })),
-  { enPath: '/audit', frPath: '/fr/audit', lastmod: '2026-12-09', changefreq: 'monthly', priority: '0.7' },
+  { enPath: '/audit', frPath: '/fr/audit', lastmod: '2026-12-11', changefreq: 'monthly', priority: '0.7' },
 ]
 
 function absUrl(path: string): string {

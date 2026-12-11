@@ -44,7 +44,16 @@
 
       <article class="wra-article">
         <h1 class="wra-title">{{ article.title }}</h1>
-        <div class="wra-date">{{ article.date }}</div>
+        <div class="wra-date">
+          <time :datetime="article.published">{{ formatDate(article.published) }}</time>
+          <template v-if="article.modified !== article.published">
+            <span aria-hidden="true"> · </span>
+            {{ locale === 'fr' ? 'Mis à jour le' : 'Updated' }}
+            <time :datetime="article.modified">{{ formatDate(article.modified) }}</time>
+          </template>
+        </div>
+
+        <p v-if="article.summary" class="wra-summary">{{ article.summary }}</p>
 
         <p v-for="(p, idx) in article.intro" :key="`intro-${idx}`" class="wra-p">
           {{ p }}
@@ -98,6 +107,14 @@
           </p>
         </template>
 
+        <section v-if="article.references?.length" class="wra-refs" aria-labelledby="wra-refs-heading">
+          <h2 id="wra-refs-heading" class="wra-h2">{{ locale === 'fr' ? 'Sources' : 'Sources' }}</h2>
+          <ul>
+            <li v-for="ref in article.references" :key="ref.url">
+              <a :href="ref.url" class="wra-inline-link" target="_blank" rel="noopener noreferrer">{{ ref.title }}</a>
+            </li>
+          </ul>
+        </section>
       </article>
 
       <nav
@@ -152,6 +169,15 @@ let cleanup = () => {}
 const writings = computed(() => getWritings(props.locale))
 const article = computed(() => writings.value[props.slug] || writings.value['words-about-ai'])
 const activeSection = ref(article.value.sections[0]?.id || '')
+
+function formatDate(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(props.locale === 'fr' ? 'fr-FR' : 'en-GB', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+}
 
 interface TextSegment {
   text: string
@@ -315,6 +341,22 @@ onBeforeUnmount(() => {
   text-wrap: balance;
 }
 
+.wra-summary {
+  margin: 0 0 28px;
+  padding: 14px 0 14px 20px;
+  border-left: 1px solid var(--color-highlight-soft);
+  color: var(--color-text-primary);
+  font-size: 17px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.wra-refs ul {
+  margin: 0;
+  padding: 0 0 0 20px;
+  color: var(--color-text-body);
+  font-size: 16px;
+  line-height: 1.8;
+}
 .wra-p {
   margin: 0 0 20px;
   color: var(--color-text-body);

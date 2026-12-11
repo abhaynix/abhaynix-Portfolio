@@ -6,7 +6,7 @@
 import { useRoute } from 'vue-router'
 import { CASE_STUDIES } from '~/data/home'
 import { getLocalizedProject } from '~/data/work'
-import { buildPersonSchema, buildProjectSchema, buildSeoHead } from '~/utils/seo'
+import { buildBreadcrumbSchema, buildPersonSchema, buildProjectSchema, buildSeoHead } from '~/utils/seo'
 
 const route = useRoute()
 const slug = String(route.params.slug || '')
@@ -29,6 +29,11 @@ useHead(
     schemas: [
       buildProjectSchema(study, 'en', path),
       buildPersonSchema('en'),
+      buildBreadcrumbSchema(path, [
+        { name: 'Home', path: '/' },
+        { name: 'Projects', path: '/work' },
+        { name: study.name, path },
+      ]),
     ],
   }),
 )

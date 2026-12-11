@@ -84,6 +84,10 @@ export interface WorkCaseStudy {
   repoUrl?: string
   linkLabel?: string
   artwork: MosaicArtwork
+  /** Verifiable at-a-glance facts shown on the case study page. Only add facts that can be checked. */
+  facts?: Array<{ label: string; value: string }>
+  /** Longer explanatory paragraphs (context, approach) shown above the deliverables. */
+  overview?: string[]
 }
 
 export interface WritingSection {
@@ -110,12 +114,25 @@ export interface WritingSection {
   }
 }
 
+export interface WritingReference {
+  title: string
+  url: string
+}
+
 export interface WritingArticle {
   slug: string
+  /** Display year, kept for existing UI. */
   date: string
+  /** ISO 8601 dates used for schema.org datePublished / dateModified and shown on the page. */
+  published: string
+  modified: string
   title: string
   intro: string[]
   sections: WritingSection[]
+  /** One-sentence plain-language definition or answer shown under the title (good for answer engines). */
+  summary?: string
+  /** Outside sources the article relies on. */
+  references?: WritingReference[]
   prev?: { slug: string; title: string }
   next?: { slug: string; title: string }
 }

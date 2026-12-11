@@ -43,7 +43,7 @@ Instead of presenting a static resume, the portfolio proves engineering craft li
 - **Selected Case Studies (`data/home.ts`):**
   - `ssnlc` — SSNLC.IN institutional portal (Next.js, Express.js REST API, MongoDB Atlas, admin dashboard).
   - `interviewiq` — InterviewIQ.AI mock interview app (React, Node.js/Express, MongoDB, Groq & Gemini APIs, Google OAuth, Alpine Docker).
-  - `kisanpool` — KisanPool rural agricultural machinery rental platform (MERN; Best Solution winner at Smart Kopargaon Hackathon 2026).
+  - `kisanpool` — KisanPool shared produce transport app for Indian farmers (Expo, Express, Socket.io, MongoDB; Best Solution winner at Smart Kopargaon Hackathon 2026).
   - `photostudio` — Commercial Media & Portfolio App / Photo Studio R2 (Cloud Firestore + Cloudflare R2).
   - `vps-infra` — Self-Hosted VPS & CI/CD Stack (Docker, Traefik, Caddy, Let's Encrypt SSL/TLS, GitHub Actions).
 - **Engineering Essays (`data/writings.ts`):** `words-about-ai` and `portfolio-update`.

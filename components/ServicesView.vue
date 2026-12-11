@@ -52,8 +52,9 @@
         <!-- 2. Services -->
         <section id="services" class="srv-section" aria-labelledby="srv-services-heading">
           <h2 id="srv-services-heading" class="srv-sec-heading">
-            {{ locale === 'fr' ? 'Services' : 'Services' }}
+            {{ copy.headings.services }}
           </h2>
+          <p class="srv-lede">{{ copy.ledes.services }}</p>
 
           <div class="srv-list">
             <article v-for="service in services" :key="service.num" class="srv-item">
@@ -90,8 +91,9 @@
         <!-- 3. Selected Work -->
         <section id="work" class="srv-section" aria-labelledby="srv-work-heading">
           <h2 id="srv-work-heading" class="srv-sec-heading">
-            {{ locale === 'fr' ? 'Projets sélectionnés' : 'Selected work' }}
+            {{ copy.headings.work }}
           </h2>
+          <p class="srv-lede">{{ copy.ledes.work }}</p>
 
           <div class="srv-work-grid">
             <article
@@ -131,8 +133,9 @@
         <!-- 4. Process -->
         <section id="process" class="srv-section" aria-labelledby="srv-process-heading">
           <h2 id="srv-process-heading" class="srv-sec-heading">
-            {{ locale === 'fr' ? 'Méthode' : 'Process' }}
+            {{ copy.headings.process }}
           </h2>
+          <p class="srv-lede">{{ copy.ledes.process }}</p>
 
           <ol class="srv-steps">
             <li v-for="step in processSteps" :key="step.num" class="srv-step">
@@ -148,8 +151,9 @@
         <!-- 5. Technology Stack -->
         <section id="stack" class="srv-section" aria-labelledby="srv-stack-heading">
           <h2 id="srv-stack-heading" class="srv-sec-heading">
-            {{ locale === 'fr' ? 'Stack technique' : 'Technology stack' }}
+            {{ copy.headings.stack }}
           </h2>
+          <p class="srv-lede">{{ copy.ledes.stack }}</p>
 
           <dl class="srv-stack-grid">
             <div v-for="group in stackGroups" :key="group.label" class="srv-stack-cell">
@@ -159,7 +163,23 @@
           </dl>
         </section>
 
-        <!-- 6. Contact -->
+        <!-- 6. FAQ -->
+        <section id="faq" class="srv-section" aria-labelledby="srv-faq-heading">
+          <h2 id="srv-faq-heading" class="srv-sec-heading">
+            {{ copy.headings.faq }}
+          </h2>
+
+          <dl class="srv-faq">
+            <div v-for="faq in copy.faqs" :key="faq.question" class="srv-faq-item">
+              <dt>
+                <h3 class="srv-faq-q">{{ faq.question }}</h3>
+              </dt>
+              <dd class="srv-faq-a">{{ faq.answer }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 7. Contact -->
         <section id="contact" class="srv-closing" aria-labelledby="srv-contact-heading">
           <h2 id="srv-contact-heading" class="srv-closing-title">
             {{ locale === 'fr' ? 'Un projet en tête ?' : 'Have a project in mind?' }}
@@ -190,6 +210,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CASE_STUDIES } from '~/data/home'
+import { SERVICES_COPY } from '~/data/services'
 import type { Locale } from '~/data/types'
 import { bindPointerSpotlight, createEntranceContext, scrollToTarget } from '~/utils/motion'
 
@@ -197,6 +218,7 @@ const props = defineProps<{ locale: Locale }>()
 
 const rootRef = ref<HTMLElement | null>(null)
 const activeSection = ref('overview')
+const copy = computed(() => SERVICES_COPY[props.locale])
 
 const tocItems = computed(() => [
   { id: 'overview', label: props.locale === 'fr' ? 'Aperçu' : 'Overview' },
@@ -204,6 +226,7 @@ const tocItems = computed(() => [
   { id: 'work', label: props.locale === 'fr' ? 'Projets' : 'Selected work' },
   { id: 'process', label: props.locale === 'fr' ? 'Méthode' : 'Process' },
   { id: 'stack', label: 'Stack' },
+  { id: 'faq', label: 'FAQ' },
   { id: 'contact', label: 'Contact' },
 ])
 
@@ -271,39 +294,13 @@ const selectedWork = computed(() => {
   })
 })
 
-const processSteps = computed(() => {
-  const isFr = props.locale === 'fr'
-  return [
-    {
-      num: '01',
-      title: isFr ? 'Découvrir' : 'Discover',
-      description: isFr
-        ? 'Passer en revue les besoins et tracer les parcours utilisateurs.'
-        : 'Review requirements and map out the user flows.',
-    },
-    {
-      num: '02',
-      title: isFr ? 'Planifier' : 'Plan',
-      description: isFr
-        ? 'Choisir la stack, le schéma de base de données et le plan de mise en œuvre.'
-        : 'Pick the stack, database schema, and rollout plan.',
-    },
-    {
-      num: '03',
-      title: isFr ? 'Construire' : 'Build',
-      description: isFr
-        ? 'Écrire et tester chaque module par petites itérations.'
-        : 'Write and test each piece in small iterations.',
-    },
-    {
-      num: '04',
-      title: isFr ? 'Déployer' : 'Deploy',
-      description: isFr
-        ? 'Configurer le serveur, déployer et livrer la documentation.'
-        : 'Configure the server, deploy, and hand over the docs.',
-    },
-  ]
-})
+const processSteps = computed(() =>
+  copy.value.processSteps.map((step, index) => ({
+    num: String(index + 1).padStart(2, '0'),
+    title: step.title,
+    description: step.description,
+  })),
+)
 
 const stackGroups = computed(() => {
   const isFr = props.locale === 'fr'
@@ -566,6 +563,40 @@ onBeforeUnmount(() => {
   margin-top: 56px;
 }
 
+.srv-lede {
+  margin: -8px 0 24px;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-text-body);
+  text-wrap: pretty;
+}
+.srv-faq {
+  margin: 0;
+  padding: 0;
+}
+.srv-faq-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+.srv-faq-item dt {
+  margin: 0;
+}
+.srv-faq-q {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+.srv-faq-a {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
 .srv-sec-heading {
   margin: 0 0 22px;
   font-size: 24px;

@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { buildPersonSchema, buildSeoHead, toAbsoluteUrl } from '~/utils/seo'
+import { buildBreadcrumbSchema, buildPersonSchema, buildSeoHead, toAbsoluteUrl } from '~/utils/seo'
 
 useHead(
   buildSeoHead({
@@ -11,9 +11,9 @@ useHead(
     path: '/audit',
     alternateEnPath: '/audit',
     alternateFrPath: '/fr/audit',
-    title: 'Free Web & System Audit — Performance & Security | Abhay Jadhav',
+    title: 'Free Web & System Audit | Abhay Jadhav',
     description:
-      'Request a free technical audit of your web app or REST API covering frontend performance, auth, CORS/CSP headers, Docker setup, and CDN caching.',
+      'Request a free audit of your web app or REST API covering performance, auth, CORS/CSP headers and caching. Send your URL to get specific fixes.',
     schemas: [
       {
         '@type': 'ContactPage',
@@ -24,6 +24,10 @@ useHead(
         mainEntity: { '@id': 'https://abhay.runs-on.dev/#person' },
       },
       buildPersonSchema('en'),
+      buildBreadcrumbSchema('/audit', [
+        { name: 'Home', path: '/' },
+        { name: 'Free audit', path: '/audit' },
+      ]),
     ],
   }),
 )

@@ -6,23 +6,23 @@
 - [Home (English)](https://abhay.runs-on.dev/): Portfolio overview, selected projects, case studies, and interactive showcase.
 - [Accueil (Français)](https://abhay.runs-on.dev/fr): French version of the portfolio showcase.
 - [About](https://abhay.runs-on.dev/about): Background, technical skills across Frontend, Backend, Databases, DevOps, AI & Tools, and education.
-- [Services](https://abhay.runs-on.dev/services): Full-stack web and REST API engineering, AI integrations, and Linux VPS DevOps hardening.
+- [Services](https://abhay.runs-on.dev/services): Full-stack web and REST API engineering, AI integrations, and Linux VPS DevOps hardening, with a four-step process and an FAQ covering scope, cost, hosting, AI features and the free audit.
 - [Work](https://abhay.runs-on.dev/work): Selected full-stack, AI, and DevOps case studies.
 - [Writings](https://abhay.runs-on.dev/writings): Engineering notes on production systems, Docker/Traefik hosting, and LLM backend architecture.
 - [Free Web & System Audit](https://abhay.runs-on.dev/audit): Request a free performance, auth, CORS/CSP, and caching audit.
 
 ## Selected Projects & Case Studies
-- [SSNLC.IN: SSNLC Law College](https://abhay.runs-on.dev/work/ssnlc): Institutional Next.js portal, Express.js REST API, MongoDB Atlas, admissions inquiry workflow, and admin dashboard.
+- [SSNLC.IN: SSNLC Law College](https://abhay.runs-on.dev/work/ssnlc): Live institutional portal at ssnlc.in with Next.js 14, Express.js REST API, MongoDB, JWT-protected admin dashboard, and Docker Compose deployment on a Linux VPS.
 - [InterviewIQ.AI](https://abhay.runs-on.dev/work/interviewiq): AI technical mock interview platform parsing resume PDFs with React, Node.js, Express, MongoDB, Groq & Gemini APIs, Google OAuth, and multi-stage Alpine Docker builds.
-- [KisanPool](https://abhay.runs-on.dev/work/kisanpool): Rural agricultural machinery rental platform (MERN stack); Best Solution winner at Smart Kopargaon Hackathon 2026.
+- [KisanPool](https://abhay.runs-on.dev/work/kisanpool): Shared produce transport app for Indian farmers (Expo, Express, Socket.io, MongoDB, Razorpay); Best Solution winner at Smart Kopargaon Hackathon 2026.
 - [Commercial Media & Portfolio App](https://abhay.runs-on.dev/work/photostudio): Bespoke photographer media management and gallery delivery using Cloud Firestore and Cloudflare R2.
 - [Self-Hosted VPS & CI/CD Stack](https://abhay.runs-on.dev/work/vps-infra): Containerized Linux VPS deployments with Docker, Traefik, Caddy, Let's Encrypt SSL/TLS, and GitHub Actions.
 
 ## Engineering Notes
-- [AI integrations & backend craft](https://abhay.runs-on.dev/writings/words-about-ai): Building reliable LLM workflows with Gemini, Groq, strict validation, OAuth, and Docker.
-- [Shipping for production](https://abhay.runs-on.dev/writings/portfolio-update): End-to-end full-stack delivery from Next.js and Express APIs to self-hosted Linux VPS hosting.
+- [AI integrations & backend craft](https://abhay.runs-on.dev/writings/words-about-ai): Building reliable LLM workflows with Gemini and Groq structured output, strict server-side validation, failure handling, testing, OAuth, and multi-stage Docker builds. Cites Gemini, Groq, OWASP and Docker documentation.
+- [Shipping for production](https://abhay.runs-on.dev/writings/portfolio-update): End-to-end full-stack delivery from Next.js and Express APIs to self-hosted Linux VPS hosting with Traefik, Caddy, CORS/CSP and GitHub Actions. Cites Traefik, Caddy, MDN and GitHub documentation.
 
 ## Contact
 - [GitHub](https://github.com/abhaynix): Open-source repositories and project code.
-- [LinkedIn](https://www.linkedin.com/in/abhayjadhavdev): Professional profile.
+- [LinkedIn](https://www.linkedin.com/in/abhay-jadhav-56a623309): Professional profile.
 - Email: abhayyy.dev@gmail.com
