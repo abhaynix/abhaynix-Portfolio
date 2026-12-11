@@ -73,7 +73,7 @@
                     :to="locale === 'fr' ? `/fr/work/${service.workSlug}` : `/work/${service.workSlug}`"
                     class="srv-sample-link"
                   >
-                    {{ service.sampleLabel }} ↗
+                    {{ service.sampleLabel }}
                   </NuxtLink>
                   <NuxtLink
                     :to="locale === 'fr' ? '/fr/audit' : '/audit'"

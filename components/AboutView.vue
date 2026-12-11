@@ -99,7 +99,7 @@
               <div class="ab-ship-head">
                 <span class="ab-ship-label">{{ locale === 'fr' ? 'Systèmes livrés' : 'Shipped systems' }}</span>
                 <NuxtLink :to="locale === 'fr' ? '/fr/services' : '/services'" class="ab-ship-all">
-                  {{ locale === 'fr' ? 'Services ↗' : 'Services ↗' }}
+                  Services
                 </NuxtLink>
               </div>
 
