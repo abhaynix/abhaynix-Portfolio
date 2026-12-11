@@ -44,6 +44,15 @@ let startTime = 0
 let yaw = 0.35
 let pitch = 0.14
 let velYaw = 0.0012
+// Satellite orbit phase (rad). Advances with real time so the orbit is visible
+// and independent of how fast the moon spins or is dragged.
+let satPhase = 0.35
+const SAT_ORBIT_RAD_PER_SEC = 0.13
+const TWO_PI = Math.PI * 2
+function getSatAngle(): number {
+  const a = (satPhase + yaw * 0.25) % TWO_PI
+  return a < 0 ? a + TWO_PI : a
+}
 let lastX = 0
 let lastY = 0
 let isInViewport = false
@@ -499,6 +508,7 @@ interface WebGLRendererState {
   rSinT: WebGLUniformLocation | null
   rResolution: WebGLUniformLocation | null
   rPxScale: WebGLUniformLocation | null
+  rSat: WebGLUniformLocation | null
   // Satellite uniforms
   sResolution: WebGLUniformLocation | null
   // Attributes
@@ -653,7 +663,7 @@ const DOTS_VS = `
     float ndotl = max(0.0, nx1 * -0.58 + ny2 * -0.46 + nz2 * 0.67);
     float omz = max(0.0, 1.0 - z2);
     float rim = omz * omz * 0.24;
-    float lit = ndotl > 0.0 ? pow(ndotl, 0.72) * 1.24 + 0.025 : 0.025;
+    float lit = ndotl > 0.0 ? pow(ndotl, 0.84) * 1.08 + 0.025 : 0.025;
     float intensity = clamp(lit * aAlbedo + rim * (ndotl + 0.22), 0.0, 1.0);
     if (intensity < 0.04) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -665,7 +675,9 @@ const DOTS_VS = `
     float bi = (bucket + 0.5) / 32.0;
     vColor = vec3(142.0 + bi * 102.0, 194.0 + bi * 56.0, 240.0 + bi * 15.0) / 255.0;
     vAlpha = min(1.0, 0.2 + bi * 0.88);
-    float dotR = (0.32 + intensity * 0.62) * uPxScale;
+    // Dots shrink toward the limb: reads as a curved surface, not a flat disc.
+    float facing = 0.6 + 0.4 * clamp(z2 * 1.7, 0.0, 1.0);
+    float dotR = (0.32 + intensity * 0.62) * uPxScale * facing;
     vSpan = dotR + 0.55;
     vBoxSize = ceil(vSpan * 2.0);
     vCenterOffset = vec2(x1 * uRadius, y2 * uRadius);
@@ -705,17 +717,23 @@ const RING_VS = `
   uniform float uSinT;
   uniform vec2 uResolution;
   uniform float uPxScale;
+  uniform float uSat;
   varying vec4 vColor;
   varying float vDotR;
   varying float vBoxSize;
   void main() {
+    // Distance (rad) this dot sits behind the satellite along its orbit.
+    float behind = mod(uSat - atan(aRing.y, aRing.x), 6.2831853);
+    float trail = exp(-behind * 2.2);
     float rx = aRing.x * uRx;
     float ry = aRing.y * uRy;
     float px = uCenter.x + rx * uCosT - ry * uSinT;
     float py = uCenter.y + uRadius * 0.04 + rx * uSinT + ry * uCosT;
-    vDotR = aRing.z * uPxScale;
+    // Orbit reads as separate dots; they swell and brighten into a comet tail
+    // right behind the satellite.
+    vDotR = aRing.z * uPxScale * (0.58 + 1.05 * trail);
     vBoxSize = ceil((vDotR + 0.8) * 2.0);
-    vColor = aColor;
+    vColor = vec4(mix(aColor.rgb, vec3(1.0), trail * 0.4), aColor.a * (0.42 + 0.58 * trail));
     gl_Position = vec4((px / uResolution.x) * 2.0 - 1.0, 1.0 - (py / uResolution.y) * 2.0, 0.0, 1.0);
     gl_PointSize = vBoxSize;
   }
@@ -853,6 +871,7 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
     rSinT: gl.getUniformLocation(ringProg, 'uSinT'),
     rResolution: gl.getUniformLocation(ringProg, 'uResolution'),
     rPxScale: gl.getUniformLocation(ringProg, 'uPxScale'),
+    rSat: gl.getUniformLocation(ringProg, 'uSat'),
     sResolution: gl.getUniformLocation(satProg, 'uResolution'),
     dQuadLoc: gl.getAttribLocation(diskProg, 'aQuad'),
     pPosLoc: gl.getAttribLocation(dotsProg, 'aPos'),
@@ -900,7 +919,7 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
   const cosT = Math.cos(tilt)
   const sinT = Math.sin(tilt)
 
-  const satAngle = (yaw * 0.65 + 0.35) % (Math.PI * 2)
+  const satAngle = getSatAngle()
   const spx = Math.cos(satAngle) * rx
   const spy = Math.sin(satAngle) * ry
   const ssx = cx + spx * cosT - spy * sinT
@@ -921,6 +940,7 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
     gl.uniform1f(state.rSinT, sinT)
     gl.uniform2f(state.rResolution, w, h)
     gl.uniform1f(state.rPxScale, pxScale)
+    gl.uniform1f(state.rSat, satAngle)
     gl.drawArrays(gl.POINTS, offset, count)
     gl.disableVertexAttribArray(state.rDataLoc)
     gl.disableVertexAttribArray(state.rColorLoc)
@@ -1084,7 +1104,7 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
   const cosT = Math.cos(tilt)
   const sinT = Math.sin(tilt)
 
-  const satAngle = (yaw * 0.65 + 0.35) % (Math.PI * 2)
+  const satAngle = getSatAngle()
   const spx = Math.cos(satAngle) * rx
   const spy = Math.sin(satAngle) * ry
   const ssx = cx + spx * cosT - spy * sinT
@@ -1276,6 +1296,7 @@ function tick(now = performance.now()) {
       yaw += velYaw * stepScale
       velYaw += (0.0011 - velYaw) * 0.04 * stepScale
     }
+    if (lastDrawTime) satPhase += SAT_ORBIT_RAD_PER_SEC * Math.min(0.1, (now - lastDrawTime) / 1000)
     updatePerturb(now)
     lastDrawTime = now
     draw()
