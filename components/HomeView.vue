@@ -1,21 +1,16 @@
 <template>
-  <div ref="rootRef" class="app-root" :class="{ 'is-loading': isLoading }">
-    <div v-if="isLoading" class="nh-loading-status" role="status" aria-live="polite">
-      <span>Loading portfolio</span>
-      <span class="nh-loading-progress" aria-hidden="true" />
-    </div>
+  <div ref="rootRef" class="app-root">
+    <SiteLoaderQuote v-if="quotePhase" :hiding="quotePhase === 'out'" :locale="locale" />
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="false">
       {{ meta.designerName }}, {{ meta.role }}
     </span>
 
     <main
       class="nh-page"
-      :inert="isLoading"
-      :aria-hidden="isLoading"
-      :class="{ 'is-receding': Boolean(activeStudy || focusedTile) }"
+      :class="{ 'is-receding': Boolean(activeStudy || focusedTile), 'is-intro': isIntro }"
     >
       <section class="nh-hero" :inert="Boolean(activeStudy || focusedTile)" :aria-hidden="Boolean(activeStudy || focusedTile)">
-        <div class="nh-stars" :style="starsTransformStyle" aria-hidden="true">
+        <div class="nh-stars nh-reveal" :style="starsTransformStyle" aria-hidden="true">
           <span
             v-for="(star, i) in stars"
             :key="i"
@@ -24,9 +19,9 @@
           />
         </div>
 
-        <DotMoon @ready="finishLoading" />
+        <DotMoon ref="moonCompRef" />
 
-        <nav class="nh-langs" aria-label="Language">
+        <nav class="nh-langs nh-reveal" aria-label="Language">
           <NuxtLink
             to="/"
             class="nh-lang"
@@ -54,15 +49,15 @@
         <div class="nh-copy" :style="copyDepthStyle">
           <h1 class="nh-identity">
             <span
-              class="nh-name"
+              class="nh-name nh-reveal"
               @mouseenter="toggleDisplayName"
             >{{ displayName }}</span>
-            <span class="nh-role">{{ meta.role }}</span>
+            <span class="nh-role nh-reveal">{{ meta.role }}</span>
           </h1>
 
-          <p class="nh-intro">{{ meta.intro }}</p>
+          <p class="nh-intro nh-reveal">{{ meta.intro }}</p>
 
-          <div class="nh-actions">
+          <div class="nh-actions nh-reveal">
             <span class="nh-cta-wrap">
               <a
                 href="#works-mosaic"
@@ -100,13 +95,13 @@
             </span>
           </div>
 
-          <p class="nh-availability">
+          <p class="nh-availability nh-reveal">
             <span class="nh-availability-dot" aria-hidden="true" />
             {{ meta.availability }}
           </p>
         </div>
 
-        <nav class="nh-clients" aria-labelledby="nh-clients-title">
+        <nav class="nh-clients nh-reveal" aria-labelledby="nh-clients-title">
           <h2 id="nh-clients-title" class="nh-clients-title">{{ meta.clientsTitle }}</h2>
           <ul>
             <li v-for="client in clients" :key="client.name">
@@ -465,7 +460,7 @@
       </div>
     </main>
 
-    <SiteDock :locale="locale" active-tab="works" :inert="isLoading" />
+    <SiteDock :locale="locale" active-tab="works" :intro="dockIntro" :inert="dockIntro" />
   </div>
 </template>
 
@@ -475,7 +470,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { CASE_STUDIES, CLIENTS, HOME_META, getMosaicCells } from '~/data/home'
 import type { Locale, MosaicCell } from '~/data/types'
 import { getArtworkPath, getAvatarPath, getTestimonialBgPath, parseArtworkDims } from '~/utils/artworkRef'
+import {
+  buildScrambleSchedule,
+  computeIntroFrame,
+  computeMoonStartTransform,
+  INTRO_TIMING,
+  REVEAL_SELECTORS,
+} from '~/utils/introTimeline.mjs'
 import { bindPointerSpotlight, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
+import { playTextScramble } from '~/utils/textScramble'
 
 const props = defineProps<{
   locale: Locale
@@ -498,19 +501,150 @@ function onLangClick(event: MouseEvent, to: string, target: Locale) {
     setTimeout(() => { langVeilOn.value = false }, 60)
   }, 280)
 }
-const isLoading = ref(true)
-let loadingFallbackTimer: ReturnType<typeof setTimeout> | undefined
-let loadingExitTimer: ReturnType<typeof setTimeout> | undefined
-
-function finishLoading() {
-  if (loadingExitTimer || !isLoading.value) return
-  if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer)
-  loadingExitTimer = setTimeout(() => {
-    isLoading.value = false
-    loadingExitTimer = undefined
-  }, prefersReducedMotion() ? 0 : 180)
+interface DotMoonHandle {
+  setIntro: (scale: number, drawProgress?: number) => void
+  drawOrbit: () => void
+  el: HTMLElement | null
 }
+
+const INTRO_SEEN_KEY = 'portfolio-intro-seen'
+const moonCompRef = ref<DotMoonHandle | null>(null)
+const hasInitialWorkQuery = typeof route.query.work === 'string' && Boolean(CASE_STUDIES[route.query.work])
+const isIntro = ref(!hasInitialWorkQuery)
+const dockIntro = ref(isIntro.value)
+const quotePhase = ref<'in' | 'out' | null>(null)
+
+let introRaf = 0
+let unlockIntroScroll: (() => void) | null = null
+let stopScramble: (() => void) | null = null
+const introTimers: Array<ReturnType<typeof setTimeout>> = []
+const introAnimations: Animation[] = []
 let cleanupHomeEffects: (() => void) | null = null
+
+function hasSeenIntro(): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem(INTRO_SEEN_KEY, '1')
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function lockIntroScroll() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  const docEl = document.documentElement
+  const keepTop = () => window.scrollTo(0, 0)
+  const blockTouch = (e: TouchEvent) => e.preventDefault()
+  pauseSmoothScroll()
+  docEl.style.overflow = 'hidden'
+  keepTop()
+  window.addEventListener('scroll', keepTop)
+  window.addEventListener('touchmove', blockTouch, { passive: false })
+  unlockIntroScroll = () => {
+    unlockIntroScroll = null
+    docEl.style.removeProperty('overflow')
+    window.removeEventListener('scroll', keepTop)
+    window.removeEventListener('touchmove', blockTouch)
+    resumeSmoothScroll()
+  }
+}
+
+function runIntro() {
+  const moonEl = moonCompRef.value?.el ?? rootRef.value?.querySelector<HTMLElement>('.nh-halo') ?? null
+  if (!moonEl || prefersReducedMotion() || hasSeenIntro()) {
+    isIntro.value = false
+    dockIntro.value = false
+    quotePhase.value = null
+    moonCompRef.value?.setIntro(1, 1)
+    if (!activeStudy.value && !prefersReducedMotion()) {
+      moonCompRef.value?.drawOrbit()
+    }
+    return
+  }
+
+  markIntroSeen()
+  lockIntroScroll()
+  quotePhase.value = 'in'
+  introTimers.push(
+    setTimeout(() => {
+      quotePhase.value = 'out'
+    }, INTRO_TIMING.quoteHideMs),
+    setTimeout(() => {
+      quotePhase.value = null
+    }, INTRO_TIMING.quoteRemoveMs),
+  )
+
+  const rect = moonEl.getBoundingClientRect()
+  const { dx, dy, minScale, originYPercent } = computeMoonStartTransform(
+    rect,
+    window.innerWidth,
+    window.innerHeight,
+  )
+  moonEl.style.transformOrigin = `50% ${originYPercent}%`
+
+  const startAt = performance.now()
+  const step = (now: number) => {
+    const frame = computeIntroFrame(now - startAt, minScale)
+    if (frame.done) {
+      introRaf = 0
+      moonEl.style.removeProperty('opacity')
+      moonEl.style.removeProperty('transform')
+      moonEl.style.removeProperty('--nh-moon-sink')
+      moonCompRef.value?.setIntro(1, 1)
+      unlockIntroScroll?.()
+      return
+    }
+    moonEl.style.opacity = '1'
+    moonEl.style.transform = `translateX(-50%) translate(${dx * (1 - frame.zoomProgress)}px, ${dy * (1 - frame.zoomProgress)}px) scale(${frame.scale})`
+    moonEl.style.setProperty('--nh-moon-sink', String(frame.sink))
+    moonCompRef.value?.setIntro(frame.scale, frame.drawProgress)
+    introRaf = requestAnimationFrame(step)
+  }
+  step(startAt)
+
+  const root = rootRef.value
+  if (root && typeof Element !== 'undefined' && Element.prototype.animate) {
+    REVEAL_SELECTORS.forEach((selector, idx) => {
+      const target = root.querySelector<HTMLElement>(selector)
+      if (!target) return
+      const anim = target.animate(
+        [
+          { opacity: 0, transform: 'translateY(12px)', filter: 'blur(6px)' },
+          { opacity: 1, transform: 'none', filter: 'blur(0)' },
+        ],
+        {
+          duration: INTRO_TIMING.revealDurationMs,
+          delay: INTRO_TIMING.revealStartMs + idx * INTRO_TIMING.revealStaggerMs,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+          fill: 'backwards',
+        },
+      )
+      introAnimations.push(anim)
+    })
+  }
+
+  introTimers.push(
+    setTimeout(() => {
+      stopScramble?.()
+      stopScramble = playTextScramble(
+        rootRef.value,
+        buildScrambleSchedule(INTRO_TIMING.scrambleOffsetMs, INTRO_TIMING.revealStaggerMs),
+      )
+    }, INTRO_TIMING.scrambleStartMs),
+    setTimeout(() => {
+      dockIntro.value = false
+    }, INTRO_TIMING.revealStartMs + REVEAL_SELECTORS.length * INTRO_TIMING.revealStaggerMs),
+  )
+
+  isIntro.value = false
+}
 
 const meta = computed(() => HOME_META[props.locale])
 const cells = computed(() => getMosaicCells(props.locale))
@@ -672,10 +806,13 @@ watch([activeStudy, focusedTile], ([study, tile]) => {
 }, { flush: 'post' })
 
 onMounted(() => {
-  if (prefersReducedMotion()) {
-    isLoading.value = false
+  if (isIntro.value) {
+    runIntro()
   } else {
-    loadingFallbackTimer = setTimeout(finishLoading, 2200)
+    dockIntro.value = false
+    if (!activeStudy.value && !prefersReducedMotion()) {
+      moonCompRef.value?.drawOrbit()
+    }
   }
 
   window.addEventListener('keydown', onKey)
@@ -825,8 +962,16 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer)
-  if (loadingExitTimer) clearTimeout(loadingExitTimer)
+  if (introRaf) cancelAnimationFrame(introRaf)
+  for (const id of introTimers) clearTimeout(id)
+  introTimers.length = 0
+  for (const anim of introAnimations) anim.cancel()
+  introAnimations.length = 0
+  stopScramble?.()
+  stopScramble = null
+  unlockIntroScroll?.()
+  dockIntro.value = false
+  quotePhase.value = null
   window.removeEventListener('keydown', onKey)
   setDocumentScrollLock(false)
   resumeSmoothScroll()
@@ -859,75 +1004,10 @@ const stars = Array.from(
 </script>
 
 <style scoped>
-.nh-loading-status {
-  z-index: 20;
-  position: fixed;
-  left: 50%;
-  bottom: clamp(74px, 12vh, 116px);
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  color: var(--color-text-dim);
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  transform: translateX(-50%);
-}
-
-.nh-loading-progress {
-  width: 62px;
-  height: 1px;
-  overflow: hidden;
-  background: #ffffff18;
-  position: relative;
-}
-
-.nh-loading-progress::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  transform: translateX(-100%);
-  animation: nh-loading-sweep 1.15s ease-in-out infinite;
-}
-
-@keyframes nh-loading-sweep {
-  to { transform: translateX(100%); }
-}
-
-.nh-langs,
-.nh-copy,
-.nh-clients {
-  transition: opacity 0.42s ease-out;
-}
-
-.app-root.is-loading .nh-langs,
-.app-root.is-loading .nh-copy,
-.app-root.is-loading .nh-clients,
-.app-root.is-loading .nh-page > .nh-mosaic,
-.app-root.is-loading :deep(.sd) {
+.nh-page.is-intro .nh-halo,
+.nh-page.is-intro .nh-reveal,
+.nh-page.is-intro .nh-mosaic {
   opacity: 0;
-  pointer-events: none;
-}
-
-.app-root.is-loading .nh-loading-status {
-  animation: nh-loading-fade 0.2s ease-out both;
-}
-
-@keyframes nh-loading-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nh-langs,
-  .nh-copy,
-  .nh-clients,
-  .nh-loading-progress::after,
-  .app-root.is-loading .nh-loading-status {
-    transition: none;
-    animation: none;
-  }
 }
 
 .nh-page {

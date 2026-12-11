@@ -19,6 +19,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { prefersReducedMotion } from '~/utils/motion'
 import { projectSatelliteTriangles, SATELLITE_TRIANGLE_COUNT } from '~/utils/satellite3d.mjs'
+import { clamp01, easeOutCubic, INTRO_TIMING } from '~/utils/introTimeline.mjs'
 
 const emit = defineEmits<{
   ready: []
@@ -59,6 +60,10 @@ let isInViewport = false
 let isDocumentVisible = true
 let motionAllowed = false
 let disposed = false
+let introScale = 1
+let introDraw = 1
+let orbitProgress = 1
+let orbitStartTime = 0
 
 let visibilityObserver: IntersectionObserver | null = null
 let removePointerListeners: (() => void) | null = null
@@ -490,6 +495,7 @@ interface WebGLRendererState {
   dCenter: WebGLUniformLocation | null
   dRadius: WebGLUniformLocation | null
   dResolution: WebGLUniformLocation | null
+  dIntroDraw: WebGLUniformLocation | null
   // Dots uniforms
   pCenter: WebGLUniformLocation | null
   pRadius: WebGLUniformLocation | null
@@ -499,6 +505,8 @@ interface WebGLRendererState {
   pSinY: WebGLUniformLocation | null
   pCosP: WebGLUniformLocation | null
   pSinP: WebGLUniformLocation | null
+  pIntroDraw: WebGLUniformLocation | null
+  pIntroTick: WebGLUniformLocation | null
   // Ring uniforms
   rCenter: WebGLUniformLocation | null
   rRadius: WebGLUniformLocation | null
@@ -509,6 +517,7 @@ interface WebGLRendererState {
   rResolution: WebGLUniformLocation | null
   rPxScale: WebGLUniformLocation | null
   rSat: WebGLUniformLocation | null
+  rOrbitProgress: WebGLUniformLocation | null
   // Satellite uniforms
   sResolution: WebGLUniformLocation | null
   // Attributes
@@ -613,12 +622,15 @@ const DISK_VS = `
 `
 const DISK_FS = `
   uniform float uRadius;
+  uniform float uIntroDraw;
   varying vec2 vLocal;
   void main() {
+    float introFade = smoothstep(0.0, 0.35, uIntroDraw);
+    if (introFade <= 0.001) discard;
     float d = length(vLocal);
-    float diskA = smoothstep(uRadius + 0.65, uRadius - 0.85, d);
+    float diskA = smoothstep(uRadius + 0.65, uRadius - 0.85, d) * introFade;
     float glowDist = max(0.0, d - (uRadius - 0.5));
-    float glowA = exp(-glowDist * 0.52) * 0.18 * (1.0 - diskA);
+    float glowA = exp(-glowDist * 0.52) * 0.18 * (1.0 - diskA) * introFade;
     vec3 diskCol = vec3(6.0, 8.0, 13.0) / 255.0;
     vec3 glowCol = vec3(96.0, 170.0, 255.0) / 255.0;
     vec3 col = diskCol * diskA + glowCol * glowA;
@@ -640,6 +652,8 @@ const DOTS_VS = `
   uniform float uSinY;
   uniform float uCosP;
   uniform float uSinP;
+  uniform float uIntroDraw;
+  uniform float uIntroTick;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vSpan;
@@ -675,6 +689,34 @@ const DOTS_VS = `
     float bi = (bucket + 0.5) / 32.0;
     vColor = vec3(142.0 + bi * 102.0, 194.0 + bi * 56.0, 240.0 + bi * 15.0) / 255.0;
     vAlpha = min(1.0, 0.2 + bi * 0.88);
+    if (uIntroDraw < 0.999) {
+      float bx = floor(clamp((x1 + 1.0) * 0.5, 0.0, 0.999) * 10.0);
+      float by = floor(clamp((y2 + 1.0) * 0.5, 0.0, 0.999) * 10.0);
+      float blockIdx = by * 10.0 + bx;
+      float jitter = fract(sin(blockIdx * 127.1 + 311.7) * 43758.5453);
+      float revealStart = 0.05 + 0.58 * (blockIdx / 100.0) + 0.16 * jitter;
+      float localP = uIntroDraw - revealStart;
+      if (localP < 0.0) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+        vAlpha = 0.0;
+        return;
+      }
+      if (localP < 0.12) {
+        float flicker = fract(sin((x1 * 191.3 + y2 * 263.7 + uIntroTick * 17.0) * 43.1) * 43758.5453);
+        if (flicker > 0.42) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          gl_PointSize = 0.0;
+          vAlpha = 0.0;
+          return;
+        }
+        vColor = vec3(207.0, 234.0, 255.0) / 255.0;
+        vAlpha = 0.92;
+      } else {
+        float settle = clamp((localP - 0.12) / 0.14, 0.0, 1.0);
+        vAlpha *= settle;
+      }
+    }
     // Dots shrink toward the limb: reads as a curved surface, not a flat disc.
     float facing = 0.6 + 0.4 * clamp(z2 * 1.7, 0.0, 1.0);
     float dotR = (0.32 + intensity * 0.62) * uPxScale * facing;
@@ -718,13 +760,29 @@ const RING_VS = `
   uniform vec2 uResolution;
   uniform float uPxScale;
   uniform float uSat;
+  uniform float uOrbitProgress;
   varying vec4 vColor;
   varying float vDotR;
   varying float vBoxSize;
   void main() {
+    float dotAngle = mod(atan(aRing.y, aRing.x) + 6.2831853, 6.2831853);
+    float sweepLimit = uOrbitProgress * 6.2831853;
+    float sweepBoost = 0.0;
+    if (uOrbitProgress < 0.999) {
+      if (dotAngle > sweepLimit) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+        vColor = vec4(0.0);
+        vDotR = 0.0;
+        vBoxSize = 0.0;
+        return;
+      }
+      float leadDist = sweepLimit - dotAngle;
+      sweepBoost = exp(-leadDist * 3.5);
+    }
     // Distance (rad) this dot sits behind the satellite along its orbit.
     float behind = mod(uSat - atan(aRing.y, aRing.x), 6.2831853);
-    float trail = exp(-behind * 2.2);
+    float trail = max(exp(-behind * 2.2) * uOrbitProgress, sweepBoost);
     float rx = aRing.x * uRx;
     float ry = aRing.y * uRy;
     float px = uCenter.x + rx * uCosT - ry * uSinT;
@@ -855,6 +913,7 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
     dCenter: gl.getUniformLocation(diskProg, 'uCenter'),
     dRadius: gl.getUniformLocation(diskProg, 'uRadius'),
     dResolution: gl.getUniformLocation(diskProg, 'uResolution'),
+    dIntroDraw: gl.getUniformLocation(diskProg, 'uIntroDraw'),
     pCenter: gl.getUniformLocation(dotsProg, 'uCenter'),
     pRadius: gl.getUniformLocation(dotsProg, 'uRadius'),
     pResolution: gl.getUniformLocation(dotsProg, 'uResolution'),
@@ -863,6 +922,8 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
     pSinY: gl.getUniformLocation(dotsProg, 'uSinY'),
     pCosP: gl.getUniformLocation(dotsProg, 'uCosP'),
     pSinP: gl.getUniformLocation(dotsProg, 'uSinP'),
+    pIntroDraw: gl.getUniformLocation(dotsProg, 'uIntroDraw'),
+    pIntroTick: gl.getUniformLocation(dotsProg, 'uIntroTick'),
     rCenter: gl.getUniformLocation(ringProg, 'uCenter'),
     rRadius: gl.getUniformLocation(ringProg, 'uRadius'),
     rRx: gl.getUniformLocation(ringProg, 'uRx'),
@@ -872,6 +933,7 @@ function initWebGL(canvas: HTMLCanvasElement): WebGLRendererState | null {
     rResolution: gl.getUniformLocation(ringProg, 'uResolution'),
     rPxScale: gl.getUniformLocation(ringProg, 'uPxScale'),
     rSat: gl.getUniformLocation(ringProg, 'uSat'),
+    rOrbitProgress: gl.getUniformLocation(ringProg, 'uOrbitProgress'),
     sResolution: gl.getUniformLocation(satProg, 'uResolution'),
     dQuadLoc: gl.getAttribLocation(diskProg, 'aQuad'),
     pPosLoc: gl.getAttribLocation(dotsProg, 'aPos'),
@@ -926,6 +988,7 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
   const ssy = cy + R * 0.04 + spx * sinT + spy * cosT
 
   const drawRing = (offset: number, count: number) => {
+    if (orbitProgress <= 0.001) return
     gl.useProgram(state.ringProg)
     gl.bindBuffer(gl.ARRAY_BUFFER, state.ringVbo)
     gl.enableVertexAttribArray(state.rDataLoc)
@@ -941,12 +1004,14 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
     gl.uniform2f(state.rResolution, w, h)
     gl.uniform1f(state.rPxScale, pxScale)
     gl.uniform1f(state.rSat, satAngle)
+    gl.uniform1f(state.rOrbitProgress, orbitProgress)
     gl.drawArrays(gl.POINTS, offset, count)
     gl.disableVertexAttribArray(state.rDataLoc)
     gl.disableVertexAttribArray(state.rColorLoc)
   }
 
   const drawSatellite = () => {
+    if (orbitProgress < 0.85) return
     const triCount = projectSatelliteTriangles(ssx, ssy, pxScale, satAngle, rx, ry, cosT, sinT, satVertexBuffer)
     if (triCount === 0) return
     gl.useProgram(state.satProg)
@@ -974,6 +1039,7 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
   gl.uniform2f(state.dCenter, cx, cy)
   gl.uniform1f(state.dRadius, R)
   gl.uniform2f(state.dResolution, w, h)
+  gl.uniform1f(state.dIntroDraw, introDraw)
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   gl.disableVertexAttribArray(state.dQuadLoc)
 
@@ -995,6 +1061,8 @@ function drawWebGL(state: WebGLRendererState, canvas: HTMLCanvasElement) {
     gl.uniform1f(state.pSinY, sinY)
     gl.uniform1f(state.pCosP, cosP)
     gl.uniform1f(state.pSinP, sinP)
+    gl.uniform1f(state.pIntroDraw, introDraw)
+    gl.uniform1f(state.pIntroTick, Math.floor(performance.now() / 65))
     gl.drawArrays(gl.POINTS, 0, pointCount)
     gl.disableVertexAttribArray(state.pPosLoc)
     gl.disableVertexAttribArray(state.pNormLoc)
@@ -1111,11 +1179,14 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
   const ssy = cy + R * 0.04 + spx * sinT + spy * cosT
 
   const drawRingHalf = (front: boolean) => {
+    if (orbitProgress <= 0.001) return
+    const sweepLimit = orbitProgress * Math.PI * 2
     const primaryPath = new Path2D()
     const outerPath = new Path2D()
     const innerPath = new Path2D()
     for (let i = 0; i < ringSteps; i++) {
       const a = (i / ringSteps) * Math.PI * 2
+      if (orbitProgress < 0.999 && a > sweepLimit) continue
       const px = Math.cos(a) * rx
       const sinA = Math.sin(a)
       const py = sinA * ry
@@ -1156,6 +1227,7 @@ function drawCanvas2D(canvas: HTMLCanvasElement) {
   }
 
   const drawSatellite = () => {
+    if (orbitProgress < 0.85) return
     const triCount = projectSatelliteTriangles(ssx, ssy, pxScale, satAngle, rx, ry, cosT, sinT, satVertexBuffer)
     if (triCount === 0) return
     ctx.save()
@@ -1288,7 +1360,16 @@ function tick(now = performance.now()) {
     rafId = 0
     return
   }
-  const idleDrift = !dragging.value && Math.abs(velYaw) < 0.0025
+  const animatingOrbit = orbitStartTime > 0 && orbitProgress < 1
+  if (animatingOrbit) {
+    const t = clamp01((now - orbitStartTime) / INTRO_TIMING.orbitDrawMs)
+    orbitProgress = easeOutCubic(t)
+    if (t >= 1) {
+      orbitProgress = 1
+      orbitStartTime = 0
+    }
+  }
+  const idleDrift = !dragging.value && !animatingOrbit && introDraw >= 1 && Math.abs(velYaw) < 0.0025
   const minInterval = glState ? 32 : 48
   if (!idleDrift || now - lastDrawTime >= minInterval) {
     if (!dragging.value) {
@@ -1333,6 +1414,7 @@ function onPageShow() {
 }
 
 function onPointerDown(e: PointerEvent) {
+  if (introScale < 1) return
   dragging.value = true
   lastX = e.clientX
   lastY = e.clientY
@@ -1437,6 +1519,38 @@ onMounted(() => {
       }
     }
   }
+})
+
+function setIntro(scale: number, drawProgress = 1) {
+  introDraw = clamp01(drawProgress)
+  introScale = Math.min(1, Math.max(0.01, scale))
+  if (introScale < 1) {
+    orbitProgress = 0
+    orbitStartTime = 0
+  } else if (orbitProgress < 1 && !orbitStartTime) {
+    orbitStartTime = performance.now()
+    updateAnimation()
+  }
+  draw()
+}
+
+function drawOrbit() {
+  if (!motionAllowed) {
+    orbitProgress = 1
+    orbitStartTime = 0
+    draw()
+    return
+  }
+  orbitProgress = 0
+  orbitStartTime = performance.now()
+  draw()
+  updateAnimation()
+}
+
+defineExpose({
+  setIntro,
+  drawOrbit,
+  el: moonRef,
 })
 
 onBeforeUnmount(() => {

@@ -309,3 +309,10 @@ button {
     --color-border-soft: #ffffff38;
   }
 }
+
+/* Lets the hero moon's bottom cut-out animate during the opening sequence. */
+@property --nh-moon-sink {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}

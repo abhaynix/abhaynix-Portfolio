@@ -2,6 +2,7 @@
   <div
     ref="dockRef"
     class="sd is-menu"
+    :class="{ 'is-intro': intro }"
   >
     <!-- Ask Prompt Panel -->
     <form
@@ -279,6 +280,7 @@ import { formatAnswer } from '~/utils/format-answer.mjs'
 const props = defineProps<{
   locale: Locale
   activeTab?: 'works' | 'about' | 'services' | 'none'
+  intro?: boolean
 }>()
 
 const meta = computed(() => DOCK_META[props.locale])
@@ -397,6 +399,18 @@ onBeforeUnmount(() => {
   bottom: 20px;
   left: 0;
   right: 0;
+}
+
+.sd.is-intro {
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd.is-intro {
+    transform: none;
+  }
 }
 
 .sd::before {
