@@ -146,7 +146,7 @@ export function projectSatelliteTriangles(
 
   // Depth-based perspective scale & atmospheric dimming behind the Moon
   const depthFactor = 0.96 + sinA * 0.14
-  const size = 4.55 * pxScale * depthFactor
+  const size = 5.6 * pxScale * depthFactor
   const alpha = sinA > 0 ? 1.0 : 0.78
 
   // Orbit inclination (~77 deg from face-on) + spacecraft nadir-pointing yaw
