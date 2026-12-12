@@ -1,253 +1,260 @@
 <template>
   <div ref="rootRef" class="app-root">
     <main class="srv-page">
-      <nav class="srv-top" aria-label="Page navigation">
-        <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="srv-top-link">
-          {{ locale === 'fr' ? '← Retour' : '← Back' }}
-        </NuxtLink>
-        <div class="srv-langs">
-          <NuxtLink to="/services" class="srv-top-link" :class="{ 'is-active': locale === 'en' }">EN</NuxtLink>
-          <span class="srv-sep" aria-hidden="true">/</span>
-          <NuxtLink to="/fr/services" class="srv-top-link" :class="{ 'is-active': locale === 'fr' }">FR</NuxtLink>
-        </div>
-      </nav>
-
-      <!-- Fixed Left Table of Contents (Desktop) -->
-      <aside class="srv-toc" aria-label="Section index">
-        <div class="srv-toc-label">{{ locale === 'fr' ? 'Sommaire' : 'On this page' }}</div>
-        <ul class="srv-toc-list">
-          <li v-for="item in tocItems" :key="item.id">
-            <a
-              :href="`#${item.id}`"
-              class="srv-toc-link"
-              :class="{ 'is-active': activeSection === item.id }"
-              @click.prevent="jumpTo(item.id)"
-            >
-              <span class="srv-toc-rail" aria-hidden="true" />
-              <span>{{ item.label }}</span>
-            </a>
-          </li>
-        </ul>
-      </aside>
-
-      <div class="srv-shell">
-        <!-- 1. Overview -->
-        <header id="overview" class="srv-hero">
-          <h1 class="srv-title">
-            {{
-              locale === 'fr'
-                ? 'De l’idée à la mise en production.'
-                : 'From idea to production.'
-            }}
-          </h1>
-          <p class="srv-intro">
-            {{
-              locale === 'fr'
-                ? 'Un seul ingénieur pour votre application web, vos fonctionnalités IA et votre serveur Linux.'
-                : 'One engineer for your web app, AI features, and Linux server.'
-            }}
-          </p>
-          <div class="srv-hero-actions">
-            <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
-              {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
-            </NuxtLink>
-            <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
-              {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
-            </NuxtLink>
+      <div class="srv-container">
+        <nav class="srv-top" aria-label="Page navigation">
+          <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="srv-top-link">
+            {{ locale === 'fr' ? '← Retour' : '← Back' }}
+          </NuxtLink>
+          <div class="srv-langs">
+            <NuxtLink to="/services" class="srv-top-link" :class="{ 'is-active': locale === 'en' }">EN</NuxtLink>
+            <span class="srv-sep" aria-hidden="true">/</span>
+            <NuxtLink to="/fr/services" class="srv-top-link" :class="{ 'is-active': locale === 'fr' }">FR</NuxtLink>
           </div>
-        </header>
+        </nav>
 
-        <!-- 2. Services -->
-        <section id="services" class="srv-section" aria-labelledby="srv-services-heading">
-          <h2 id="srv-services-heading" class="srv-sec-heading">
-            {{ copy.headings.services }}
-          </h2>
-          <p v-if="copy.ledes.services" class="srv-lede">{{ copy.ledes.services }}</p>
-
-          <div class="srv-list">
-            <article v-for="service in services" :key="service.num" class="srv-item">
-              <div class="srv-item-head">
-                <h3 class="srv-item-title">{{ service.title }}</h3>
-              </div>
-
-              <div class="srv-item-body">
-                <p class="srv-item-desc">{{ service.description }}</p>
-
-                <ul class="srv-specs">
-                  <li v-for="cap in service.capabilities" :key="cap">{{ cap }}</li>
-                </ul>
-
-                <div class="srv-item-foot">
-                  <NuxtLink
-                    :to="locale === 'fr' ? `/fr/work/${service.workSlug}` : `/work/${service.workSlug}`"
-                    class="srv-sample-link"
-                  >
-                    {{ service.sampleLabel }}
-                  </NuxtLink>
-                  <NuxtLink
-                    :to="locale === 'fr' ? '/fr/audit' : '/audit'"
-                    class="srv-action-link"
-                  >
-                    {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
-                  </NuxtLink>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- 3. Selected Work -->
-        <section id="work" class="srv-section" aria-labelledby="srv-work-heading">
-          <h2 id="srv-work-heading" class="srv-sec-heading">
-            {{ copy.headings.work }}
-          </h2>
-          <p v-if="copy.ledes.work" class="srv-lede">{{ copy.ledes.work }}</p>
-
-          <div class="srv-work-grid">
-            <article
-              v-for="item in selectedWork"
-              :key="item.slug"
-              class="srv-work-card"
-            >
-              <NuxtLink
-                :to="locale === 'fr' ? `/fr/work/${item.slug}` : `/work/${item.slug}`"
-                class="srv-work-cover"
-                :aria-label="`${item.title} — ${locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study'}`"
-              />
-              <div class="srv-work-top">
-                <span class="srv-work-name">{{ item.title }}</span>
-                <span class="srv-work-year">{{ item.year }}</span>
-              </div>
-              <p class="srv-work-desc">{{ item.summary }}</p>
-              <div class="srv-work-foot">
-                <span class="srv-work-tags">{{ item.tags }}</span>
-                <div class="srv-work-foot-right">
-                  <div v-if="item.liveUrl || item.repoUrl" class="srv-work-actions">
-                    <ProjectActionLinks
-                      :live-url="item.liveUrl"
-                      :repo-url="item.repoUrl"
-                      :project-name="item.title"
-                      :locale="locale"
-                      variant="icon"
-                    />
-                  </div>
-                  <span class="srv-work-arrow" aria-hidden="true">↗</span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- 4. Process -->
-        <section id="process" class="srv-section" aria-labelledby="srv-process-heading">
-          <h2 id="srv-process-heading" class="srv-sec-heading">
-            {{ copy.headings.process }}
-          </h2>
-          <p v-if="copy.ledes.process" class="srv-lede">{{ copy.ledes.process }}</p>
-
-          <ol class="srv-steps">
-            <li v-for="step in processSteps" :key="step.num" class="srv-step">
-              <span class="srv-step-num">{{ step.num }}</span>
-              <div>
-                <h3>{{ step.title }}</h3>
-                <p>{{ step.description }}</p>
-              </div>
-            </li>
-          </ol>
-        </section>
-
-        <!-- 5. Technology Stack -->
-        <section id="stack" class="srv-section" aria-labelledby="srv-stack-heading">
-          <h2 id="srv-stack-heading" class="srv-sec-heading">
-            {{ copy.headings.stack }}
-          </h2>
-          <p v-if="copy.ledes.stack" class="srv-lede">{{ copy.ledes.stack }}</p>
-
-          <dl class="srv-stack-grid">
-            <div v-for="group in stackGroups" :key="group.label" class="srv-stack-cell">
-              <dt>{{ group.label }}</dt>
-              <dd>{{ group.items }}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <!-- 6. FAQ -->
-        <section id="faq" class="srv-section" aria-labelledby="srv-faq-heading">
-          <h2 id="srv-faq-heading" class="srv-sec-heading">
-            {{ copy.headings.faq }}
-          </h2>
-
-          <div class="srv-faq">
-            <div
-              v-for="(faq, idx) in copy.faqs"
-              :key="faq.question"
-              class="srv-faq-item"
-              :class="{ 'is-open': openFaqIndex === idx }"
-            >
-              <h3 class="srv-faq-heading">
-                <button
-                  :id="`srv-faq-trigger-${idx}`"
-                  type="button"
-                  class="srv-faq-trigger"
-                  :aria-expanded="openFaqIndex === idx"
-                  :aria-controls="`srv-faq-panel-${idx}`"
-                  @click="toggleFaq(idx)"
+        <div class="srv-layout">
+          <!-- Sticky Left Table of Contents (Desktop XL+) -->
+          <aside class="srv-toc" aria-label="Section index">
+            <div class="srv-toc-label">{{ locale === 'fr' ? 'Sommaire' : 'On this page' }}</div>
+            <ul class="srv-toc-list">
+              <li v-for="item in tocItems" :key="item.id">
+                <a
+                  :href="`#${item.id}`"
+                  class="srv-toc-link"
+                  :class="{ 'is-active': activeSection === item.id }"
+                  @click.prevent="jumpTo(item.id)"
                 >
-                  <span class="srv-faq-q">{{ faq.question }}</span>
-                  <svg
-                    class="srv-faq-chevron"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
+                  <span class="srv-toc-rail" aria-hidden="true" />
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            </ul>
+          </aside>
+
+          <div class="srv-shell">
+            <!-- 1. Overview -->
+            <header id="overview" class="srv-hero">
+              <h1 class="srv-title">
+                {{
+                  locale === 'fr'
+                    ? 'De l’idée à la mise en production.'
+                    : 'From idea to production.'
+                }}
+              </h1>
+              <p class="srv-intro">
+                {{
+                  locale === 'fr'
+                    ? 'Un seul ingénieur pour votre application web, vos fonctionnalités IA et votre serveur Linux.'
+                    : 'One engineer for your web app, AI features, and Linux server.'
+                }}
+              </p>
+              <div class="srv-hero-actions">
+                <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
+                  {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
+                </NuxtLink>
+                <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
+                  {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
+                </NuxtLink>
+              </div>
+            </header>
+
+            <!-- 2. Services -->
+            <section id="services" class="srv-section" aria-labelledby="srv-services-heading">
+              <h2 id="srv-services-heading" class="srv-sec-heading">
+                {{ copy.headings.services }}
+              </h2>
+              <p v-if="copy.ledes.services" class="srv-lede">{{ copy.ledes.services }}</p>
+
+              <div class="srv-list">
+                <article v-for="service in services" :key="service.num" class="srv-item">
+                  <div class="srv-item-head">
+                    <h3 class="srv-item-title">{{ service.title }}</h3>
+                  </div>
+
+                  <div class="srv-item-body">
+                    <p class="srv-item-desc">{{ service.description }}</p>
+
+                    <ul class="srv-specs">
+                      <li v-for="cap in service.capabilities" :key="cap">{{ cap }}</li>
+                    </ul>
+
+                    <div class="srv-item-foot">
+                      <NuxtLink
+                        :to="locale === 'fr' ? `/fr/work/${service.workSlug}` : `/work/${service.workSlug}`"
+                        class="srv-sample-link"
+                      >
+                        {{ service.sampleLabel }}
+                      </NuxtLink>
+                      <NuxtLink
+                        :to="locale === 'fr' ? '/fr/audit' : '/audit'"
+                        class="srv-action-link"
+                      >
+                        <span>{{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}</span>
+                        <span class="srv-action-arrow" aria-hidden="true">→</span>
+                      </NuxtLink>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- 3. Selected Work -->
+            <section id="work" class="srv-section" aria-labelledby="srv-work-heading">
+              <h2 id="srv-work-heading" class="srv-sec-heading">
+                {{ copy.headings.work }}
+              </h2>
+              <p v-if="copy.ledes.work" class="srv-lede">{{ copy.ledes.work }}</p>
+
+              <div class="srv-work-grid">
+                <article
+                  v-for="item in selectedWork"
+                  :key="item.slug"
+                  class="srv-work-card"
+                >
+                  <NuxtLink
+                    :to="locale === 'fr' ? `/fr/work/${item.slug}` : `/work/${item.slug}`"
+                    class="srv-work-cover"
+                    :aria-label="`${item.title} — ${locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study'}`"
+                  />
+                  <div class="srv-work-main">
+                    <div class="srv-work-top">
+                      <span class="srv-work-name">{{ item.title }}</span>
+                      <span class="srv-work-year">{{ item.year }}</span>
+                    </div>
+                    <p class="srv-work-desc">{{ item.summary }}</p>
+                  </div>
+                  <div class="srv-work-foot">
+                    <span class="srv-work-tags">{{ item.tags }}</span>
+                    <div class="srv-work-foot-right">
+                      <div v-if="item.liveUrl || item.repoUrl" class="srv-work-actions">
+                        <ProjectActionLinks
+                          :live-url="item.liveUrl"
+                          :repo-url="item.repoUrl"
+                          :project-name="item.title"
+                          :locale="locale"
+                          variant="icon"
+                        />
+                      </div>
+                      <span class="srv-work-arrow" aria-hidden="true">↗</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- 4. Process -->
+            <section id="process" class="srv-section" aria-labelledby="srv-process-heading">
+              <h2 id="srv-process-heading" class="srv-sec-heading">
+                {{ copy.headings.process }}
+              </h2>
+              <p v-if="copy.ledes.process" class="srv-lede">{{ copy.ledes.process }}</p>
+
+              <ol class="srv-steps">
+                <li v-for="step in processSteps" :key="step.num" class="srv-step">
+                  <span class="srv-step-num">{{ step.num }}</span>
+                  <div class="srv-step-body">
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.description }}</p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            <!-- 5. Technology Stack -->
+            <section id="stack" class="srv-section" aria-labelledby="srv-stack-heading">
+              <h2 id="srv-stack-heading" class="srv-sec-heading">
+                {{ copy.headings.stack }}
+              </h2>
+              <p v-if="copy.ledes.stack" class="srv-lede">{{ copy.ledes.stack }}</p>
+
+              <dl class="srv-stack-grid">
+                <div v-for="group in stackGroups" :key="group.label" class="srv-stack-cell">
+                  <dt>{{ group.label }}</dt>
+                  <dd>{{ group.items }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <!-- 6. FAQ -->
+            <section id="faq" class="srv-section" aria-labelledby="srv-faq-heading">
+              <h2 id="srv-faq-heading" class="srv-sec-heading">
+                {{ copy.headings.faq }}
+              </h2>
+
+              <div class="srv-faq">
+                <div
+                  v-for="(faq, idx) in copy.faqs"
+                  :key="faq.question"
+                  class="srv-faq-item"
+                  :class="{ 'is-open': openFaqIndex === idx }"
+                >
+                  <h3 class="srv-faq-heading">
+                    <button
+                      :id="`srv-faq-trigger-${idx}`"
+                      type="button"
+                      class="srv-faq-trigger"
+                      :aria-expanded="openFaqIndex === idx"
+                      :aria-controls="`srv-faq-panel-${idx}`"
+                      @click="toggleFaq(idx)"
+                    >
+                      <span class="srv-faq-q">{{ faq.question }}</span>
+                      <svg
+                        class="srv-faq-chevron"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 6L8 10L12 6"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </h3>
+                  <div
+                    :id="`srv-faq-panel-${idx}`"
+                    class="srv-faq-panel"
+                    role="region"
+                    :aria-labelledby="`srv-faq-trigger-${idx}`"
+                    :aria-hidden="openFaqIndex !== idx"
                   >
-                    <path
-                      d="M4 6L8 10L12 6"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </button>
-              </h3>
-              <div
-                :id="`srv-faq-panel-${idx}`"
-                class="srv-faq-panel"
-                role="region"
-                :aria-labelledby="`srv-faq-trigger-${idx}`"
-                :aria-hidden="openFaqIndex !== idx"
-              >
-                <div class="srv-faq-panel-inner">
-                  <p class="srv-faq-a">{{ faq.answer }}</p>
+                    <div class="srv-faq-panel-inner">
+                      <p class="srv-faq-a">{{ faq.answer }}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        <!-- 7. Contact -->
-        <section id="contact" class="srv-closing" aria-labelledby="srv-contact-heading">
-          <h2 id="srv-contact-heading" class="srv-closing-title">
-            {{ locale === 'fr' ? 'Un projet en tête ?' : 'Have a project in mind?' }}
-          </h2>
-          <p class="srv-closing-sub">
-            {{
-              locale === 'fr'
-                ? 'Décrivez-moi ce que vous construisez.'
-                : 'Tell me what you’re building.'
-            }}
-          </p>
-          <div class="srv-closing-actions">
-            <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
-              {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
-            </NuxtLink>
-            <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
-              {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
-            </NuxtLink>
+            <!-- 7. Contact -->
+            <section id="contact" class="srv-closing" aria-labelledby="srv-contact-heading">
+              <h2 id="srv-contact-heading" class="srv-closing-title">
+                {{ locale === 'fr' ? 'Un projet en tête ?' : 'Have a project in mind?' }}
+              </h2>
+              <p class="srv-closing-sub">
+                {{
+                  locale === 'fr'
+                    ? 'Décrivez-moi ce que vous construisez.'
+                    : 'Tell me what you’re building.'
+                }}
+              </p>
+              <div class="srv-closing-actions">
+                <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
+                  {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
+                </NuxtLink>
+                <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
+                  {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
+                </NuxtLink>
+              </div>
+            </section>
           </div>
-        </section>
+        </div>
       </div>
     </main>
 
@@ -260,7 +267,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CASE_STUDIES } from '~/data/home'
 import { SERVICES_COPY } from '~/data/services'
 import type { Locale } from '~/data/types'
-import { bindPointerSpotlight, createEntranceContext, scrollToTarget } from '~/utils/motion'
+import { createEntranceContext, scrollToTarget } from '~/utils/motion'
 
 const props = defineProps<{ locale: Locale }>()
 
@@ -391,12 +398,8 @@ const stackGroups = computed(() => {
 })
 
 let cleanup = () => {}
-let cleanupSpotlight = () => {}
-let onWorkScrollCleanup = () => {}
 let onTocScrollCleanup = () => {}
 let observer: IntersectionObserver | null = null
-let workRevealObserver: IntersectionObserver | null = null
-const workRevealTimers: number[] = []
 
 function jumpTo(id: string) {
   activeSection.value = id
@@ -408,7 +411,6 @@ function jumpTo(id: string) {
 
 onMounted(() => {
   cleanup = createEntranceContext(rootRef.value, '.srv-hero, .srv-section, .srv-closing')
-  cleanupSpotlight = bindPointerSpotlight(rootRef.value, '.srv-work-card')
 
   const initialHash = window.location.hash.replace(/^#/, '')
   if (initialHash && tocItems.value.some((item) => item.id === initialHash)) {
@@ -444,105 +446,58 @@ onMounted(() => {
     }
     window.addEventListener('scroll', syncEdgeSection, { passive: true })
     onTocScrollCleanup = () => window.removeEventListener('scroll', syncEdgeSection)
-
-    const workCards = Array.from(rootRef.value.querySelectorAll<HTMLElement>('.srv-work-card'))
-    const pendingWorkCards = new Set(
-      workCards.filter((card) => card.getBoundingClientRect().top > window.innerHeight * 0.96),
-    )
-    if (pendingWorkCards.size) {
-      const revealCard = (target: HTMLElement, idx = 0) => {
-        if (!pendingWorkCards.has(target)) return
-        pendingWorkCards.delete(target)
-        const delayMs = idx * 65
-        target.style.transitionDelay = `${delayMs}ms`
-        target.classList.remove('is-pending-reveal')
-        target.classList.add('is-revealed')
-        workRevealTimers.push(window.setTimeout(() => {
-          target.style.transitionDelay = ''
-        }, delayMs + 580))
-        workRevealObserver?.unobserve(target)
-      }
-
-      pendingWorkCards.forEach((card) => card.classList.add('is-pending-reveal'))
-      workRevealObserver = new IntersectionObserver(
-        (entries) => {
-          let idx = 0
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue
-            revealCard(entry.target as HTMLElement, idx)
-            idx += 1
-          }
-        },
-        { rootMargin: '0px 0px 80px 0px', threshold: 0 },
-      )
-      pendingWorkCards.forEach((card) => workRevealObserver?.observe(card))
-
-      const onWorkScroll = () => {
-        if (!pendingWorkCards.size) {
-          window.removeEventListener('scroll', onWorkScroll)
-          return
-        }
-        const cutoff = window.innerHeight + 80
-        let idx = 0
-        for (const card of Array.from(pendingWorkCards)) {
-          if (card.getBoundingClientRect().top <= cutoff) {
-            revealCard(card, idx)
-            idx += 1
-          }
-        }
-        if (!pendingWorkCards.size) {
-          window.removeEventListener('scroll', onWorkScroll)
-        }
-      }
-      window.addEventListener('scroll', onWorkScroll, { passive: true })
-      workRevealTimers.push(window.setTimeout(onWorkScroll, 120))
-      onWorkScrollCleanup = () => window.removeEventListener('scroll', onWorkScroll)
-    }
   }
 })
 
 onBeforeUnmount(() => {
   cleanup()
-  cleanupSpotlight()
-  onWorkScrollCleanup()
   onTocScrollCleanup()
   observer?.disconnect()
   observer = null
-  workRevealObserver?.disconnect()
-  workRevealObserver = null
-  for (const id of workRevealTimers) clearTimeout(id)
 })
 </script>
 
 <style scoped>
+/* Scoped palette aligned with Zinc dark-minimalist contrast tokens */
 .srv-page {
+  --srv-heading: #fafafa;
+  --srv-body: #a1a1aa;
+  --srv-muted: #71717a;
+  --srv-border: rgba(39, 39, 42, 0.8);
+  --srv-border-hover: #3f3f46;
+  --srv-card-bg: rgba(24, 24, 27, 0.4);
+
   background: var(--color-bg);
-  color: var(--color-text-secondary);
+  color: var(--srv-body);
   min-height: 100dvh;
-  padding: 96px 20px 172px;
+  padding: 0 1.5rem 9rem;
   position: relative;
 }
 
+.srv-container {
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+/* TOP NAV */
 .srv-top {
-  position: absolute;
-  top: 20px;
-  left: 24px;
-  right: 24px;
+  padding-top: 1.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
-  color: var(--color-text-dim);
+  font-size: 0.8125rem;
+  color: var(--srv-muted);
 }
 
 .srv-langs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
 }
 
 .srv-sep {
-  color: var(--color-text-placeholder);
+  color: var(--srv-muted);
+  opacity: 0.6;
 }
 
 .srv-top-link {
@@ -550,299 +505,178 @@ onBeforeUnmount(() => {
   min-height: 44px;
   display: inline-grid;
   place-items: center;
-  color: var(--color-text-dim);
+  color: var(--srv-muted);
   text-decoration: none;
   transition: color 0.18s ease-out;
 }
 
 .srv-top-link.is-active,
 .srv-top-link:hover {
-  color: var(--color-text-primary);
+  color: var(--srv-heading);
 }
 
 .srv-top-link:focus-visible,
 .srv-toc-link:focus-visible,
 .srv-sample-link:focus-visible,
 .srv-action-link:focus-visible,
-.srv-work-card:focus-visible,
 .srv-btn-primary:focus-visible,
 .srv-btn-secondary:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--srv-heading);
   outline-offset: 3px;
 }
 
-/* LEFT TOC */
+/* LAYOUT: STICKY SIDEBAR + MAIN CONTENT */
+.srv-layout {
+  display: block;
+}
+
 .srv-toc {
-  position: fixed;
-  top: 120px;
-  left: max(20px, calc(50% - 560px));
-  width: 148px;
-  z-index: 15;
-}
-
-.srv-toc-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  margin-bottom: 12px;
-}
-
-.srv-toc-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.srv-toc-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  font-size: 13px;
-  color: var(--color-text-dim);
-  text-decoration: none;
-  transition: color 0.18s ease-out;
-}
-
-.srv-toc-rail {
-  width: 12px;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.18);
-  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease-out;
-}
-
-.srv-toc-link:hover {
-  color: var(--color-text-primary);
-}
-
-.srv-toc-link.is-active {
-  color: var(--color-accent);
-}
-
-.srv-toc-link.is-active .srv-toc-rail {
-  width: 20px;
-  background: var(--color-accent);
+  display: none;
 }
 
 .srv-shell {
-  max-width: 720px;
-  margin: 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rem;
 }
 
-/* 1. OVERVIEW */
+/* 1. HERO / OVERVIEW */
 .srv-hero {
-  padding-bottom: 40px;
-  border-bottom: 1px solid var(--color-border-soft);
+  padding-top: 5rem;
 }
 
 .srv-title {
-  margin: 0 0 16px;
-  font-size: clamp(32px, 4.5vw, 44px);
+  margin: 0;
+  font-size: 2.25rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--color-text-primary);
+  letter-spacing: -0.025em;
   line-height: 1.12;
+  color: var(--srv-heading);
   text-wrap: balance;
 }
 
 .srv-intro {
-  margin: 0;
-  max-width: 62ch;
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--color-text-body);
+  margin: 1rem 0 0;
+  max-width: 58ch;
+  font-size: 1.0625rem;
+  line-height: 1.625;
+  color: var(--srv-body);
   text-wrap: pretty;
 }
 
-/* SHARED SECTION RHYTHM */
+.srv-hero-actions {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* SHARED SECTION HEADINGS */
 .srv-section {
-  margin-top: 56px;
+  scroll-margin-top: 3rem;
+}
+
+.srv-sec-heading {
+  margin: 0 0 2rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--srv-heading);
 }
 
 .srv-lede {
-  margin: -8px 0 24px;
-  max-width: 68ch;
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--color-text-body);
+  margin: -1rem 0 2rem;
+  max-width: 66ch;
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--srv-body);
   text-wrap: pretty;
-}
-.srv-faq {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-border-soft);
-}
-.srv-faq-item {
-  border-bottom: 1px solid var(--color-border-soft);
-}
-.srv-faq-heading {
-  margin: 0;
-}
-.srv-faq-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 4px;
-  background: transparent;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
-  color: var(--color-text-primary);
-  transition: color 0.18s ease-out;
-}
-.srv-faq-trigger:hover .srv-faq-q,
-.srv-faq-trigger:hover .srv-faq-chevron {
-  color: var(--color-accent);
-}
-.srv-faq-trigger:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-.srv-faq-q {
-  font-family: var(--font-public-sans);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: inherit;
-  transition: color 0.18s ease-out;
-}
-.srv-faq-chevron {
-  flex-shrink: 0;
-  color: var(--color-text-dim);
-  transform: rotate(0deg);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease-out;
-}
-.srv-faq-item.is-open .srv-faq-chevron {
-  transform: rotate(180deg);
-  color: var(--color-accent);
-}
-.srv-faq-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease-out;
-}
-.srv-faq-item.is-open .srv-faq-panel {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.srv-faq-panel-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-.srv-faq-a {
-  margin: 0;
-  padding: 0 4px 18px;
-  max-width: 68ch;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: var(--color-text-muted);
-  text-wrap: pretty;
-}
-@media (prefers-reduced-motion: reduce) {
-  .srv-faq-chevron,
-  .srv-faq-panel {
-    transition: none;
-  }
-}
-.srv-sec-heading {
-  margin: 0 0 22px;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-  color: var(--color-text-primary);
 }
 
-/* 2. SERVICES LIST */
+/* 2. SERVICES */
 .srv-list {
-  border-top: 1px solid var(--color-border-soft);
+  display: flex;
+  flex-direction: column;
 }
 
 .srv-item {
-  padding: 28px 0;
-  border-bottom: 1px solid var(--color-border-soft);
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--srv-border);
   align-items: start;
 }
 
 .srv-item-head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  min-width: 0;
 }
 
 .srv-item-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary);
-  line-height: 1.3;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--srv-heading);
 }
 
 .srv-item-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  min-width: 0;
 }
 
 .srv-item-desc {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--color-text-body);
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--srv-body);
   text-wrap: pretty;
 }
 
 .srv-specs {
   list-style: none;
-  margin: 0;
+  margin: 1.25rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 18px;
-  font-size: 13.5px;
-  color: var(--color-text-muted);
+  row-gap: 0.5rem;
+  column-gap: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--srv-body);
 }
 
 .srv-specs li {
   position: relative;
-  padding-left: 14px;
-  line-height: 1.45;
+  padding-left: 0.875rem;
+  line-height: 1.5;
 }
 
 .srv-specs li::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 8px;
+  top: 0.55em;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--color-text-placeholder);
+  background: var(--srv-muted);
 }
 
 .srv-item-foot {
-  padding-top: 8px;
+  margin-top: 1.5rem;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .srv-sample-link {
-  font-size: 13.5px;
-  color: var(--color-text-dim);
+  font-size: 0.875rem;
+  color: var(--srv-muted);
   text-decoration: none;
   min-height: 36px;
   display: inline-flex;
@@ -851,95 +685,59 @@ onBeforeUnmount(() => {
 }
 
 .srv-sample-link:hover {
-  color: var(--color-accent);
+  color: var(--srv-heading);
 }
 
 .srv-action-link {
   display: inline-flex;
   align-items: center;
+  gap: 0.375rem;
   min-height: 36px;
-  padding: 2px 0;
-  border-bottom: 1px solid var(--color-border-glass-strong);
-  color: var(--color-text-primary);
-  font-size: 13px;
+  color: var(--srv-heading);
+  font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.18s ease-out, color 0.18s ease-out;
+  transition: color 0.18s ease-out;
 }
 
-.srv-action-link:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+.srv-action-arrow {
+  color: var(--srv-muted);
+  transition: transform 0.18s ease-out, color 0.18s ease-out;
 }
 
-/* 3. SELECTED WORK */
+.srv-action-link:hover .srv-action-arrow {
+  color: var(--srv-heading);
+  transform: translateX(2px);
+}
+
+/* 3. SELECTED WORK (2x2 GRID) */
 .srv-work-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
 }
 
 .srv-work-card {
   position: relative;
-  overflow: hidden;
-  padding: 18px 20px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-surface);
+  height: 100%;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--srv-border);
+  background: var(--srv-card-bg);
   text-decoration: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  transition:
-    opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.2s ease-out,
-    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  justify-content: space-between;
+  gap: 1.25rem;
+  transition: border-color 0.2s ease-out;
 }
 
-.srv-work-card.is-pending-reveal {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(0.985);
+.srv-work-card:hover {
+  border-color: var(--srv-border-hover);
 }
 
-.srv-work-card.is-revealed {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.srv-work-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: 0;
-  background: radial-gradient(
-    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
-    rgba(207, 234, 255, 0.12),
-    transparent 68%
-  );
-  transition: opacity 0.22s ease-out;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .srv-work-card:hover {
-    border-color: var(--color-phosphor-40);
-    background: var(--color-surface-card);
-    transform: translate3d(0, -3px, 0);
-    box-shadow: inset 0 1px 0 rgba(207, 234, 255, 0.1);
-  }
-  .srv-work-card:hover::after {
-    opacity: 1;
-  }
-  .srv-work-card:hover .srv-work-name {
-    color: var(--color-accent);
-  }
-  .srv-work-card:hover .srv-work-arrow {
-    color: var(--color-accent);
-    opacity: 1;
-    transform: translate3d(2px, -2px, 0);
-  }
+.srv-work-card:hover .srv-work-arrow {
+  color: var(--srv-heading);
 }
 
 .srv-work-cover {
@@ -950,18 +748,62 @@ onBeforeUnmount(() => {
 }
 
 .srv-work-cover:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--srv-heading);
   outline-offset: -2px;
 }
 
-.srv-work-card:active {
-  transform: translate3d(0, -1px, 0) scale(0.992);
+.srv-work-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.srv-work-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.srv-work-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--srv-heading);
+  line-height: 1.35;
+}
+
+.srv-work-year {
+  font-family: var(--font-geist-mono);
+  font-size: 0.8125rem;
+  color: var(--srv-muted);
+  white-space: nowrap;
+}
+
+.srv-work-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: var(--srv-body);
+}
+
+.srv-work-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.srv-work-tags {
+  font-size: 0.8125rem;
+  color: var(--srv-muted);
+  line-height: 1.4;
 }
 
 .srv-work-foot-right {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .srv-work-actions {
@@ -969,53 +811,11 @@ onBeforeUnmount(() => {
   z-index: 3;
 }
 
-.srv-work-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.srv-work-name {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-  transition: color 0.18s ease-out;
-}
-
-.srv-work-year {
-  font-size: 13px;
-  color: var(--color-text-dim);
-  white-space: nowrap;
-}
-
-.srv-work-desc {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--color-text-muted);
-}
-
-.srv-work-foot {
-  margin-top: auto;
-  padding-top: 6px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.srv-work-tags {
-  font-size: 13px;
-  color: var(--color-text-dim);
-}
-
 .srv-work-arrow {
   font-family: var(--font-geist-mono);
-  font-size: 13px;
-  color: var(--color-text-dim);
-  opacity: 0.7;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease-out, opacity 0.18s ease-out;
+  font-size: 0.8125rem;
+  color: var(--srv-muted);
+  transition: color 0.18s ease-out;
 }
 
 /* 4. PROCESS */
@@ -1023,213 +823,409 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--color-border-soft);
 }
 
 .srv-step {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 14px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--color-border-soft);
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--srv-border);
   align-items: baseline;
 }
 
 .srv-step-num {
-  font-size: 14px;
+  font-family: var(--font-geist-mono);
+  font-size: 0.875rem;
   font-weight: 500;
-  color: var(--color-text-placeholder);
+  color: var(--srv-muted);
   font-variant-numeric: tabular-nums;
 }
 
+.srv-step-body {
+  min-width: 0;
+}
+
 .srv-step h3 {
-  margin: 0 0 4px;
-  font-size: 15.5px;
+  margin: 0 0 0.375rem;
+  font-size: 1rem;
   font-weight: 500;
-  color: var(--color-text-primary);
+  color: var(--srv-heading);
+  line-height: 1.4;
 }
 
 .srv-step p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--srv-body);
+  text-wrap: pretty;
 }
 
-/* 5. TECHNOLOGY STACK */
+/* 5. STACK */
 .srv-stack-grid {
   margin: 0;
-  border-top: 1px solid var(--color-border-soft);
 }
 
 .srv-stack-cell {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-border-soft);
-  align-items: baseline;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--srv-border);
 }
 
 .srv-stack-cell dt {
-  font-size: 13.5px;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--srv-muted);
+  line-height: 1.625;
 }
 
 .srv-stack-cell dd {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--srv-body);
 }
 
-/* 6. CONTACT */
+/* 6. FAQ */
+.srv-faq {
+  margin: 0;
+  padding: 0;
+}
+
+.srv-faq-item {
+  border-top: 1px solid var(--srv-border);
+}
+
+.srv-faq-item:last-child {
+  border-bottom: 1px solid var(--srv-border);
+}
+
+.srv-faq-heading {
+  margin: 0;
+}
+
+.srv-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--srv-heading);
+  transition: color 0.18s ease-out;
+}
+
+.srv-faq-trigger:hover .srv-faq-q {
+  color: #ffffff;
+}
+
+.srv-faq-trigger:hover .srv-faq-chevron {
+  color: var(--srv-heading);
+}
+
+.srv-faq-trigger:focus-visible {
+  outline: 2px solid var(--srv-heading);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.srv-faq-q {
+  font-family: var(--font-public-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #e4e4e7;
+  transition: color 0.18s ease-out;
+}
+
+.srv-faq-item.is-open .srv-faq-q {
+  color: var(--srv-heading);
+}
+
+.srv-faq-chevron {
+  flex-shrink: 0;
+  color: var(--srv-muted);
+  transform: rotate(0deg);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease-out;
+}
+
+.srv-faq-item.is-open .srv-faq-chevron {
+  transform: rotate(180deg);
+  color: var(--srv-heading);
+}
+
+.srv-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out;
+}
+
+.srv-faq-item.is-open .srv-faq-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.srv-faq-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.srv-faq-a {
+  margin: 0;
+  padding: 0 0 1.25rem;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--srv-body);
+  text-wrap: pretty;
+}
+
+/* 7. FOOTER CTA */
 .srv-closing {
-  margin-top: 64px;
-  padding-top: 40px;
-  border-top: 1px solid var(--color-border-soft);
+  padding-top: 4rem;
+  border-top: 1px solid var(--srv-border);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  scroll-margin-top: 3rem;
 }
 
 .srv-closing-title {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 3.4vw, 32px);
-  font-weight: 600;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
   letter-spacing: -0.025em;
-  color: var(--color-text-primary);
+  line-height: 1.25;
+  color: var(--srv-heading);
 }
 
 .srv-closing-sub {
-  margin: 0 0 24px;
+  margin: 0.75rem 0 0;
   max-width: 48ch;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--srv-body);
 }
 
-.srv-hero-actions {
-  margin-top: 24px;
-}
-
-.srv-hero-actions,
 .srv-closing-actions {
+  margin-top: 1.5rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 0.75rem;
 }
 
+/* BUTTONS */
 .srv-btn-primary {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 1.25rem;
   border-radius: 999px;
-  background: var(--color-accent);
-  color: #090c10;
-  font-size: 14px;
+  background: var(--srv-heading);
+  color: #09090b;
+  font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease-out;
+  transition: background-color 0.18s ease-out;
 }
 
 .srv-btn-primary:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
+  background: #e4e4e7;
 }
 
 .srv-btn-secondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 1.25rem;
   border-radius: 999px;
-  border: 1px solid var(--color-border-glass-strong);
+  border: 1px solid var(--srv-border);
   background: transparent;
-  color: var(--color-text-primary);
-  font-size: 14px;
+  color: var(--srv-heading);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
+  transition: border-color 0.18s ease-out, background-color 0.18s ease-out;
 }
 
 .srv-btn-secondary:hover {
-  border-color: var(--color-phosphor-40);
-  background: rgba(207, 234, 255, 0.06);
+  border-color: var(--srv-border-hover);
+  background: rgba(39, 39, 42, 0.35);
 }
 
-@media (width <= 1160px) {
-  .srv-toc {
-    position: static;
-    width: 100%;
-    max-width: 720px;
-    margin: 0 auto 28px;
-  }
-  .srv-toc-label {
-    margin-bottom: 10px;
-  }
-  .srv-toc-list {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .srv-toc-link {
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border-subtle);
-    font-size: 12.5px;
-  }
-  .srv-toc-link.is-active {
-    border-color: var(--color-phosphor-40);
-    background: rgba(207, 234, 255, 0.06);
-  }
-  .srv-toc-rail {
-    display: none;
-  }
-}
-
-@media (width <= 720px) {
+/* TABLET & DESKTOP (md: >= 768px) */
+@media (min-width: 768px) {
   .srv-page {
-    padding: 72px 16px 164px;
+    padding: 0 2.5rem 9rem;
   }
+
+  .srv-shell {
+    gap: 7rem;
+  }
+
+  .srv-hero {
+    padding-top: 7rem;
+  }
+
+  .srv-title {
+    font-size: 3rem;
+    line-height: 1.08;
+  }
+
+  .srv-sec-heading {
+    font-size: 1.5rem;
+  }
+
   .srv-item {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 22px 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
+
+  .srv-item-head {
+    grid-column: span 4 / span 4;
+  }
+
+  .srv-item-body {
+    grid-column: span 8 / span 8;
+  }
+
+  .srv-work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .srv-step {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .srv-stack-cell {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+
+  .srv-stack-cell dt {
+    width: 9rem;
+    flex-shrink: 0;
+  }
+
+  .srv-closing-title {
+    font-size: 1.875rem;
+  }
+}
+
+/* XL DESKTOP (xl: >= 1280px) — STICKY SIDEBAR */
+@media (min-width: 1280px) {
+  .srv-container {
+    max-width: 64rem;
+  }
+
+  .srv-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 4rem;
+  }
+
+  .srv-toc {
+    display: block;
+    position: sticky;
+    top: 3.5rem;
+    margin-top: 7rem;
+    width: 10rem;
+    flex-shrink: 0;
+  }
+
+  .srv-toc-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--srv-muted);
+    margin-bottom: 0.875rem;
+  }
+
+  .srv-toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .srv-toc-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.375rem 0;
+    font-size: 0.8125rem;
+    color: var(--srv-muted);
+    text-decoration: none;
+    transition: color 0.18s ease-out;
+  }
+
+  .srv-toc-rail {
+    width: 0.75rem;
+    height: 1px;
+    background: var(--srv-border-hover);
+    transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease-out;
+  }
+
+  .srv-toc-link:hover {
+    color: var(--srv-body);
+  }
+
+  .srv-toc-link.is-active {
+    color: var(--srv-heading);
+  }
+
+  .srv-toc-link.is-active .srv-toc-rail {
+    width: 1.25rem;
+    background: var(--srv-heading);
+  }
+
+  .srv-shell {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* SMALL MOBILE TOUCH TARGETS */
+@media (max-width: 479px) {
+  .srv-specs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .srv-sample-link,
   .srv-action-link {
     min-height: 44px;
   }
-  .srv-specs,
-  .srv-work-grid,
-  .srv-stack-cell {
-    grid-template-columns: 1fr;
-  }
-  .srv-stack-cell {
-    gap: 6px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .srv-work-card,
-  .srv-work-card::after,
-  .srv-work-name,
-  .srv-work-arrow,
+  .srv-faq-chevron,
+  .srv-faq-panel,
   .srv-toc-rail,
   .srv-toc-link,
+  .srv-work-card,
+  .srv-work-arrow,
+  .srv-action-arrow,
   .srv-sample-link,
   .srv-action-link,
   .srv-btn-primary,
   .srv-btn-secondary {
-    transition: border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.2s ease-out !important;
+    transition: none !important;
     transform: none !important;
-  }
-  .srv-work-card.is-pending-reveal {
-    opacity: 1 !important;
   }
 }
 </style>
