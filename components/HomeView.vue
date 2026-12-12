@@ -49,6 +49,7 @@
         <div class="nh-copy" :style="copyDepthStyle">
           <h1 class="nh-identity">
             <span
+              ref="nameRef"
               class="nh-name nh-reveal"
               @mouseenter="toggleDisplayName"
             >{{ displayName }}</span>
@@ -478,7 +479,7 @@ import {
   REVEAL_SELECTORS,
 } from '~/utils/introTimeline.mjs'
 import { bindPointerSpotlight, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
-import { playTextScramble } from '~/utils/textScramble'
+import { morphTextScramble, playTextScramble } from '~/utils/textScramble'
 
 const props = defineProps<{
   locale: Locale
@@ -507,8 +508,9 @@ interface DotMoonHandle {
   el: HTMLElement | null
 }
 
-const INTRO_SEEN_KEY = 'portfolio-intro-seen'
+let hasPlayedIntro = false
 const moonCompRef = ref<DotMoonHandle | null>(null)
+const nameRef = ref<HTMLElement | null>(null)
 const hasInitialWorkQuery = typeof route.query.work === 'string' && Boolean(CASE_STUDIES[route.query.work])
 const isIntro = ref(!hasInitialWorkQuery)
 const dockIntro = ref(isIntro.value)
@@ -517,24 +519,17 @@ const quotePhase = ref<'in' | 'out' | null>(null)
 let introRaf = 0
 let unlockIntroScroll: (() => void) | null = null
 let stopScramble: (() => void) | null = null
+let stopNameMorph: (() => void) | null = null
 const introTimers: Array<ReturnType<typeof setTimeout>> = []
 const introAnimations: Animation[] = []
 let cleanupHomeEffects: (() => void) | null = null
 
 function hasSeenIntro(): boolean {
-  try {
-    return sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
+  return hasPlayedIntro
 }
 
 function markIntroSeen() {
-  try {
-    sessionStorage.setItem(INTRO_SEEN_KEY, '1')
-  } catch {
-    /* storage unavailable */
-  }
+  hasPlayedIntro = true
 }
 
 function lockIntroScroll() {
@@ -633,6 +628,7 @@ function runIntro() {
   introTimers.push(
     setTimeout(() => {
       stopScramble?.()
+  stopNameMorph?.()
       stopScramble = playTextScramble(
         rootRef.value,
         buildScrambleSchedule(INTRO_TIMING.scrambleOffsetMs, INTRO_TIMING.revealStaggerMs),
@@ -678,8 +674,14 @@ const copyDepthStyle = computed(() => {
   }
 })
 
-function toggleDisplayName() {
+async function toggleDisplayName() {
+  const el = nameRef.value
+  const fromText = el?.textContent || displayName.value
   altMode.value = !altMode.value
+  const toText = displayName.value
+  stopNameMorph?.()
+  await nextTick()
+  stopNameMorph = morphTextScramble(el, fromText, toText)
 }
 
 function onCtaMove(e: PointerEvent) {
@@ -968,6 +970,7 @@ onBeforeUnmount(() => {
   for (const anim of introAnimations) anim.cancel()
   introAnimations.length = 0
   stopScramble?.()
+  stopNameMorph?.()
   stopScramble = null
   unlockIntroScroll?.()
   dockIntro.value = false
@@ -1539,6 +1542,7 @@ const stars = Array.from(
   display: flex;
   container: media-tile / inline-size;
   text-decoration: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
   transition:
     border-color 0.2s ease-out,
     transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1602,6 +1606,7 @@ const stars = Array.from(
   position: relative;
   overflow: hidden;
   container: media-tile / inline-size;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
   transition:
     border-color 0.2s ease-out,
     transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1754,13 +1759,18 @@ const stars = Array.from(
   position: relative;
   overflow: hidden;
   container: media-tile / inline-size;
-  transition: border-color 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
+  transition:
+    border-color 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .entry .image-card {
   border: none;
   border-radius: 0;
   background-color: transparent;
+  box-shadow: none;
   position: absolute;
   inset: 0;
 }
@@ -1859,6 +1869,7 @@ const stars = Array.from(
   border-radius: 8px;
   background: rgba(11, 11, 13, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   width: fit-content;
@@ -2095,6 +2106,7 @@ const stars = Array.from(
   overflow: hidden;
   border: 1px solid var(--color-border-glass);
   background: #0d0e11;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .nh-lb-media {
@@ -2117,6 +2129,7 @@ const stars = Array.from(
   max-height: 80vh;
   border: 1px solid var(--color-border-subtle);
   border-radius: 7.434px;
+  box-shadow: 0 28px 72px var(--color-shadow-modal), 0 8px 24px rgba(0, 0, 0, 0.5);
   display: block;
 }
 

@@ -22,11 +22,12 @@ export const DOCK_META = {
     auditLabel: 'Audit',
     auditValue: 'Web / System (Free)',
     askPlaceholder: 'Ask anything about Abhay…',
-    askGreeting: 'Ask AI about Abhay’s tech stack, projects (SSNLC.IN, InterviewIQ.AI, KisanPool), DevOps setup, or education. Replies are generated from portfolio facts.',
+    askGreeting: 'Ask about Abhay’s stack, answered directly from his portfolio.',
     suggestions: [
       'What stack does Abhay use?',
       'Tell me about his projects',
       'What is his DevOps setup?',
+      'What is his education?',
     ],
   },
   fr: {
@@ -57,6 +58,7 @@ export const DOCK_META = {
       'Quelle stack utilise Abhay ?',
       'Parle-moi de ses projets',
       'Quelle est son infrastructure DevOps ?',
+      'Quelle est sa formation ?',
     ],
   },
 } as const

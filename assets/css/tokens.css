@@ -183,6 +183,7 @@ button {
   background: #0e0e0ee0;
   border: 1px solid #ffffff14;
   border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
   white-space: nowrap;
   user-select: none;
   pointer-events: none;

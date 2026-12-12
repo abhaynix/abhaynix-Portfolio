@@ -79,11 +79,11 @@ test('buildScrambleSchedule aligns scramble targets with staggered hero reveal o
   ])
 })
 
-test('combined opening animation wires ring loader, session gating, and reduced motion', () => {
+test('combined opening animation wires ring loader, reload gating, and reduced motion', () => {
   assert.match(quote, /slq-ring-arc/)
   assert.match(quote, /Victor Hugo/)
   assert.match(home, /SiteLoaderQuote/)
-  assert.match(home, /portfolio-intro-seen/)
+  assert.match(home, /hasPlayedIntro/)
   assert.match(home, /prefersReducedMotion/)
   assert.match(home, /playTextScramble/)
   assert.match(tokens, /@property --nh-moon-sink/)

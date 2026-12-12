@@ -226,7 +226,18 @@
           </div>
         </div>
 
-        <div class="sd-bar">
+        <div
+          ref="barRef"
+          class="sd-bar"
+          :class="{ 'has-pill': pillVisible }"
+        >
+          <span
+            v-if="pillVisible"
+            class="sd-pill"
+            :class="{ 'is-animated': pillReady }"
+            :style="pillStyle"
+            aria-hidden="true"
+          />
           <NuxtLink
             :to="locale === 'fr' ? '/fr' : '/'"
             class="sd-item"
@@ -271,11 +282,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { DOCK_META } from '~/data/dock'
 import type { Locale } from '~/data/types'
 import { copyText } from '~/utils/clipboard.mjs'
 import { formatAnswer } from '~/utils/format-answer.mjs'
+import { prefersReducedMotion } from '~/utils/motion'
+
+type PillRect = { left: number; width: number }
+let lastPillRect: PillRect | null = null
 
 const props = defineProps<{
   locale: Locale
@@ -286,7 +301,11 @@ const props = defineProps<{
 const meta = computed(() => DOCK_META[props.locale])
 
 const dockRef = ref<HTMLElement | null>(null)
+const barRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
+const pillVisible = ref(false)
+const pillReady = ref(false)
+const pillStyle = ref<Record<string, string>>({})
 const contactOpen = ref(false)
 const askOpen = ref(false)
 const copied = ref(false)
@@ -373,14 +392,79 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
+async function syncPill(animateFromPrevious: boolean) {
+  const bar = barRef.value
+  if (!bar) return
+  const activeEl = (
+    contactOpen.value
+      ? bar.querySelector<HTMLElement>('.sd-item.is-plain.is-active')
+      : bar.querySelector<HTMLElement>('.sd-item.is-active')
+  )
+  if (!activeEl) {
+    pillVisible.value = false
+    pillReady.value = false
+    lastPillRect = null
+    return
+  }
+
+  const nextRect: PillRect = {
+    left: activeEl.offsetLeft,
+    width: activeEl.offsetWidth,
+  }
+  const reduced = prefersReducedMotion()
+
+  if (animateFromPrevious && lastPillRect && !reduced) {
+    pillReady.value = false
+    pillVisible.value = true
+    pillStyle.value = {
+      width: `${lastPillRect.width}px`,
+      transform: `translate3d(${lastPillRect.left}px, 0, 0)`,
+    }
+    await nextTick()
+    void bar.offsetWidth
+    pillReady.value = true
+  } else {
+    pillVisible.value = true
+    pillReady.value = !reduced
+  }
+
+  pillStyle.value = {
+    width: `${nextRect.width}px`,
+    transform: `translate3d(${nextRect.left}px, 0, 0)`,
+  }
+  lastPillRect = nextRect
+}
+
+function onResize() {
+  void syncPill(false)
+}
+
+watch(
+  [() => props.activeTab, () => contactOpen.value, () => props.locale],
+  async () => {
+    await nextTick()
+    void syncPill(true)
+  },
+)
+
+watch(askOpen, async (open) => {
+  if (!open) {
+    await nextTick()
+    void syncPill(false)
+  }
+})
+
 onMounted(() => {
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKeyDown)
+  window.addEventListener('resize', onResize, { passive: true })
+  void syncPill(true)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('resize', onResize)
 })
 </script>
 
@@ -583,10 +667,29 @@ onBeforeUnmount(() => {
 }
 
 .sd-bar {
+  position: relative;
   align-items: center;
   justify-content: center;
   gap: 2px;
   display: flex;
+}
+
+.sd-pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(var(--color-surface-raised-top), var(--color-surface-raised-bottom));
+  box-shadow: inset 0 1px var(--color-inset-highlight), 0 0 0 1px var(--color-shadow), 0 1px 2px var(--color-shadow-soft);
+}
+
+.sd-pill.is-animated {
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sd-drawer {
@@ -754,6 +857,8 @@ onBeforeUnmount(() => {
 }
 
 .sd-item {
+  position: relative;
+  z-index: 1;
   min-height: 44px;
   font-family: var(--font-public-sans);
   letter-spacing: -0.01em;
@@ -769,8 +874,17 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  transition: color 0.15s ease-out, background 0.15s ease-out;
+  transition: color 0.2s ease-out, background 0.15s ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
+}
+
+.sd-item:active {
+  transform: scale(0.97);
+}
+
+.sd-bar.has-pill .sd-item.is-active {
+  background: transparent;
+  box-shadow: none;
 }
 
 .sd-item.is-plain {
@@ -1052,6 +1166,7 @@ onBeforeUnmount(() => {
   .sd-ask-icon,
   .sd-link-icon,
   .sd-dot,
+  .sd-pill,
   .sd-suggestion {
     transition: none;
     transform: none !important;

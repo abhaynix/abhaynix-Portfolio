@@ -211,3 +211,83 @@ export function playTextScramble(
   rafId = requestAnimationFrame(frame)
   return cleanup
 }
+
+/**
+ * Morphs an element's text from `fromText` to `toText` with a Matrix-style
+ * phosphor glyph scramble and left-to-right character decode.
+ */
+export function morphTextScramble(
+  el: HTMLElement | null,
+  fromText: string,
+  toText: string,
+  durationMs = 420,
+): () => void {
+  if (typeof window === 'undefined' || !el) return () => {}
+  if (prefersReducedMotion()) {
+    el.textContent = toText
+    return () => {}
+  }
+
+  const cfg = DEFAULT_SCRAMBLE_CONFIG
+  const matrixCharset = '01アイウエオカキクケコABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>'
+  const glowShadow = `0 0 ${cfg.glowBlur * 1.4}px rgba(70, 150, 255, ${cfg.glowOpacity})`
+  const origColor = el.style.color
+  const origShadow = el.style.textShadow
+  const tickMs = 42
+
+  let rafId = 0
+  let cleaned = false
+  let lastBucket = -1
+  const glyphs: string[] = []
+  const startTime = performance.now()
+
+  const cleanup = () => {
+    if (cleaned) return
+    cleaned = true
+    if (rafId) cancelAnimationFrame(rafId)
+    el.textContent = toText
+    el.style.color = origColor
+    el.style.textShadow = origShadow
+  }
+
+  const frame = (now: number) => {
+    if (cleaned) return
+    const elapsed = now - startTime
+    const p = Math.min(1, Math.max(0, elapsed / durationMs))
+    if (p >= 1) {
+      cleanup()
+      return
+    }
+
+    const currentLen = Math.round(fromText.length + (toText.length - fromText.length) * p)
+    const lockedCount = Math.floor(toText.length * p)
+    const tickBucket = Math.floor(elapsed / tickMs)
+    const refreshGlyphs = tickBucket !== lastBucket
+    if (refreshGlyphs) lastBucket = tickBucket
+
+    let out = ''
+    for (let i = 0; i < currentLen; i++) {
+      if (i < lockedCount) {
+        out += toText[i] ?? ''
+      } else {
+        const targetChar = toText[i]
+        if (targetChar === ' ') {
+          out += ' '
+        } else {
+          if (refreshGlyphs || !glyphs[i]) {
+            glyphs[i] = randomGlyph(matrixCharset)
+          }
+          out += glyphs[i]
+        }
+      }
+    }
+
+    el.textContent = out
+    el.style.color = cfg.color
+    el.style.textShadow = glowShadow
+    rafId = requestAnimationFrame(frame)
+  }
+
+  rafId = requestAnimationFrame(frame)
+  return cleanup
+}

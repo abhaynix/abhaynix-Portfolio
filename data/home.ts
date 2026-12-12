@@ -6,7 +6,7 @@ export const HOME_META = {
     altName: 'abhaynix',
     role: 'Full-stack developer',
     intro:
-      'I build things for the web.\nComputer Engineering student in Pune, open to freelance work.',
+      'I build fast, scalable web applications and digital products for startups and modern teams. Computer Engineering student in Pune, available for freelance projects.',
     bookCall: 'Explore work',
     auditCta: 'Web / code audit',
     availability: 'Pune, Maharashtra, India · 2024 – Present',
@@ -18,7 +18,7 @@ export const HOME_META = {
     altName: 'abhaynix',
     role: 'Développeur full-stack',
     intro:
-      'Je crée des produits pour le web.\nÉtudiant en génie informatique à Pune, disponible en freelance.',
+      'Je conçois des applications web rapides et évolutives ainsi que des produits numériques pour les startups et les équipes modernes. Étudiant en génie informatique à Pune, disponible pour des projets freelance.',
     bookCall: 'Voir les projets',
     auditCta: 'Audit web / code',
     availability: 'Pune, Maharashtra, Inde · 2024 – Présent',
