@@ -1157,7 +1157,7 @@ const stars = Array.from(
 }
 
 .nh-name {
-  font-family: var(--font-public-sans);
+  font-family: var(--font-display);
   letter-spacing: -0.03em;
   color: var(--color-text-primary);
   font-size: clamp(30px, 3.4vw, 44px);
@@ -1175,7 +1175,7 @@ const stars = Array.from(
 
 .nh-intro {
   max-width: 620px;
-  font-family: var(--font-public-sans);
+  font-family: var(--font-geist-sans);
   letter-spacing: -0.01em;
   color: var(--color-text-muted);
   text-wrap: pretty;
@@ -1203,14 +1203,14 @@ const stars = Array.from(
   letter-spacing: -0.01em;
   text-transform: none;
   white-space: nowrap;
-  color: #090c10;
-  background: var(--color-accent);
-  border: 1px solid transparent;
-  border-radius: 999px;
+  color: #fafafa;
+  background: var(--color-bg);
+  border: 1px solid var(--color-shadow-strong);
+  border-radius: 10px;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 8px 20px;
+  min-height: 40px;
+  padding: 8px 16px;
   font-size: 15px;
   font-weight: 500;
   line-height: 22px;
@@ -1218,7 +1218,7 @@ const stars = Array.from(
   transition: border-color 0.22s ease-out, box-shadow 0.22s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   display: inline-flex;
   position: relative;
-  box-shadow: 0 6px 24px rgba(207, 234, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .nh-cta::after {
@@ -1226,7 +1226,7 @@ const stars = Array.from(
   z-index: -2;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--color-accent);
+  background: var(--color-bg);
   transition: filter 0.22s;
   position: absolute;
   inset: 0;
@@ -1487,7 +1487,7 @@ const stars = Array.from(
 .nh-mosaic {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  padding: 0 16px 124px;
+  padding: 0 24px 106.67px;
   display: grid;
 }
 
@@ -1542,7 +1542,7 @@ const stars = Array.from(
   display: flex;
   container: media-tile / inline-size;
   text-decoration: none;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.4);
   transition:
     border-color 0.2s ease-out,
     transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1606,7 +1606,7 @@ const stars = Array.from(
   position: relative;
   overflow: hidden;
   container: media-tile / inline-size;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.4);
   transition:
     border-color 0.2s ease-out,
     transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1759,7 +1759,7 @@ const stars = Array.from(
   position: relative;
   overflow: hidden;
   container: media-tile / inline-size;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.4);
   transition:
     border-color 0.26s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),

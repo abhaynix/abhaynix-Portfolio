@@ -504,8 +504,8 @@ onBeforeUnmount(() => {
   height: 96px;
   background: linear-gradient(
     to top,
-    rgba(9, 12, 18, 0.88) 0%,
-    rgba(9, 12, 18, 0.45) 48%,
+    rgba(11, 11, 11, 0.88) 0%,
+    rgba(11, 11, 11, 0.45) 48%,
     transparent 100%
   );
   pointer-events: none;
@@ -542,7 +542,7 @@ onBeforeUnmount(() => {
     border-color: var(--color-border-subtle);
   }
   .sd::before {
-    background: linear-gradient(to top, var(--color-bg) 0%, rgba(9, 12, 18, 0.85) 60%, transparent 100%);
+    background: linear-gradient(to top, var(--color-bg) 0%, rgba(11, 11, 11, 0.85) 60%, transparent 100%);
   }
 }
 
@@ -916,7 +916,7 @@ onBeforeUnmount(() => {
 }
 
 .sd-item.is-active .sd-dot {
-  background: rgb(var(--phosphor));
+  background: var(--color-accent);
   filter: none;
 }
 

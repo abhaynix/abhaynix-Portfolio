@@ -36,10 +36,10 @@ export default defineNuxtConfig({
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
       ],
       meta: [
-        { name: 'theme-color', content: '#090c12' },
+        { name: 'theme-color', content: '#0b0b0b' },
       ],
     },
   },
@@ -69,7 +69,7 @@ export default defineNuxtConfig({
       '/og-image.png': {
         headers: { 'cache-control': 'public, max-age=86400' },
       },
-      '/favicon.svg': {
+      '/favicon.ico': {
         headers: { 'cache-control': 'public, max-age=86400' },
       },
       '/': { headers: htmlRouteHeaders },

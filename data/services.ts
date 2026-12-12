@@ -25,21 +25,17 @@ export interface ServicesCopy {
 export const SERVICES_COPY: Record<Locale, ServicesCopy> = {
   en: {
     headings: {
-      services: 'What services do I offer?',
-      work: 'What have I built?',
-      process: 'How does a project work?',
-      stack: 'Which technologies do I use?',
-      faq: 'Frequently asked questions',
+      services: 'Services',
+      work: 'Selected Work',
+      process: 'Process',
+      stack: 'Stack',
+      faq: 'FAQ',
     },
     ledes: {
-      services:
-        'I offer three services: full-stack web development, AI integration and automation, and DevOps and infrastructure. In short, I build the web app, connect AI features to it, and set up the Linux servers that run it, so one person can own a project from the first sketch to a live deployment.',
-      work:
-        'I have shipped a live college portal (SSNLC.IN), an AI mock interview app (InterviewIQ.AI), a hackathon-winning produce transport app (KisanPool) and a self-hosted VPS stack. Each case study lists the stack, the deliverables and the technical highlights.',
-      process:
-        'Every project follows four steps: discover, plan, build and deploy. Requirements and user flows come first, then the stack and database schema, then small tested iterations, and finally server setup, deployment and handover documentation.',
-      stack:
-        'My stack is React, Next.js and TypeScript for the interface, Node.js, Express and FastAPI for APIs, MongoDB, PostgreSQL and Cloud Firestore for data, and Docker, Linux, Traefik and Caddy for infrastructure and deployment.',
+      services: '',
+      work: '',
+      process: '',
+      stack: '',
     },
     processName: 'How a full-stack web project works with Abhay Jadhav',
     processDescription:
@@ -47,60 +43,46 @@ export const SERVICES_COPY: Record<Locale, ServicesCopy> = {
     processSteps: [
       {
         title: 'Discover',
-        description:
-          'Review requirements and map out the user flows. We agree who uses the product, what each person needs to do, and what must work on day one. This keeps the first version small enough to finish and clear enough to test.',
+        description: 'Lock down user flows and day-one scope.',
       },
       {
         title: 'Plan',
-        description:
-          'Pick the stack, database schema, and rollout plan. I choose tools you can maintain, sketch the data model and the API, and list integrations such as payments or AI. You see the plan before the main build starts.',
+        description: 'Finalize stack, data model, APIs, and integrations.',
       },
       {
         title: 'Build',
-        description:
-          'Write and test each piece in small iterations. Features land one at a time, so you can review working software instead of waiting for one big reveal. Input validation and authentication are built in from the start.',
+        description: 'Ship tested features in small iterations with auth and validation baked in.',
       },
       {
         title: 'Deploy',
-        description:
-          'Configure the server, deploy, and hand over the docs. Hosting runs on Docker and a Linux VPS with HTTPS handled automatically, and releases can be automated with GitHub Actions. Written documentation keeps the setup easy to maintain.',
+        description: 'Configure Linux/Docker hosting, automate CI/CD, and hand over docs.',
       },
     ],
     faqs: [
       {
-        question: 'What does a full-stack developer build for clients?',
+        question: 'How much does a project cost?',
         answer:
-          'A full-stack developer builds both sides of a web product: the interface people see, and the server, API and database behind it. I build web apps with React or Next.js, REST APIs with Node.js, Express or Python FastAPI, and data layers on MongoDB, PostgreSQL or Cloud Firestore, then deploy them so they stay online.',
+          'The cost depends on scope: the number of user roles, integrations such as payments or AI, and whether hosting and deployment are included. I do not publish a fixed price list. Send your requirements through the free audit or email and I will reply with an estimate based on the features you need.',
       },
       {
-        question: 'How much does a full-stack web app cost?',
+        question: 'Do you handle hosting and deployment?',
         answer:
-          'The cost depends on scope: the number of user roles, integrations such as payments or AI, and whether hosting and deployment are included. I do not publish a fixed price list. Send your requirements through the free audit or contact details and I will reply with an estimate based on the features you actually need.',
+          'Yes. I deploy containerized apps on Linux VPS servers with Docker and Docker Compose, put Traefik or Caddy in front with automatic Let’s Encrypt HTTPS, and automate releases with GitHub Actions. SSNLC.IN is deployed this way, and I hand over clear documentation at the end of every project.',
       },
       {
-        question: 'Can a student freelancer host and deploy my app on a VPS?',
+        question: 'Can you add AI to an existing app?',
         answer:
-          'Yes. I deploy containerized apps on Linux VPS servers with Docker and Docker Compose, put Traefik or Caddy in front with automatic Let’s Encrypt HTTPS, and automate releases with GitHub Actions. SSNLC.IN, a live college portal, is deployed this way, and I hand over documentation at the end of a project.',
+          'Yes. I integrate Gemini and Groq language models into existing web apps for tasks such as PDF parsing, question generation, and structured data extraction. InterviewIQ.AI is an example: it reads a resume PDF and job description, generates tailored questions, and wraps every model call in strict server-side validation.',
       },
       {
-        question: 'Can you add AI features like Gemini or Groq to an existing app?',
+        question: 'What’s in the free audit?',
         answer:
-          'Yes. I integrate Gemini and Groq language models into web apps for tasks such as reading PDFs, generating questions and extracting structured data. InterviewIQ.AI is an example: it reads a resume PDF and a job description, generates interview questions, and wraps every model call in strict server-side validation.',
+          'Send a link to your website, web app, or REST API and I review frontend performance, authentication, CORS and CSP headers, and caching, then reply with concrete fixes. The audit form prepares an email draft that you review and send yourself, so nothing is submitted until you press Send.',
       },
       {
-        question: 'What is included in the free web and system audit?',
+        question: 'Where are you based?',
         answer:
-          'Send a link to your website, web app or REST API and I review frontend performance, authentication, CORS and CSP headers, and caching, then reply with specific fixes. The audit form prepares an email draft that you review and send yourself, so nothing is submitted until you press Send in your email app.',
-      },
-      {
-        question: 'Which technologies do you work with?',
-        answer:
-          'My main stack is React, Next.js and TypeScript on the frontend, Node.js, Express and Python FastAPI on the backend, MongoDB, PostgreSQL and Cloud Firestore for data, and Docker, Linux, Traefik and Caddy for infrastructure. I also use the Gemini and Groq APIs to add AI features to applications.',
-      },
-      {
-        question: 'Where are you based and how can I contact you?',
-        answer:
-          'I am based in Pune, Maharashtra, India, and I freelance while completing a B.E. in Computer Engineering. You can reach me by email at abhayyy.dev@gmail.com, on GitHub at github.com/abhaynix or on LinkedIn, or you can start with the free audit form to describe your project.',
+          'I am based in Pune, Maharashtra, India, and freelance while completing a B.E. in Computer Engineering. You can reach me by email at abhayyy.dev@gmail.com, on GitHub at github.com/abhaynix, or on LinkedIn, or start with the free audit form to describe what you are building.',
       },
     ],
   },

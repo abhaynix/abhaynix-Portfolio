@@ -177,27 +177,6 @@
                 </div>
               </div>
             </div>
-
-            <div v-if="!ghFailed" class="ab-gh-strip" :class="{ 'is-on': gh }">
-              <a
-                v-if="gh"
-                class="ab-gh"
-                :href="gh.url"
-                :title="gh.message"
-                target="_blank"
-                rel="noopener noreferrer"
-                :aria-label="`GitHub, ${gh.repo}: ${gh.message}, ${ghAgo}`"
-              >
-                <span class="ab-gh-row">
-                  <span class="ab-gh-prompt">~/abhaynix $ gh status</span>
-                  <span class="ab-gh-ago">{{ ghAgo }}</span>
-                </span>
-                <span class="ab-gh-row">
-                  <span class="ab-gh-repo">{{ gh.repo }}</span>
-                  <span class="ab-gh-msg">“{{ gh.message }}”</span>
-                </span>
-              </a>
-            </div>
           </div>
         </div>
         <div class="ab-hatch ab-hatch-right" aria-hidden="true" />
@@ -217,6 +196,32 @@
             }}
           </p>
         </header>
+
+        <section v-if="!ghFailed" class="ab-section ab-gh-section" aria-label="GitHub activity">
+          <h3 class="ab-sec-title">
+            {{ locale === 'fr' ? 'Activité GitHub récente' : 'Latest GitHub activity' }}
+          </h3>
+          <div class="ab-gh-strip" :class="{ 'is-on': gh }">
+            <a
+              v-if="gh"
+              class="ab-gh"
+              :href="gh.url"
+              :title="gh.message"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`GitHub, ${gh.repo}: ${gh.message}, ${ghAgo}`"
+            >
+              <span class="ab-gh-row">
+                <span class="ab-gh-prompt">~/abhaynix $ gh status</span>
+                <span class="ab-gh-ago">{{ ghAgo }}</span>
+              </span>
+              <span class="ab-gh-row">
+                <span class="ab-gh-repo">{{ gh.repo }}</span>
+                <span class="ab-gh-msg">“{{ gh.message }}”</span>
+              </span>
+            </a>
+          </div>
+        </section>
 
         <section class="ab-section">
           <h3 class="ab-sec-title">
@@ -959,22 +964,24 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-/* GH STATUS STRIP. Height is reserved while loading so late data never shifts
+/* GH STATUS SECTION. Height is reserved while loading so late data never shifts
    layout; the border and background only appear once data is shown. */
 .ab-gh-strip {
-  grid-column: 1 / -1;
   min-width: 0;
-  min-height: 54px;
+  min-height: 58px;
   display: flex;
   align-items: center;
-  padding: 10px 20px;
+  padding: 12px 16px;
   box-sizing: border-box;
-  border-top: 1px solid transparent;
+  border-radius: 7.434px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
 }
 
 .ab-gh-strip.is-on {
-  border-top-color: var(--color-border-soft);
-  background: rgba(14, 19, 27, 0.55);
+  border-color: var(--color-border-soft);
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .ab-gh {

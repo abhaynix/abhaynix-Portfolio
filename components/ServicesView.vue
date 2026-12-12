@@ -43,10 +43,18 @@
           <p class="srv-intro">
             {{
               locale === 'fr'
-                ? 'Je conçois des applications web, j’ajoute des fonctionnalités IA et je gère les serveurs Linux qui les hébergent.'
-                : 'I build web apps, add AI features, and manage the Linux servers they run on.'
+                ? 'Un seul ingénieur pour votre application web, vos fonctionnalités IA et votre serveur Linux.'
+                : 'One engineer for your web app, AI features, and Linux server.'
             }}
           </p>
+          <div class="srv-hero-actions">
+            <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
+              {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
+            </NuxtLink>
+            <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
+              {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
+            </NuxtLink>
+          </div>
         </header>
 
         <!-- 2. Services -->
@@ -54,7 +62,7 @@
           <h2 id="srv-services-heading" class="srv-sec-heading">
             {{ copy.headings.services }}
           </h2>
-          <p class="srv-lede">{{ copy.ledes.services }}</p>
+          <p v-if="copy.ledes.services" class="srv-lede">{{ copy.ledes.services }}</p>
 
           <div class="srv-list">
             <article v-for="service in services" :key="service.num" class="srv-item">
@@ -93,7 +101,7 @@
           <h2 id="srv-work-heading" class="srv-sec-heading">
             {{ copy.headings.work }}
           </h2>
-          <p class="srv-lede">{{ copy.ledes.work }}</p>
+          <p v-if="copy.ledes.work" class="srv-lede">{{ copy.ledes.work }}</p>
 
           <div class="srv-work-grid">
             <article
@@ -135,7 +143,7 @@
           <h2 id="srv-process-heading" class="srv-sec-heading">
             {{ copy.headings.process }}
           </h2>
-          <p class="srv-lede">{{ copy.ledes.process }}</p>
+          <p v-if="copy.ledes.process" class="srv-lede">{{ copy.ledes.process }}</p>
 
           <ol class="srv-steps">
             <li v-for="step in processSteps" :key="step.num" class="srv-step">
@@ -153,7 +161,7 @@
           <h2 id="srv-stack-heading" class="srv-sec-heading">
             {{ copy.headings.stack }}
           </h2>
-          <p class="srv-lede">{{ copy.ledes.stack }}</p>
+          <p v-if="copy.ledes.stack" class="srv-lede">{{ copy.ledes.stack }}</p>
 
           <dl class="srv-stack-grid">
             <div v-for="group in stackGroups" :key="group.label" class="srv-stack-cell">
@@ -169,14 +177,54 @@
             {{ copy.headings.faq }}
           </h2>
 
-          <dl class="srv-faq">
-            <div v-for="faq in copy.faqs" :key="faq.question" class="srv-faq-item">
-              <dt>
-                <h3 class="srv-faq-q">{{ faq.question }}</h3>
-              </dt>
-              <dd class="srv-faq-a">{{ faq.answer }}</dd>
+          <div class="srv-faq">
+            <div
+              v-for="(faq, idx) in copy.faqs"
+              :key="faq.question"
+              class="srv-faq-item"
+              :class="{ 'is-open': openFaqIndex === idx }"
+            >
+              <h3 class="srv-faq-heading">
+                <button
+                  :id="`srv-faq-trigger-${idx}`"
+                  type="button"
+                  class="srv-faq-trigger"
+                  :aria-expanded="openFaqIndex === idx"
+                  :aria-controls="`srv-faq-panel-${idx}`"
+                  @click="toggleFaq(idx)"
+                >
+                  <span class="srv-faq-q">{{ faq.question }}</span>
+                  <svg
+                    class="srv-faq-chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 6L8 10L12 6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </h3>
+              <div
+                :id="`srv-faq-panel-${idx}`"
+                class="srv-faq-panel"
+                role="region"
+                :aria-labelledby="`srv-faq-trigger-${idx}`"
+                :aria-hidden="openFaqIndex !== idx"
+              >
+                <div class="srv-faq-panel-inner">
+                  <p class="srv-faq-a">{{ faq.answer }}</p>
+                </div>
+              </div>
             </div>
-          </dl>
+          </div>
         </section>
 
         <!-- 7. Contact -->
@@ -218,6 +266,11 @@ const props = defineProps<{ locale: Locale }>()
 
 const rootRef = ref<HTMLElement | null>(null)
 const activeSection = ref('overview')
+const openFaqIndex = ref<number | null>(null)
+
+function toggleFaq(idx: number) {
+  openFaqIndex.value = openFaqIndex.value === idx ? null : idx
+}
 const copy = computed(() => SERVICES_COPY[props.locale])
 
 const tocItems = computed(() => [
@@ -235,37 +288,33 @@ const services = computed(() => {
   return [
     {
       num: '01',
-      title: isFr ? 'Développement full-stack' : 'Full-stack development',
+      title: isFr ? 'Développement full-stack' : 'Full-Stack Development',
       description: isFr
-        ? 'Applications web conçues autour de votre produit, de l’interface et des API REST jusqu’à la base de données.'
-        : 'Web applications built around your product, from the UI and REST APIs down to the database.',
-      capabilities: isFr
-        ? ['React et Next.js', 'Node.js et FastAPI', 'Développement d’API REST', 'Conception de base de données et authentification']
-        : ['React and Next.js', 'Node.js and FastAPI', 'REST API development', 'Database design and authentication'],
+        ? 'Interface, API REST, base de données et authentification — conçus pour la production.'
+        : 'UI, REST APIs, database, and auth—built for production.',
+      capabilities: ['React', 'Next.js', 'Node.js', 'FastAPI', 'PostgreSQL', 'MongoDB'],
       workSlug: 'ssnlc',
       sampleLabel: isFr ? 'Exemple : SSNLC.IN' : 'Example: SSNLC.IN',
     },
     {
       num: '02',
-      title: isFr ? 'Intégration IA & automatisation' : 'AI integration & automation',
+      title: isFr ? 'Intégration IA & automatisation' : 'AI Integration & Automation',
       description: isFr
-        ? 'Fonctionnalités IA et workflows qui relient modèles de langage et documents à votre application.'
-        : 'AI features and workflows that connect language models and documents to your existing app.',
+        ? 'Fonctionnalités LLM, analyse de PDF/documents et extraction structurée intégrées à votre application.'
+        : 'LLM features, PDF/document parsing, and structured extraction wired into your app.',
       capabilities: isFr
-        ? ['Intégrations Gemini et Groq', 'Fonctionnalités applicatives LLM', 'Traitement de PDF et documents', 'Extraction de données structurées']
-        : ['Gemini and Groq integrations', 'LLM application features', 'PDF and document processing', 'Structured data extraction'],
+        ? ['Gemini', 'Groq', 'Validation côté serveur', 'Pipelines documentaires']
+        : ['Gemini', 'Groq', 'Server-side validation', 'Document pipelines'],
       workSlug: 'interviewiq',
       sampleLabel: isFr ? 'Exemple : InterviewIQ.AI' : 'Example: InterviewIQ.AI',
     },
     {
       num: '03',
-      title: isFr ? 'DevOps & infrastructure' : 'DevOps & infrastructure',
+      title: isFr ? 'DevOps & infrastructure' : 'DevOps & Infrastructure',
       description: isFr
-        ? 'Déploiements conteneurisés et serveurs Linux configurés pour rester simples à maintenir.'
-        : 'Containerized deployments and Linux servers set up to be straightforward to maintain.',
-      capabilities: isFr
-        ? ['Docker et Docker Compose', 'Configuration de VPS Linux', 'Caddy et Traefik', 'CI/CD et automatisation des déploiements']
-        : ['Docker and Docker Compose', 'Linux VPS configuration', 'Caddy and Traefik', 'CI/CD and deployment automation'],
+        ? 'Applications conteneurisées sur VPS Linux avec HTTPS automatique et CI/CD.'
+        : 'Containerized apps on Linux VPS with automated HTTPS and CI/CD.',
+      capabilities: ['Docker', 'Linux', 'Traefik', 'Caddy', 'GitHub Actions'],
       workSlug: 'vps-infra',
       sampleLabel: isFr ? 'Exemple : VPS Infrastructure' : 'Example: VPS Infrastructure',
     },
@@ -273,11 +322,40 @@ const services = computed(() => {
 })
 
 const selectedWork = computed(() => {
+  const isFr = props.locale === 'fr'
   const specs = [
-    { slug: 'ssnlc', title: 'SSNLC.IN' },
-    { slug: 'interviewiq', title: 'InterviewIQ.AI' },
-    { slug: 'kisanpool', title: 'KisanPool' },
-    { slug: 'vps-infra', title: props.locale === 'fr' ? 'Infrastructure VPS' : 'VPS Infrastructure' },
+    {
+      slug: 'ssnlc',
+      title: 'SSNLC.IN',
+      tags: isFr ? 'Full-Stack · Production' : 'Full-Stack · Production',
+      summary: isFr
+        ? 'Portail institutionnel en production pour SSNLC Law College. Next.js, Express.js, MongoDB Atlas.'
+        : 'Live institutional portal for SSNLC Law College. Next.js, Express.js, MongoDB Atlas.',
+    },
+    {
+      slug: 'interviewiq',
+      title: 'InterviewIQ.AI',
+      tags: isFr ? 'IA · Full-Stack · Docker' : 'AI · Full-Stack · Docker',
+      summary: isFr
+        ? 'Simulateur d’entretien IA qui analyse les CV PDF et fiches de poste en questions ciblées.'
+        : 'AI mock interviewer that parses resume PDFs and JDs into tailored questions.',
+    },
+    {
+      slug: 'kisanpool',
+      title: 'KisanPool',
+      tags: isFr ? 'Prix Hackathon · Mobile' : 'Hackathon Winner · Mobile',
+      summary: isFr
+        ? 'Application de transport agricole partagé reliant les agriculteurs aux véhicules vérifiés avec suivi en direct et partage des frais.'
+        : 'Shared produce transport app matching farmers to nearby verified vehicles with live tracking and split fares.',
+    },
+    {
+      slug: 'vps-infra',
+      title: isFr ? 'Infrastructure VPS' : 'VPS Infrastructure',
+      tags: 'DevOps · Docker',
+      summary: isFr
+        ? 'Stack Linux auto-hébergée exécutant des applications conteneurisées derrière Traefik/Caddy avec SSL auto et GitHub Actions.'
+        : 'Self-hosted Linux stack running containerized apps behind Traefik/Caddy with auto-SSL and GitHub Actions.',
+    },
   ]
   return specs.map((spec) => {
     const study = CASE_STUDIES[spec.slug]
@@ -285,11 +363,11 @@ const selectedWork = computed(() => {
       slug: spec.slug,
       title: spec.title,
       year: study.year,
-      tags: study.tags,
+      tags: spec.tags,
       techStack: study.techStack,
       liveUrl: study.liveUrl,
       repoUrl: study.repoUrl,
-      summary: study.summary,
+      summary: spec.summary,
     }
   })
 })
@@ -305,22 +383,26 @@ const processSteps = computed(() =>
 const stackGroups = computed(() => {
   const isFr = props.locale === 'fr'
   return [
-    { label: 'Frontend', items: 'React, Next.js, Vite, TypeScript, Tailwind CSS, React Native.' },
-    { label: 'Backend', items: 'Node.js, Express.js, Python, FastAPI, REST APIs.' },
-    { label: isFr ? 'Données' : 'Data', items: 'PostgreSQL, MongoDB, Prisma, Supabase, Cloud Firestore, Cloudflare R2.' },
-    { label: isFr ? 'Infrastructure & IA' : 'Infrastructure & AI', items: 'Docker, Linux, Traefik, Caddy, GitHub Actions, Gemini, Groq.' },
+    { label: 'Frontend', items: 'React, Next.js, Vite, TypeScript, Tailwind CSS, React Native' },
+    { label: 'Backend', items: 'Node.js, Express.js, Python, FastAPI, REST APIs' },
+    { label: isFr ? 'Données' : 'Data', items: 'PostgreSQL, MongoDB, Prisma, Supabase, Cloud Firestore, Cloudflare R2' },
+    { label: isFr ? 'Infra & IA' : 'Infra & AI', items: 'Docker, Linux, Traefik, Caddy, GitHub Actions, Gemini, Groq' },
   ]
 })
 
 let cleanup = () => {}
 let cleanupSpotlight = () => {}
 let onWorkScrollCleanup = () => {}
+let onTocScrollCleanup = () => {}
 let observer: IntersectionObserver | null = null
 let workRevealObserver: IntersectionObserver | null = null
 const workRevealTimers: number[] = []
 
 function jumpTo(id: string) {
   activeSection.value = id
+  if (typeof window !== 'undefined') {
+    history.replaceState(null, '', `#${id}`)
+  }
   scrollToTarget(`#${id}`, { offset: -40 })
 }
 
@@ -328,8 +410,14 @@ onMounted(() => {
   cleanup = createEntranceContext(rootRef.value, '.srv-hero, .srv-section, .srv-closing')
   cleanupSpotlight = bindPointerSpotlight(rootRef.value, '.srv-work-card')
 
+  const initialHash = window.location.hash.replace(/^#/, '')
+  if (initialHash && tocItems.value.some((item) => item.id === initialHash)) {
+    activeSection.value = initialHash
+  }
+
   if (typeof IntersectionObserver !== 'undefined' && rootRef.value) {
-    const sections = ['overview', 'services', 'work', 'process', 'stack', 'contact']
+    const sectionIds = tocItems.value.map((item) => item.id)
+    const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el))
 
@@ -342,10 +430,20 @@ onMounted(() => {
           activeSection.value = visible.target.id
         }
       },
-      { rootMargin: '-18% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+      { rootMargin: '-18% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
     )
 
     sections.forEach((sec) => observer?.observe(sec))
+
+    const syncEdgeSection = () => {
+      if (window.scrollY <= 40) {
+        activeSection.value = 'overview'
+      } else if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        activeSection.value = 'contact'
+      }
+    }
+    window.addEventListener('scroll', syncEdgeSection, { passive: true })
+    onTocScrollCleanup = () => window.removeEventListener('scroll', syncEdgeSection)
 
     const workCards = Array.from(rootRef.value.querySelectorAll<HTMLElement>('.srv-work-card'))
     const pendingWorkCards = new Set(
@@ -407,6 +505,7 @@ onBeforeUnmount(() => {
   cleanup()
   cleanupSpotlight()
   onWorkScrollCleanup()
+  onTocScrollCleanup()
   observer?.disconnect()
   observer = null
   workRevealObserver?.disconnect()
@@ -574,28 +673,83 @@ onBeforeUnmount(() => {
 .srv-faq {
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--color-border-soft);
 }
 .srv-faq-item {
-  padding: 18px 0;
   border-bottom: 1px solid var(--color-border-soft);
 }
-.srv-faq-item dt {
+.srv-faq-heading {
   margin: 0;
 }
+.srv-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 4px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  transition: color 0.18s ease-out;
+}
+.srv-faq-trigger:hover .srv-faq-q,
+.srv-faq-trigger:hover .srv-faq-chevron {
+  color: var(--color-accent);
+}
+.srv-faq-trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 .srv-faq-q {
-  margin: 0 0 6px;
+  font-family: var(--font-public-sans);
   font-size: 16px;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--color-text-primary);
+  color: inherit;
+  transition: color 0.18s ease-out;
+}
+.srv-faq-chevron {
+  flex-shrink: 0;
+  color: var(--color-text-dim);
+  transform: rotate(0deg);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease-out;
+}
+.srv-faq-item.is-open .srv-faq-chevron {
+  transform: rotate(180deg);
+  color: var(--color-accent);
+}
+.srv-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease-out;
+}
+.srv-faq-item.is-open .srv-faq-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.srv-faq-panel-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 .srv-faq-a {
   margin: 0;
+  padding: 0 4px 18px;
   max-width: 68ch;
   font-size: 14.5px;
   line-height: 1.65;
   color: var(--color-text-muted);
   text-wrap: pretty;
+}
+@media (prefers-reduced-motion: reduce) {
+  .srv-faq-chevron,
+  .srv-faq-panel {
+    transition: none;
+  }
 }
 .srv-sec-heading {
   margin: 0 0 22px;
@@ -956,6 +1110,11 @@ onBeforeUnmount(() => {
   color: var(--color-text-muted);
 }
 
+.srv-hero-actions {
+  margin-top: 24px;
+}
+
+.srv-hero-actions,
 .srv-closing-actions {
   display: flex;
   flex-wrap: wrap;

@@ -22,30 +22,40 @@
   src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
 }
 
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 :root {
-  --font-public-sans: "Roobert", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-public-sans: "Public Sans", "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, monospace;
   --geist-features: "ss04" 1, "kern" 1, "liga" 1, "calt" 1;
 
   --phosphor: 207 234 255;
-  --color-bg: #090c12;
-  --color-surface: #0d1119;
-  --color-surface-card: #111721;
-  --color-surface-input: #0e131c;
-  --color-border-subtle: #1a212c;
-  --color-text-primary: #f3f6fb;
-  --color-text-secondary: #e1e6ee;
-  --color-text-soft: #cdd4de;
-  --color-text-body: #adb5c2;
-  --color-text-muted: #9ea7b5;
-  --color-text-dim: #8f99a8;
-  --color-text-placeholder: #7f8998;
-  --color-accent: #cfeaff;
+  --color-bg: #0b0b0b;
+  --color-surface: #0e0e0e;
+  --color-surface-card: #0e0e0e;
+  --color-surface-input: #0e0e0e;
+  --color-border-subtle: #1a1b18;
+  --color-text-primary: #f9faf9;
+  --color-text-secondary: #e6e6e5;
+  --color-text-soft: #d4d5d2;
+  --color-text-body: #a4a5a1;
+  --color-text-muted: #a3a3a3;
+  --color-text-dim: #737373;
+  --color-text-placeholder: #737373;
+  --color-accent: #c8cdd4;
+  --color-accent-secondary: #8e95a0;
   --color-star: #f9f7f3;
   --color-black: #000;
-  --color-surface-dock-top: #1b212b;
-  --color-surface-dock-bottom: #12161e;
+  --color-surface-dock-top: #141414;
+  --color-surface-dock-bottom: #0e0e0e;
   --color-border-glass: #ffffff14;
   --color-border-glass-strong: #ffffff1a;
   --color-border-glass-faint: #ffffff0a;
@@ -65,9 +75,9 @@
   --color-phosphor-22: #cfeaff38;
   --color-phosphor-16: #cfeaff28;
   --color-phosphor-outline: #78beff26;
-  --color-halo-dot: #60aaff;
-  --color-halo-dot-mid: #60aaff6b;
-  --color-halo-dot-soft: #60aaff59;
+  --color-halo-dot: #c8cdd4;
+  --color-halo-dot-mid: #c8cdd46b;
+  --color-halo-dot-soft: #c8cdd459;
   --color-border-soft: #ffffff12;
   --color-border-inset: #ffffff0d;
   --color-border-hover: #ffffff2e;
@@ -75,13 +85,13 @@
   --color-inset-highlight: #ffffff17;
   --color-highlight-muted: #ffffff4d;
   --color-highlight-soft: #ffffff26;
-  --color-surface-raised-top: #272e39;
-  --color-surface-raised-bottom: #1e242e;
-  --color-surface-testimonial: #111721;
-  --color-surface-modal: #0d1119;
-  --color-surface-close: #171d27;
+  --color-surface-raised-top: #1f1f1f;
+  --color-surface-raised-bottom: #141414;
+  --color-surface-testimonial: #0e0e0e;
+  --color-surface-modal: #0e0e0e;
+  --color-surface-close: #161616;
   --color-backdrop-modal: #050505d1;
-  --color-text-assistant: #bcc4d0;
+  --color-text-assistant: #a4a5a1;
   --color-status-success: #4ade80;
   --color-status-error: #ff9b9b;
   --color-button-top: #57565b;
