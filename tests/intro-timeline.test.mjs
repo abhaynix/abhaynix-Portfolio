@@ -81,7 +81,7 @@ test('buildScrambleSchedule aligns scramble targets with staggered hero reveal o
 
 test('combined opening animation wires ring loader, reload gating, and reduced motion', () => {
   assert.match(quote, /slq-ring-arc/)
-  assert.match(quote, /Victor Hugo/)
+  assert.match(quote, /Abhay Jadhav/)
   assert.match(home, /SiteLoaderQuote/)
   assert.match(home, /hasPlayedIntro/)
   assert.match(home, /prefersReducedMotion/)
