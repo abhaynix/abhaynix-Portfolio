@@ -6,7 +6,7 @@
     </svg>
     <figure class="slq">
       <blockquote class="slq-text">{{ quote }}</blockquote>
-      <figcaption class="slq-author">— Abhay Jadhav</figcaption>
+      <figcaption class="slq-author">— Victor Hugo</figcaption>
     </figure>
   </div>
 </template>
