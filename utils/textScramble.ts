@@ -229,7 +229,8 @@ export function morphTextScramble(
   }
 
   const cfg = DEFAULT_SCRAMBLE_CONFIG
-  const matrixCharset = '01アイウエオカキクケコABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>'
+  const upperCharset = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+  const lowerCharset = 'abcdefghjkmnpqrstuvwxyz0123456789'
   const glowShadow = `0 0 ${cfg.glowBlur * 1.4}px rgba(70, 150, 255, ${cfg.glowOpacity})`
   const origColor = el.style.color
   const origShadow = el.style.textShadow
@@ -270,12 +271,13 @@ export function morphTextScramble(
       if (i < lockedCount) {
         out += toText[i] ?? ''
       } else {
-        const targetChar = toText[i]
-        if (targetChar === ' ') {
+        const refChar = toText[i] ?? fromText[i] ?? ''
+        if (refChar === ' ') {
           out += ' '
         } else {
           if (refreshGlyphs || !glyphs[i]) {
-            glyphs[i] = randomGlyph(matrixCharset)
+            const charset = /[A-Z]/.test(refChar) ? upperCharset : lowerCharset
+            glyphs[i] = randomGlyph(charset)
           }
           out += glyphs[i]
         }

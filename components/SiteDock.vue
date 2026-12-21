@@ -244,21 +244,12 @@
             aria-hidden="true"
           />
           <NuxtLink
-            :to="locale === 'fr' ? '/fr/work' : '/work'"
+            :to="locale === 'fr' ? '/fr' : '/'"
             class="sd-item"
-            :class="{ 'is-active': activeTab === 'works' }"
+            :class="{ 'is-active': activeTab === 'home' }"
           >
             <span class="sd-dot" aria-hidden="true" />
-            {{ meta.works }}
-          </NuxtLink>
-
-          <NuxtLink
-            :to="locale === 'fr' ? '/fr/about' : '/about'"
-            class="sd-item"
-            :class="{ 'is-active': activeTab === 'about' }"
-          >
-            <span class="sd-dot" aria-hidden="true" />
-            {{ meta.about }}
+            {{ meta.home }}
           </NuxtLink>
 
           <NuxtLink
@@ -271,12 +262,12 @@
           </NuxtLink>
 
           <NuxtLink
-            :to="locale === 'fr' ? '/fr/writings' : '/writings'"
+            :to="locale === 'fr' ? '/fr/about' : '/about'"
             class="sd-item"
-            :class="{ 'is-active': activeTab === 'notes' }"
+            :class="{ 'is-active': activeTab === 'about' }"
           >
             <span class="sd-dot" aria-hidden="true" />
-            {{ meta.notes }}
+            {{ meta.about }}
           </NuxtLink>
 
           <button
@@ -309,7 +300,7 @@ let lastPillRect: PillRect | null = null
 
 const props = defineProps<{
   locale: Locale
-  activeTab?: 'works' | 'about' | 'services' | 'notes' | 'none'
+  activeTab?: 'home' | 'works' | 'about' | 'services' | 'notes' | 'none'
   intro?: boolean
 }>()
 

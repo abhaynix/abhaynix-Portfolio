@@ -152,72 +152,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     repoUrl: 'https://github.com/abhaynix/KisanPool',
     linkLabel: 'github.com/abhaynix/KisanPool',
     artwork: { variant: 'framework-green', accent: '#34d399', secondary: '#10b981', title: 'KisanPool · Winner 2026' },
-  },
-  photostudio: {
-    slug: 'photostudio',
-    name: 'Commercial Media & Portfolio App',
-    tags: 'Client, Cloud Firestore, Cloudflare R2',
-    year: '2024 – Present',
-    techStack: ['Cloud Firestore', 'Cloudflare R2', 'CDN'],
-    summary:
-      'Custom media management web app and portfolio built for a commercial photographer, using Cloud Firestore for metadata and Cloudflare R2 for object storage.',
-    deliverables: [
-      'Bespoke Media Management UI',
-      'Cloud Firestore Integration',
-      'Cloudflare R2 Object Storage',
-      'CDN Cache Optimization',
-    ],
-    highlights: [
-      'Integrated media uploads and gallery indexing using Cloud Firestore and Cloudflare R2.',
-      'Configured CDN caching and responsive image pipelines for gallery asset delivery.',
-    ],
-    overview: [
-      'This is a custom media management web app and portfolio built for a commercial photographer. Cloud Firestore stores the metadata that powers galleries and search, while the image files themselves live in Cloudflare R2 object storage.',
-      'Gallery pages are served through CDN caching and responsive image pipelines, so large photo sets stay fast to browse without storing heavy files in the database.',
-    ],
-    facts: [
-      { label: 'Client', value: 'Commercial photographer' },
-      { label: 'Metadata', value: 'Cloud Firestore' },
-      { label: 'File storage', value: 'Cloudflare R2 object storage' },
-      { label: 'Delivery', value: 'CDN caching and responsive image pipelines' },
-      { label: 'Active since', value: '2024' },
-    ],
-    accent: '#f59e0b',
-    artwork: { variant: 'sphere-amber', accent: '#f59e0b', secondary: '#fbbf24', title: 'Media + R2' },
-  },
-  'vps-infra': {
-    slug: 'vps-infra',
-    name: 'Self-Hosted VPS & CI/CD Stack',
-    tags: 'DevOps, Docker, Traefik',
-    year: '2024 – Present',
-    techStack: ['Docker', 'Traefik', 'Caddy', 'Linux VPS', 'GitHub Actions'],
-    summary:
-      'Self-hosted Linux VPS setup running containerized web apps behind Traefik and Caddy with automated SSL/TLS and GitHub Actions deployments.',
-    deliverables: [
-      'Docker & Docker Compose',
-      'Traefik & Caddy Reverse Proxy',
-      'Automated Let’s Encrypt SSL/TLS',
-      'GitHub Actions CI/CD',
-    ],
-    highlights: [
-      'Automated container rollouts and Let’s Encrypt SSL/TLS certificate renewals on Linux VPS hosts.',
-      'Configured production security and delivery across services: hardened API auth routes, updated CORS/CSP policies, and tuned CDN caching.',
-    ],
-    overview: [
-      'This is the self-hosted Linux VPS setup behind my production apps. Containerized services run with Docker and Docker Compose behind a Traefik or Caddy reverse proxy, which obtains and renews Let’s Encrypt TLS certificates automatically.',
-      'GitHub Actions pipelines automate deployments, and the same setup includes production hardening: protected API authentication routes, tightened CORS and CSP policies, and CDN caching for static assets.',
-    ],
-    facts: [
-      { label: 'Hosts', value: 'Linux VPS' },
-      { label: 'Containers', value: 'Docker and Docker Compose' },
-      { label: 'Reverse proxy', value: 'Traefik and Caddy' },
-      { label: 'HTTPS', value: 'Automated Let’s Encrypt TLS certificates' },
-      { label: 'CI/CD', value: 'GitHub Actions' },
-      { label: 'Active since', value: '2024' },
-    ],
-    accent: '#38bdf8',
-    artwork: { variant: 'radial-radar', accent: '#38bdf8', secondary: '#0ea5e9', title: 'VPS + Traefik' },
-  },
+  }
 }
 
 export function getMosaicCells(locale: Locale): MosaicCell[] {

@@ -210,7 +210,7 @@
       </Transition>
     </main>
 
-    <SiteDock :locale="locale" active-tab="none" :intro="dockIntro" />
+    <SiteDock :locale="locale" active-tab="home" :intro="dockIntro" />
   </div>
 </template>
 
@@ -407,7 +407,7 @@ const copyDepthStyle = computed(() => {
 
 async function toggleDisplayName() {
   const el = nameRef.value
-  const fromText = el?.textContent || displayName.value
+  const fromText = displayName.value
   altMode.value = !altMode.value
   const toText = displayName.value
   stopNameMorph?.()
@@ -715,7 +715,7 @@ const stars = Array.from(
 .app-root { overflow-x: clip; }
 .nh-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; min-height: min(640px, calc(100svh - 120px)); padding: 32px 0; }
 .nh-identity { margin: 0; font-weight: inherit; }
-.nh-name { display: block; min-height: 1.04em; font-family: var(--font-display); font-size: clamp(44px, 7vw, 80px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.nh-name { display: block; min-height: 1.04em; font-family: var(--font-display); font-size: clamp(44px, 7vw, 80px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); white-space: nowrap; }
 .nh-role { display: block; margin-top: 12px; font-size: 18px; color: var(--color-accent); }
 .nh-intro { max-width: 46ch; margin: 20px 0 0; font-size: 17px; line-height: 1.65; }
 .nh-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -728,21 +728,21 @@ const stars = Array.from(
 .nh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
 .nh-head h2 { margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; }
 .nh-more { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; text-underline-offset: 4px; }
-.nh-gallery { columns: 4 220px; column-gap: 12px; margin: 0; padding: 0; list-style: none; }
-.nh-mosaic-cell { break-inside: avoid; margin-bottom: 12px; }
+.nh-gallery { columns: 2 360px; column-gap: 16px; margin: 0; padding: 0; list-style: none; }
+.nh-mosaic-cell { break-inside: avoid; margin-bottom: 16px; }
 .nh-mosaic-cell.is-pending-reveal { opacity: 0; transform: translateY(12px); }
 .nh-mosaic-cell.is-revealed { transition: opacity var(--duration-enter) var(--ease-out), transform var(--duration-enter) var(--ease-out); }
 .image-card { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-card); cursor: zoom-in; transition: transform var(--duration-press) var(--ease-out); }
 .image-card:active { transform: scale(var(--scale-press)); }
 .image-card img { display: block; width: 100%; height: auto; }
-.nh-caption { display: block; padding: 8px 10px; overflow: hidden; color: var(--color-text-muted); font-size: 12px; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+.nh-caption { display: block; padding: 12px 14px; overflow: hidden; color: var(--color-text-muted); font-size: 14px; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 860px) {
   .nh-hero { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
   .nh-stage { order: -1; aspect-ratio: 16 / 11; overflow: hidden; }
   .nh-halo { top: 6%; width: 130%; }
 }
 @media (max-width: 480px) {
-  .nh-gallery { columns: 2; }
+  .nh-gallery { columns: 1; }
 }
 .nh-mosaic-cell > button.image-card:focus-visible,
 .nh-cta:focus-visible,
