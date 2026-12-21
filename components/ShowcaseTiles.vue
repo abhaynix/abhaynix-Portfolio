@@ -417,3 +417,7 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+
+<style scoped>
+.sc { width: 100%; max-width: none; margin: 0; padding: 0; }
+</style>
