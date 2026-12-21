@@ -244,7 +244,7 @@
             aria-hidden="true"
           />
           <NuxtLink
-            :to="locale === 'fr' ? '/fr' : '/'"
+            :to="locale === 'fr' ? '/fr/work' : '/work'"
             class="sd-item"
             :class="{ 'is-active': activeTab === 'works' }"
           >
@@ -268,6 +268,15 @@
           >
             <span class="sd-dot" aria-hidden="true" />
             {{ meta.services }}
+          </NuxtLink>
+
+          <NuxtLink
+            :to="locale === 'fr' ? '/fr/writings' : '/writings'"
+            class="sd-item"
+            :class="{ 'is-active': activeTab === 'notes' }"
+          >
+            <span class="sd-dot" aria-hidden="true" />
+            {{ meta.notes }}
           </NuxtLink>
 
           <button
@@ -300,7 +309,7 @@ let lastPillRect: PillRect | null = null
 
 const props = defineProps<{
   locale: Locale
-  activeTab?: 'works' | 'about' | 'services' | 'none'
+  activeTab?: 'works' | 'about' | 'services' | 'notes' | 'none'
   intro?: boolean
 }>()
 
@@ -1257,6 +1266,9 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sd-pill {
+    transition: none !important;
+  }
   .sd-prompt,
   .sd-turn {
     animation: none;
@@ -1274,7 +1286,6 @@ onBeforeUnmount(() => {
   .sd-ask-icon,
   .sd-link-icon,
   .sd-dot,
-  .sd-pill,
   .sd-suggestion {
     transition: none;
     transform: none !important;
@@ -1353,6 +1364,63 @@ onBeforeUnmount(() => {
   .sd-item.is-plain {
     font-size: 11.5px;
     padding: 0 8px;
+  }
+}
+</style>
+
+<style scoped>
+/* Flat console surfaces: one hairline, no gloss, no halo. */
+.sd-shell {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: var(--hairline);
+  box-shadow: 0 12px 32px var(--color-shadow);
+  filter: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.sd-ask-halo {
+  display: none;
+}
+
+.sd-send {
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+  box-shadow: none;
+}
+
+.sd-send:disabled {
+  background: var(--color-border-glass);
+  color: var(--color-text-muted);
+}
+
+.sd-turn.is-user {
+  background: var(--color-border-glass);
+}
+
+.sd-input {
+  font-size: 16px;
+}
+
+@media (width <= 480px) {
+  .sd-item {
+    gap: 0;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .sd-item .sd-dot {
+    display: none;
+  }
+  .sd-ask {
+    width: 46px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sd-shell {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 </style>

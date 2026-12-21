@@ -31,31 +31,31 @@
 }
 
 :root {
-  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Roobert", "Geist", "Helvetica Neue", Arial, sans-serif;
   --font-public-sans: "Public Sans", "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, monospace;
   --geist-features: "ss04" 1, "kern" 1, "liga" 1, "calt" 1;
 
   --phosphor: 207 234 255;
-  --color-bg: #0b0b0b;
-  --color-surface: #0e0e0e;
-  --color-surface-card: #0e0e0e;
-  --color-surface-input: #0e0e0e;
-  --color-border-subtle: #1a1b18;
-  --color-text-primary: #f9faf9;
-  --color-text-secondary: #e6e6e5;
-  --color-text-soft: #d4d5d2;
-  --color-text-body: #a4a5a1;
-  --color-text-muted: #a3a3a3;
-  --color-text-dim: #8c8c8c;
-  --color-text-placeholder: #8c8c8c;
-  --color-accent: #c8cdd4;
-  --color-accent-secondary: #8e95a0;
+  --color-bg: #0a0b0d;
+  --color-surface: #111318;
+  --color-surface-card: #111318;
+  --color-surface-input: #0d0f13;
+  --color-border-subtle: #20242c;
+  --color-text-primary: #eef1f5;
+  --color-text-secondary: #dde2e9;
+  --color-text-soft: #c6ccd6;
+  --color-text-body: #aab1bd;
+  --color-text-muted: #98a0ad;
+  --color-text-dim: #8b93a1;
+  --color-text-placeholder: #8b93a1;
+  --color-accent: #a9d4ff;
+  --color-accent-secondary: #7fa7cf;
   --color-star: #f9f7f3;
   --color-black: #000;
-  --color-surface-dock-top: #141414;
-  --color-surface-dock-bottom: #0e0e0e;
+  --color-surface-dock-top: #171a21;
+  --color-surface-dock-bottom: #111318;
   --color-border-glass: #ffffff14;
   --color-border-glass-strong: #ffffff1a;
   --color-border-glass-faint: #ffffff0a;
@@ -85,10 +85,10 @@
   --color-inset-highlight: #ffffff17;
   --color-highlight-muted: #ffffff4d;
   --color-highlight-soft: #ffffff26;
-  --color-surface-raised-top: #1f1f1f;
-  --color-surface-raised-bottom: #141414;
-  --color-surface-testimonial: #0e0e0e;
-  --color-surface-modal: #0e0e0e;
+  --color-surface-raised-top: #1c2029;
+  --color-surface-raised-bottom: #161920;
+  --color-surface-testimonial: #111318;
+  --color-surface-modal: #111318;
   --color-surface-close: #161616;
   --color-backdrop-modal: #050505d1;
   --color-text-assistant: #a4a5a1;
@@ -133,7 +133,7 @@
   --duration-press: 140ms;
   --duration-quick: 150ms;
   --duration-fast: 220ms;
-  --duration-enter: 250ms;
+  --duration-enter: 240ms;
   --duration-exit: 150ms;
   --scale-enter: 0.96;
   --scale-press: 0.97;

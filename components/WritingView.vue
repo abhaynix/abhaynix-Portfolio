@@ -4,28 +4,8 @@
       {{ article.title }}, Abhay Jadhav
     </span>
 
-    <main class="wr-page">
-      <nav class="wr-top" aria-label="Breadcrumb">
-        <NuxtLink :to="locale === 'fr' ? '/fr/writings' : '/writings'" class="wr-link">
-          {{ locale === 'fr' ? '← Retour' : '← Back' }}
-        </NuxtLink>
-
-        <div class="wr-langs">
-          <NuxtLink
-            :to="`/writings/${article.slug}`"
-            class="wr-link"
-            :class="{ 'is-active': locale === 'en' }"
-            lang="en"
-          >EN</NuxtLink>
-          <span class="wr-sep" aria-hidden="true">/</span>
-          <NuxtLink
-            :to="`/fr/writings/${article.slug}`"
-            class="wr-link"
-            :class="{ 'is-active': locale === 'fr' }"
-            lang="fr"
-          >FR</NuxtLink>
-        </div>
-      </nav>
+    <SiteHeader :locale="locale" />
+    <main class="page">
 
       <nav class="wra-toc" aria-label="Table of contents">
         <ul>
@@ -140,6 +120,7 @@
           <span class="wra-page-title">{{ article.next.title }}</span>
         </NuxtLink>
       </nav>
+      <SiteFooter :locale="locale" />
     </main>
 
     <SiteDock :locale="locale" active-tab="none" />
@@ -234,259 +215,28 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.wr-page {
-  background: var(--color-bg);
-  color: var(--color-accent);
-  min-height: 100dvh;
-  padding: 96px 16px 140px;
-  position: relative;
-  font-family: var(--font-public-sans);
-  font-size: 12px;
-}
-
-.wr-top {
-  position: absolute;
-  top: 20px;
-  left: 24px;
-  right: 24px;
-  height: 33px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: var(--color-text-dim);
-}
-
-.wr-langs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.wr-link {
-  color: var(--color-text-dim);
-  text-decoration: none;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 8px;
-  transition: color 0.15s ease-out;
-}
-
-.wr-link.is-active,
-.wr-link:hover {
-  color: var(--color-text-primary);
-}
-
-.wra-toc {
-  position: fixed;
-  top: 96px;
-  left: 40px;
-  width: 220px;
-}
-
-.wra-toc ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-}
-
-.wra-toc-item {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  margin-left: -1px;
-  padding: 4px 0 4px 12px;
-  border-left: 1px solid var(--color-border-glass);
-  color: var(--color-text-dim);
-  font-size: 13px;
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color 0.15s ease-out, border-color 0.15s ease-out;
-}
-
-.wra-toc-item:hover {
-  color: var(--color-text-soft);
-}
-
-.wra-toc-item.is-active {
-  color: var(--color-text-primary);
-  border-left-color: var(--color-text-primary);
-}
-
-.wra-article {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.wra-date {
-  margin: 0 0 32px;
-  font-size: 14px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-dim);
-}
-
-.wra-title {
-  margin: 0 0 10px;
-  color: var(--color-text-primary);
-  font-size: clamp(30px, 4vw, 40px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-
-.wra-summary {
-  margin: 0 0 28px;
-  padding: 14px 0 14px 20px;
-  border-left: 1px solid var(--color-highlight-soft);
-  color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-.wra-refs ul {
-  margin: 0;
-  padding: 0 0 0 20px;
-  color: var(--color-text-body);
-  font-size: 16px;
-  line-height: 1.8;
-}
-.wra-p {
-  margin: 0 0 20px;
-  color: var(--color-text-body);
-  font-size: 17px;
-  line-height: 1.72;
-  text-wrap: pretty;
-}
-
-.wra-inline-link {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--color-highlight-muted);
-}
-
-.wra-h2 {
-  margin: 56px 0 16px;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  color: var(--color-text-primary);
-  scroll-margin-top: 48px;
-  text-wrap: balance;
-}
-
-.wra-quote {
-  margin: 32px 0;
-  padding: 2px 0 2px 20px;
-  border-left: 1px solid var(--color-highlight-soft);
-  color: var(--color-text-secondary);
-  font-size: 16px;
-}
-
-.wra-quote p {
-  margin: 0 0 12px;
-  font-size: 16px;
-  line-height: 1.65;
-}
-
-.wra-quote-by {
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--color-phosphor-70);
-}
-
-.wra-media {
-  margin: 32px 0;
-  width: min(818px, calc(100vw - 32px));
-  margin-left: 50%;
-  transform: translateX(-50%);
-}
-
-.wra-media-asset {
-  width: 100%;
-  aspect-ratio: 818 / 422;
-  border-radius: 11px;
-  border: 1px solid var(--color-border-glass-strong);
-  object-fit: cover;
-  display: block;
-  box-shadow: 0 18px 48px var(--color-shadow);
-}
-
-.wra-pagination {
-  max-width: 600px;
-  margin: 64px auto 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border-glass);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.wra-page-link {
-  min-height: 44px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-decoration: none;
-}
-
-.wra-page-link.is-next {
-  grid-column: 2;
-  text-align: right;
-}
-
-.wra-page-dir {
-  font-size: 13px;
-  color: var(--color-text-dim);
-}
-
-.wra-page-title {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
-
-.wra-page-link:hover .wra-page-title {
-  color: var(--color-accent);
-}
-
-.wr-link:focus-visible,
-.wra-toc-item:focus-visible,
-.wra-inline-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-.wra-page-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-@media (width <= 1199px) {
-  .wra-toc {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wr-link,
-  .wra-toc-item {
-    transition: none !important;
-  }
-}
-
-@media (width <= 767px) {
-  .wr-page {
-    padding: 72px 16px 140px;
-  }
+.wra-article { min-width: 0; max-width: 680px; margin: 0 auto; padding-top: clamp(40px, 8vw, 88px); }
+.wra-toc { position: fixed; top: 160px; left: max(24px, calc(50% - 600px)); width: 180px; }
+.wra-toc ul { margin: 0; padding: 0; list-style: none; border-left: var(--hairline); }
+.wra-toc-item { display: block; margin-left: -1px; padding: 6px 14px; border-left: 1px solid transparent; color: var(--color-text-muted); font-size: 13px; text-decoration: none; transition: color var(--duration-quick) ease; }
+.wra-toc-item.is-active { color: var(--color-text-primary); border-left-color: var(--color-accent); }
+.wra-title { margin: 0; font-family: var(--font-display); font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.wra-date { margin: 16px 0 32px; font: 12px var(--font-geist-mono); color: var(--color-text-muted); }
+.wra-summary { margin: 0 0 32px; padding: 20px 24px; border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); color: var(--color-text-secondary); line-height: 1.65; }
+.wra-h2 { margin: 48px 0 16px; font-size: 22px; scroll-margin-top: 24px; }
+.wra-p { margin: 0 0 18px; font-size: 17px; line-height: 1.75; }
+.wra-inline-link { color: var(--color-accent); text-underline-offset: 3px; }
+.wra-quote { margin: 32px 0; padding-left: 20px; border-left: 2px solid var(--color-accent); color: var(--color-text-primary); font-size: 20px; line-height: 1.5; }
+.wra-quote-by { margin-top: 8px; font-size: 13px; color: var(--color-text-muted); }
+.wra-media { margin: 32px 0; }
+.wra-media-asset { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: var(--hairline); border-radius: var(--radius); }
+.wra-refs ul { padding-left: 18px; line-height: 1.9; }
+.wra-pagination { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 680px; margin: 48px auto 0; }
+.wra-page-link { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; border: var(--hairline); border-radius: var(--radius); text-decoration: none; }
+.wra-page-link.is-next { text-align: right; }
+.wra-page-dir { font: 12px var(--font-geist-mono); color: var(--color-text-muted); }
+.wra-page-title { color: var(--color-text-primary); font-size: 14px; }
+@media (max-width: 1100px) {
+  .wra-toc { display: none; }
 }
 </style>

@@ -56,113 +56,13 @@ function returnHome() {
 </template>
 
 <style scoped>
-.nf-root {
-  min-height: 100dvh;
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-}
-
-.nf-page {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  padding: 28px 24px 132px;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  justify-items: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.nf-brand {
-  justify-self: start;
-  color: var(--color-text-primary);
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-}
-
-.nf-brand:focus-visible,
-.nf-home:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 4px;
-}
-
-.nf-message {
-  align-self: center;
-  width: min(100%, 560px);
-  margin-top: -28px;
-  text-align: center;
-}
-
-.nf-eyebrow {
-  margin: 0 0 12px;
-  color: var(--color-text-muted);
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-}
-
-.nf-code {
-  margin: 0;
-  color: var(--color-accent);
-  font-family: var(--font-geist-sans);
-  font-size: clamp(104px, 24vw, 184px);
-  font-weight: 500;
-  letter-spacing: -0.1em;
-  line-height: 0.95;
-  padding-right: 0.1em;
-}
-
-.nf-message h1 {
-  margin: 18px 0 8px;
-  font-family: var(--font-geist-sans);
-  font-size: clamp(24px, 5vw, 36px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-}
-
-.nf-description {
-  margin: 0;
-  color: var(--color-text-body);
-  font-family: var(--font-public-sans);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.nf-home {
-  min-height: 46px;
-  margin-top: 26px;
-  padding: 0 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  border: 1px solid var(--color-phosphor-30);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  font: 500 13px var(--font-public-sans);
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.nf-home:hover {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised-bottom);
-}
-
-.nf-home span {
-  color: var(--color-accent);
-}
-
-@media (max-width: 600px) {
-  .nf-page {
-    padding: 20px 18px 124px;
-  }
-
-  .nf-message {
-    margin-top: -12px;
-  }
-}
+.nf-page { min-height: 100dvh; max-width: var(--page-max); margin: 0 auto; padding: 24px var(--gutter) var(--dock-clearance); display: flex; flex-direction: column; }
+.nf-brand { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); font-family: var(--font-display); font-weight: 600; text-decoration: none; }
+.nf-message { margin: auto 0; }
+.nf-eyebrow { margin: 0; font: 12px var(--font-geist-mono); color: var(--color-accent); }
+.nf-code { margin: 0; font-family: var(--font-display); font-size: clamp(96px, 24vw, 240px); font-weight: 600; line-height: 1; letter-spacing: -0.06em; color: var(--color-border-subtle); }
+.nf-message h1 { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 5vw, 48px); }
+.nf-description { margin: 12px 0 24px; }
+.nf-home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--color-text-primary); color: var(--color-bg); font-weight: 500; cursor: pointer; transition: transform var(--duration-press) var(--ease-out); }
+.nf-home:active { transform: scale(var(--scale-press)); }
 </style>

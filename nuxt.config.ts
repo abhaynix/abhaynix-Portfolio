@@ -30,8 +30,10 @@ export default defineNuxtConfig({
   },
   css: [
     '~/assets/css/tokens.css',
+    '~/assets/css/site.css',
   ],
   app: {
+    pageTransition: { name: 't-page', mode: 'out-in' },
     head: {
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
@@ -39,7 +41,7 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
       ],
       meta: [
-        { name: 'theme-color', content: '#0b0b0b' },
+        { name: 'theme-color', content: '#0a0b0d' },
       ],
     },
   },
