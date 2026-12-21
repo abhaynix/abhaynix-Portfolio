@@ -41,7 +41,7 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
       ],
       meta: [
-        { name: 'theme-color', content: '#0a0b0d' },
+        { name: 'theme-color', content: '#0b0b0b' },
       ],
     },
   },

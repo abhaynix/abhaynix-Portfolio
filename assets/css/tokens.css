@@ -37,25 +37,25 @@
   --font-geist-mono: "Geist Mono", ui-monospace, monospace;
   --geist-features: "ss04" 1, "kern" 1, "liga" 1, "calt" 1;
 
-  --phosphor: 207 234 255;
-  --color-bg: #0a0b0d;
-  --color-surface: #111318;
-  --color-surface-card: #111318;
-  --color-surface-input: #0d0f13;
-  --color-border-subtle: #20242c;
-  --color-text-primary: #eef1f5;
-  --color-text-secondary: #dde2e9;
-  --color-text-soft: #c6ccd6;
-  --color-text-body: #aab1bd;
-  --color-text-muted: #98a0ad;
-  --color-text-dim: #8b93a1;
-  --color-text-placeholder: #8b93a1;
-  --color-accent: #a9d4ff;
-  --color-accent-secondary: #7fa7cf;
+  --phosphor: 120 190 255;
+  --color-bg: #0b0b0b;
+  --color-surface: #111111;
+  --color-surface-card: #ffffff0d;
+  --color-surface-input: #0e0e0e;
+  --color-border-subtle: #1a1b18;
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #e6e6e6;
+  --color-text-soft: #d3d3d3;
+  --color-text-body: #a3a3a3;
+  --color-text-muted: #9a9a9a;
+  --color-text-dim: #8f8f8f;
+  --color-text-placeholder: #8f8f8f;
+  --color-accent: #78beff;
+  --color-accent-secondary: #4696ff;
   --color-star: #f9f7f3;
   --color-black: #000;
-  --color-surface-dock-top: #171a21;
-  --color-surface-dock-bottom: #111318;
+  --color-surface-dock-top: #181818;
+  --color-surface-dock-bottom: #111111;
   --color-border-glass: #ffffff14;
   --color-border-glass-strong: #ffffff1a;
   --color-border-glass-faint: #ffffff0a;
@@ -65,15 +65,15 @@
   --color-shadow: #00000073;
   --color-shadow-panel: #00000066;
   --color-shadow-modal: #000c;
-  --color-phosphor-90: #cfeaffe6;
-  --color-phosphor-85: #cfeaffd9;
-  --color-phosphor-70: #cfeaffb3;
-  --color-phosphor-55: #cfeaff8c;
-  --color-phosphor-50: #cfeaff80;
-  --color-phosphor-40: #cfeaff66;
-  --color-phosphor-30: #cfeaff4d;
-  --color-phosphor-22: #cfeaff38;
-  --color-phosphor-16: #cfeaff28;
+  --color-phosphor-90: #78beffe6;
+  --color-phosphor-85: #78beffd9;
+  --color-phosphor-70: #78beffb3;
+  --color-phosphor-55: #78beff8c;
+  --color-phosphor-50: #78beff80;
+  --color-phosphor-40: #78beff66;
+  --color-phosphor-30: #78beff4d;
+  --color-phosphor-22: #78beff38;
+  --color-phosphor-16: #78beff28;
   --color-phosphor-outline: #78beff26;
   --color-halo-dot: #c8cdd4;
   --color-halo-dot-mid: #c8cdd46b;
@@ -85,10 +85,10 @@
   --color-inset-highlight: #ffffff17;
   --color-highlight-muted: #ffffff4d;
   --color-highlight-soft: #ffffff26;
-  --color-surface-raised-top: #1c2029;
-  --color-surface-raised-bottom: #161920;
-  --color-surface-testimonial: #111318;
-  --color-surface-modal: #111318;
+  --color-surface-raised-top: #1d1d1d;
+  --color-surface-raised-bottom: #161616;
+  --color-surface-testimonial: #111111;
+  --color-surface-modal: #111111;
   --color-surface-close: #161616;
   --color-backdrop-modal: #050505d1;
   --color-text-assistant: #a4a5a1;
@@ -458,4 +458,10 @@ button {
   .t-beam::before {
     --t-beam-angle: 140deg;
   }
+}
+
+/* Lunar glow: shared by the hero moon and the primary CTA so they read as one set. */
+:root {
+  --glow-filter: drop-shadow(0 0 4.9px rgb(120 190 255 / 0.7)) drop-shadow(0 0 7px rgb(70 150 255 / 0.54));
+  --glow-shadow: 0 0 18px rgb(120 190 255 / 0.28), 0 0 2px rgb(120 190 255 / 0.6);
 }

@@ -550,7 +550,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .sd {
-  --phosphor: 207 234 255;
+  --phosphor: 120 190 255;
   --morph: cubic-bezier(0.32, 0.72, 0, 1);
   z-index: 50;
   pointer-events: none;

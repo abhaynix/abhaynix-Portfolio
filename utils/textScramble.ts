@@ -20,7 +20,7 @@ export const DEFAULT_SCRAMBLE_CONFIG: TextScrambleConfig = {
   scramble: 130,
   jitter: 0.6,
   tick: 81,
-  color: '#cfeaff',
+  color: '#78beff',
   glowColor: '#4696ff',
   glowBlur: 4.5,
   glowOpacity: 0.85,

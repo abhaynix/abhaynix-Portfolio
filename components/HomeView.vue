@@ -841,7 +841,7 @@ const stars = Array.from(
   display: flex;
   flex-direction: column;
   gap: 20px;
-  box-shadow: 0 28px 72px var(--color-shadow-modal), inset 0 1px 0 rgba(207, 234, 255, 0.08);
+  box-shadow: 0 28px 72px var(--color-shadow-modal), inset 0 1px 0 rgba(120, 190, 255, 0.08);
 }
 .nh-lb-head {
   display: flex;
