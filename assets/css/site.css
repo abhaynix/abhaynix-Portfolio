@@ -1,0 +1,159 @@
+/* Shared layout, type and UI-state rules for every page. */
+:root {
+  --page-max: 1120px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --hairline: 1px solid var(--color-border-glass);
+  --dock-clearance: calc(112px + env(safe-area-inset-bottom));
+}
+
+body {
+  color: var(--color-text-body);
+  font-family: var(--font-public-sans);
+}
+
+:where(h1, h2, h3) {
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+:where(p, li, dd) {
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--dock-clearance);
+}
+
+.page-head {
+  padding: clamp(40px, 9vw, 96px) 0 clamp(32px, 5vw, 56px);
+}
+
+.display {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 64px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 20px 0 0;
+  max-width: 58ch;
+  font-size: clamp(16px, 1.6vw, 18px);
+  line-height: 1.6;
+}
+
+.mono {
+  font-family: var(--font-geist-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label column on the left, content on the right; stacks on small screens. */
+.split {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  padding: 48px 0;
+  border-top: var(--hairline);
+}
+
+.split > h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 32px 0;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-quick) ease;
+}
+
+.btn:active {
+  transform: scale(var(--scale-press));
+}
+
+.btn-primary {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+  color: var(--color-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: var(--color-border-glass);
+  }
+  .btn-primary:hover {
+    background: var(--color-accent);
+  }
+}
+
+.surface {
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--color-surface-card);
+}
+
+/* Page transition: enter slower than exit, opacity and transform only. */
+.t-page-enter-active {
+  transition: opacity var(--duration-enter) var(--ease-out), transform var(--duration-enter) var(--ease-out);
+}
+
+.t-page-leave-active {
+  transition: opacity var(--duration-exit) var(--ease-out);
+}
+
+.t-page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.t-page-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-page-enter-active,
+  .t-page-leave-active {
+    transition: none;
+  }
+}

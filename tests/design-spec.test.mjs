@@ -36,25 +36,25 @@ const SCALES = {
   'primary-950': '#102322',
 }
 
-test('neutral and primary color scales match the measured reference', () => {
+test('neutral and primary color scales match the design system', () => {
   for (const [name, value] of Object.entries(SCALES)) {
     assert.equal(token(name), value, `--${name}`)
   }
 })
 
-test('surface, text and glass tokens match the measured reference', () => {
+test('surface, text and glass tokens match the design system', () => {
   const expected = {
-    'color-bg': '#0b0b0b',
-    'color-surface': '#0e0e0e',
-    'color-surface-card': '#0e0e0e',
-    'color-accent': '#c8cdd4',
+    'color-bg': '#0a0b0d',
+    'color-surface': '#111318',
+    'color-surface-card': '#111318',
+    'color-accent': '#a9d4ff',
     'color-star': '#f9f7f3',
-    'color-text-primary': '#f9faf9',
-    'color-text-muted': '#a3a3a3',
-    'color-surface-dock-top': '#141414',
-    'color-surface-dock-bottom': '#0e0e0e',
-    'color-surface-raised-top': '#1f1f1f',
-    'color-surface-raised-bottom': '#141414',
+    'color-text-primary': '#eef1f5',
+    'color-text-muted': '#98a0ad',
+    'color-surface-dock-top': '#171a21',
+    'color-surface-dock-bottom': '#111318',
+    'color-surface-raised-top': '#1c2029',
+    'color-surface-raised-bottom': '#161920',
     'color-inset-highlight': '#ffffff17',
     'color-border-hover': '#ffffff2e',
     'color-border-glass': '#ffffff14',
@@ -71,6 +71,6 @@ test('surface, text and glass tokens match the measured reference', () => {
   }
 })
 
-test('font features match the measured reference', () => {
+test('font features match the design system', () => {
   assert.equal(token('geist-features'), '"ss04" 1, "kern" 1, "liga" 1, "calt" 1')
 })
