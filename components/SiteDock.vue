@@ -340,7 +340,32 @@ function openAsk() {
 // Focus the field as soon as the panel is inserted, and place the pill once the
 // row is back (the row is only mounted after the panel has left).
 function onSwapEnter() {
-  if (askOpen.value) void nextTick(() => inputRef.value?.focus({ preventScroll: true }))
+  if (!askOpen.value) return
+  void nextTick(() => {
+    inputRef.value?.focus({ preventScroll: true })
+    if (pendingQuestion) {
+      draft.value = pendingQuestion
+      pendingQuestion = ''
+      void submitQuestion()
+    }
+  })
+}
+
+// Other parts of the page can open the chat with a question:
+// window.dispatchEvent(new CustomEvent('portfolio:ask', { detail: { question } })).
+let pendingQuestion = ''
+
+function onAskRequest(e: Event) {
+  const question = (e as CustomEvent<{ question?: string }>).detail?.question?.trim() ?? ''
+  if (askOpen.value) {
+    if (question) {
+      draft.value = question
+      void submitQuestion()
+    }
+    return
+  }
+  pendingQuestion = question
+  openAsk()
 }
 
 function onSwapAfterEnter() {
@@ -509,6 +534,7 @@ watch(askOpen, async (open) => {
 onMounted(() => {
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKeyDown)
+  window.addEventListener('portfolio:ask', onAskRequest)
   window.addEventListener('resize', onResize, { passive: true })
   void syncPill(true)
 })
@@ -517,6 +543,7 @@ onBeforeUnmount(() => {
   if (chatResizeTimer) clearTimeout(chatResizeTimer)
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('portfolio:ask', onAskRequest)
   window.removeEventListener('resize', onResize)
 })
 </script>
