@@ -1114,7 +1114,7 @@ const stars = Array.from(
   background: var(--lang-veil-bg, var(--color-bg));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.42s ease-out;
+  transition: opacity 0.2s var(--ease-out);
   position: fixed;
   inset: 0;
 }
@@ -1122,7 +1122,7 @@ const stars = Array.from(
 .lang-veil.is-on {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.28s ease-in;
+  transition: opacity 0.28s var(--ease-out);
 }
 
 .nh-lang.is-active {

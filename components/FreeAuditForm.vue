@@ -429,7 +429,7 @@ function resetForm() {
   --faf-text: var(--color-text-primary, #f9faf9);
   --faf-text-secondary: var(--color-text-secondary, #e6e6e5);
   --faf-muted: var(--color-text-muted, #a3a3a3);
-  --faf-dim: var(--color-text-dim, #737373);
+  --faf-dim: var(--color-text-dim, #8c8c8c);
   --faf-border: var(--color-border-glass, rgba(255, 255, 255, 0.1));
   --faf-border-hover: var(--color-border-hover, rgba(255, 255, 255, 0.2));
   --faf-accent: var(--color-accent, #c8cdd4);

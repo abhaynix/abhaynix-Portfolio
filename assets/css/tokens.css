@@ -48,8 +48,8 @@
   --color-text-soft: #d4d5d2;
   --color-text-body: #a4a5a1;
   --color-text-muted: #a3a3a3;
-  --color-text-dim: #737373;
-  --color-text-placeholder: #737373;
+  --color-text-dim: #8c8c8c;
+  --color-text-placeholder: #8c8c8c;
   --color-accent: #c8cdd4;
   --color-accent-secondary: #8e95a0;
   --color-star: #f9f7f3;
@@ -125,6 +125,19 @@
   --primary-900: #243d3b;
   --primary-950: #102322;
 
+  /* Motion. Enters use a strong ease-out, exits are shorter than enters, and
+     UI transitions stay under 300ms. Names follow the Transitions.dev scale. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 140ms;
+  --duration-quick: 150ms;
+  --duration-fast: 220ms;
+  --duration-enter: 250ms;
+  --duration-exit: 150ms;
+  --scale-enter: 0.96;
+  --scale-press: 0.97;
+  --pulse-dur: 1400ms;
 }
 
 *,
@@ -208,7 +221,7 @@ button {
   right: 16px;
   transform-origin: 100% 0;
   transform: translateY(-4px) scale(0.98);
-  transition: opacity 0.12s ease-in, transform 0.12s ease-in;
+  transition: opacity 0.12s var(--ease-out), transform 0.12s var(--ease-out);
 }
 
 .media-hover-label-text {
@@ -326,4 +339,123 @@ button {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
+}
+
+/* Skeleton (Transitions.dev skeleton reveal). Give the host a reserved height,
+   add .t-skel to it, and swap it for content with .t-reveal. Only transform and
+   opacity animate. */
+.t-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-border-glass-faint);
+}
+
+.t-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-border-glass-strong), transparent);
+  transform: translateX(-100%);
+  animation: t-skel-sweep var(--pulse-dur) ease-in-out infinite;
+}
+
+@keyframes t-skel-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.t-reveal {
+  animation: t-reveal var(--duration-enter) var(--ease-smooth-out) both;
+}
+
+@keyframes t-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* Card resize (Transitions.dev card resize) for a block that grows or collapses.
+   Wrap the content in a single child with min-height: 0 and overflow: hidden. */
+.t-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-exit) var(--ease-out);
+}
+
+.t-collapse.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.t-collapse > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Border beam. A hairline ring with one soft highlight travelling around it.
+   Put .t-beam on a rounded element that should read as the active one. */
+@property --t-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.t-beam {
+  position: relative;
+}
+
+.t-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--t-beam-angle), transparent 0 62%, rgb(var(--phosphor) / 0.75) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: t-beam-spin 5s linear infinite;
+}
+
+@keyframes t-beam-spin {
+  to {
+    --t-beam-angle: 360deg;
+  }
+}
+
+/* Press feedback for anything pressable (Emil: scale 0.97 on :active). */
+.t-press {
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.t-press:active {
+  transform: scale(var(--scale-press));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .t-skel::after,
+  .t-beam::before {
+    animation: none !important;
+  }
+  .t-skel::after {
+    display: none;
+  }
+  .t-beam::before {
+    --t-beam-angle: 140deg;
+  }
 }
