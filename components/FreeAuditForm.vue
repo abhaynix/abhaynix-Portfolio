@@ -422,303 +422,35 @@ function resetForm() {
 </script>
 
 <style scoped>
-.faf-section {
-  --faf-bg: var(--color-bg, #0b0b0b);
-  --faf-surface: var(--color-surface, #0e0e0e);
-  --faf-input-bg: var(--color-surface-input, #0e0e0e);
-  --faf-text: var(--color-text-primary, #f9faf9);
-  --faf-text-secondary: var(--color-text-secondary, #e6e6e5);
-  --faf-muted: var(--color-text-muted, #a3a3a3);
-  --faf-dim: var(--color-text-dim, #8c8c8c);
-  --faf-border: var(--color-border-glass, rgba(255, 255, 255, 0.1));
-  --faf-border-hover: var(--color-border-hover, rgba(255, 255, 255, 0.2));
-  --faf-accent: var(--color-accent, #c8cdd4);
-  --faf-btn-bg: var(--color-text-primary, #f9faf9);
-  --faf-btn-text: var(--color-bg, #0b0b0b);
-  --faf-error: var(--color-status-error, #ff9b9b);
-  --faf-success: var(--color-status-success, #4ade80);
-  --faf-ring: var(--color-accent, #c8cdd4);
-
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  font-family: var(--font-public-sans, system-ui, sans-serif);
-  color: var(--faf-text-secondary);
-}
-
-@media (prefers-color-scheme: light) {
-  .faf-section:where(:not([data-theme="dark"])) {
-    --faf-bg: #fafafa;
-    --faf-surface: #ffffff;
-    --faf-input-bg: #ffffff;
-    --faf-text: #111111;
-    --faf-text-secondary: #27272a;
-    --faf-muted: #52525b;
-    --faf-dim: #71717a;
-    --faf-border: rgba(0, 0, 0, 0.12);
-    --faf-border-hover: rgba(0, 0, 0, 0.28);
-    --faf-accent: #18181b;
-    --faf-btn-bg: #111111;
-    --faf-btn-text: #fafafa;
-    --faf-error: #dc2626;
-    --faf-success: #16a34a;
-    --faf-ring: #18181b;
-  }
-}
-
-.faf-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-
-.faf-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.faf-eyebrow {
-  margin: 0;
-  font-family: var(--font-geist-mono, monospace);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--faf-muted);
-}
-
-.faf-heading {
-  margin: 0;
-  font-size: clamp(26px, 3.6vw, 36px);
-  font-weight: 600;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
-  color: var(--faf-text);
-  text-wrap: balance;
-}
-
-.faf-subtext {
-  margin: 0;
-  max-width: 48ch;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--faf-muted);
-  text-wrap: pretty;
-}
-
-.faf-card {
-  background: var(--faf-surface);
-  border: 1px solid var(--faf-border);
-  border-radius: 12px;
-  padding: 20px;
-}
-
-.faf-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.faf-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.faf-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--faf-text-secondary);
-}
-
-.faf-req {
-  color: var(--faf-muted);
-  margin-left: 2px;
-}
-
-.faf-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--faf-border);
-  background: var(--faf-input-bg);
-  color: var(--faf-text);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.45;
-  transition: border-color 0.15s ease-out;
-}
-
-.faf-input::placeholder {
-  color: var(--faf-dim);
-}
-
-.faf-input:hover {
-  border-color: var(--faf-border-hover);
-}
-
-.faf-input:focus-visible {
-  outline: 2px solid var(--faf-ring);
-  outline-offset: 2px;
-  border-color: var(--faf-ring);
-}
-
-.faf-input.is-invalid {
-  border-color: var(--faf-error);
-}
-
-.faf-textarea {
-  min-height: 92px;
-  resize: vertical;
-}
-
-.faf-botcheck {
-  display: none;
-}
-
-.faf-error {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--faf-error);
-}
-
-.faf-error-link {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.faf-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 2px;
-}
-
-.faf-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--faf-btn-bg);
-  color: var(--faf-btn-text);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: opacity 0.15s ease-out;
-}
-
-.faf-btn-primary:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.faf-btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.faf-btn-primary:focus-visible,
-.faf-btn-ghost:focus-visible {
-  outline: 2px solid var(--faf-ring);
-  outline-offset: 2px;
-}
-
-.faf-helper {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--faf-muted);
-  text-align: center;
-}
-
-.faf-success {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.faf-success-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1px solid var(--faf-border);
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  color: var(--faf-success);
-}
-
-.faf-success-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--faf-text);
-}
-
-.faf-success-desc {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--faf-muted);
-}
-
-.faf-success-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  width: 100%;
-  margin-top: 6px;
-}
-
-.faf-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 8px;
-  border: 1px solid var(--faf-border);
-  background: transparent;
-  color: var(--faf-text-secondary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s ease-out;
-}
-
-.faf-btn-ghost:hover {
-  border-color: var(--faf-border-hover);
-}
-
-@media (min-width: 820px) {
-  .faf-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-    gap: 48px;
-  }
-
-  .faf-copy {
-    padding-top: 8px;
-  }
-
-  .faf-card {
-    padding: 24px;
-  }
-
-  .faf-success-actions {
-    flex-wrap: nowrap;
-  }
+.faf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; padding-top: clamp(40px, 8vw, 88px); align-items: start; }
+.faf-eyebrow { margin: 0 0 16px; font: 12px var(--font-geist-mono); color: var(--color-accent); }
+.faf-heading { margin: 0; font-family: var(--font-display); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.03em; }
+.faf-subtext { margin: 20px 0 0; font-size: 17px; line-height: 1.65; }
+.faf-card { min-width: 0; padding: clamp(20px, 4vw, 32px); border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); }
+.faf-form { display: flex; flex-direction: column; gap: 16px; }
+.faf-botcheck { position: absolute; left: -9999px; }
+.faf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.faf-label { display: flex; justify-content: space-between; gap: 8px; color: var(--color-text-secondary); font-size: 13px; }
+.faf-req { color: var(--color-accent); margin-right: auto; }
+.faf-optional { color: var(--color-text-muted); }
+.faf-input, .faf-textarea, .faf-select { width: 100%; min-height: 44px; padding: 10px 14px; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-input); color: var(--color-text-primary); font: inherit; font-size: 16px; }
+.faf-textarea { min-height: 112px; resize: vertical; }
+.faf-input:focus-visible, .faf-textarea:focus-visible, .faf-select:focus-visible { outline-offset: 0; }
+.is-invalid { border-color: var(--color-status-error); }
+.faf-error { margin: 0; color: var(--color-status-error); font-size: 13px; }
+.faf-submit, .faf-btn-primary, .faf-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: var(--hairline); border-radius: 999px; font-weight: 500; cursor: pointer; text-decoration: none; transition: transform var(--duration-press) var(--ease-out); }
+.faf-submit, .faf-btn-primary { background: var(--color-text-primary); color: var(--color-bg); }
+.faf-btn-ghost { background: none; color: var(--color-text-primary); }
+.faf-actions { display: flex; flex-direction: column; gap: 10px; }
+.faf-helper { margin: 0; color: var(--color-text-muted); font-size: 13px; }
+.faf-error-link { color: inherit; }
+.faf-submit:active, .faf-btn-primary:active, .faf-btn-ghost:active { transform: scale(var(--scale-press)); }
+.faf-submit:disabled { opacity: 0.6; cursor: default; }
+.faf-success { text-align: center; }
+.faf-success-icon { font-size: 28px; color: var(--color-status-success); }
+.faf-success-desc { overflow-wrap: anywhere; }
+.faf-success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+@media (max-width: 860px) {
+  .faf-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 </style>
