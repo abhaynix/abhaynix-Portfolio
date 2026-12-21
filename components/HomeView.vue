@@ -121,6 +121,13 @@
         </nav>
       </section>
 
+      <ShowcaseTiles
+        class="nh-showcase"
+        :locale="locale"
+        :inert="Boolean(activeStudy || focusedTile)"
+        :aria-hidden="Boolean(activeStudy || focusedTile)"
+      />
+
       <nav id="works-mosaic" class="nh-mosaic" aria-labelledby="works-mosaic-heading" :inert="Boolean(activeStudy || focusedTile)" :aria-hidden="Boolean(activeStudy || focusedTile)">
         <h2 id="works-mosaic-heading" class="sr-only">
           {{ locale === 'fr' ? 'Projets sélectionnés et réalisations' : 'Selected projects and engineering work' }}
@@ -335,6 +342,7 @@
       </nav>
 
       <!-- Case Study Lightbox Modal -->
+      <Transition name="nh-lb">
       <div
         v-if="activeStudy"
         class="nh-lb"
@@ -427,8 +435,10 @@
           </div>
         </div>
       </div>
+      </Transition>
 
       <!-- Focus Lightbox Modal -->
+      <Transition name="nh-lb">
       <div
         v-if="focusedTile"
         class="nh-lb"
@@ -459,6 +469,7 @@
           </figcaption>
         </figure>
       </div>
+      </Transition>
     </main>
 
     <SiteDock :locale="locale" active-tab="works" :intro="dockIntro" :inert="dockIntro" />
@@ -1009,6 +1020,7 @@ const stars = Array.from(
 <style scoped>
 .nh-page.is-intro .nh-halo,
 .nh-page.is-intro .nh-reveal,
+.nh-page.is-intro .nh-showcase,
 .nh-page.is-intro .nh-mosaic {
   opacity: 0;
 }
@@ -1020,11 +1032,13 @@ const stars = Array.from(
 }
 
 .nh-page > .nh-hero,
+.nh-page > .nh-showcase,
 .nh-page > .nh-mosaic {
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.26s var(--ease-smooth-out), opacity 0.26s var(--ease-smooth-out);
 }
 
 .nh-page.is-receding > .nh-hero,
+.nh-page.is-receding > .nh-showcase,
 .nh-page.is-receding > .nh-mosaic {
   opacity: 0.35;
   transform: scale(0.96);
@@ -1114,7 +1128,7 @@ const stars = Array.from(
   background: var(--lang-veil-bg, var(--color-bg));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.42s ease-out;
+  transition: opacity 0.2s var(--ease-out);
   position: fixed;
   inset: 0;
 }
@@ -1122,7 +1136,7 @@ const stars = Array.from(
 .lang-veil.is-on {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.28s ease-in;
+  transition: opacity 0.28s var(--ease-out);
 }
 
 .nh-lang.is-active {
@@ -1910,10 +1924,14 @@ const stars = Array.from(
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nh-star,
-  .nh-lb-card,
-  .nh-lb-figure {
+  .nh-star {
     animation: none !important;
+  }
+  .nh-lb-enter-from .nh-lb-card,
+  .nh-lb-enter-from .nh-lb-figure,
+  .nh-lb-leave-to .nh-lb-card,
+  .nh-lb-leave-to .nh-lb-figure {
+    transform: none;
   }
   .nh-stars,
   .nh-mosaic-cell,
@@ -1989,15 +2007,38 @@ const stars = Array.from(
   }
 }
 
-@keyframes nh-lb-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Enter eases out at 250ms; leave is 150ms so closing feels immediate. */
+.nh-lb-enter-active {
+  transition: opacity var(--duration-enter) var(--ease-smooth-out);
+}
+
+.nh-lb-leave-active {
+  transition: opacity var(--duration-exit) var(--ease-out);
+}
+
+.nh-lb-enter-from,
+.nh-lb-leave-to {
+  opacity: 0;
+}
+
+.nh-lb-enter-active .nh-lb-card,
+.nh-lb-enter-active .nh-lb-figure {
+  transition: transform var(--duration-enter) var(--ease-smooth-out);
+}
+
+.nh-lb-leave-active .nh-lb-card,
+.nh-lb-leave-active .nh-lb-figure {
+  transition: transform var(--duration-exit) var(--ease-out);
+}
+
+.nh-lb-enter-from .nh-lb-card,
+.nh-lb-enter-from .nh-lb-figure {
+  transform: translateY(12px) scale(var(--scale-enter));
+}
+
+.nh-lb-leave-to .nh-lb-card,
+.nh-lb-leave-to .nh-lb-figure {
+  transform: translateY(6px) scale(0.98);
 }
 
 .nh-lb-card {
@@ -2010,7 +2051,6 @@ const stars = Array.from(
   flex-direction: column;
   gap: 20px;
   box-shadow: 0 28px 72px var(--color-shadow-modal), inset 0 1px 0 rgba(207, 234, 255, 0.08);
-  animation: nh-lb-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nh-lb-head {
@@ -2121,7 +2161,6 @@ const stars = Array.from(
   display: grid;
   gap: 12px;
   max-width: 100%;
-  animation: nh-lb-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nh-lb-focus-media {

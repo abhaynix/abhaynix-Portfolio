@@ -40,7 +40,7 @@
                 <span class="ab-id-role">
                   {{ locale === 'fr' ? 'Développeur full-stack' : 'Full-stack developer' }}
                 </span>
-                <span class="ab-avail-pill">
+                <span class="ab-avail-pill t-beam">
                   <span class="ab-avail-dot" aria-hidden="true" />
                   {{ locale === 'fr' ? 'Disponible' : 'Open for work' }}
                 </span>
@@ -173,7 +173,8 @@
                 </div>
                 <div class="ab-map-clock">
                   <span class="ab-clock-dot" aria-hidden="true" />
-                  <span>{{ indiaTime ? `${indiaTime} · IST (UTC+5:30)` : 'IST (UTC+5:30)' }}</span>
+                  <span class="ab-clock-time">{{ indiaTime || '--:-- --' }}</span>
+                  <span>· IST (UTC+5:30)</span>
                 </div>
               </div>
             </div>
@@ -197,7 +198,9 @@
           </p>
         </header>
 
-        <section v-if="!ghFailed" class="ab-section ab-gh-section" aria-label="GitHub activity">
+        <div class="ab-gh-wrap t-collapse" :class="{ 'is-collapsed': ghFailed }" :inert="ghFailed" :aria-hidden="ghFailed">
+        <div>
+        <section class="ab-section ab-gh-section" aria-label="GitHub activity" :aria-busy="!gh && !ghFailed">
           <h3 class="ab-sec-title">
             {{ locale === 'fr' ? 'Activité GitHub récente' : 'Latest GitHub activity' }}
           </h3>
@@ -220,8 +223,14 @@
                 <span class="ab-gh-msg">“{{ gh.message }}”</span>
               </span>
             </a>
+            <div v-else class="ab-gh-skel" aria-hidden="true">
+              <span class="t-skel ab-gh-skel-line" />
+              <span class="t-skel ab-gh-skel-line is-short" />
+            </div>
           </div>
         </section>
+        </div>
+        </div>
 
         <section class="ab-section">
           <h3 class="ab-sec-title">
@@ -628,18 +637,49 @@ onBeforeUnmount(() => {
 .ab-avail-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  padding: 4px 11px 4px 9px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
   font-size: 13px;
   color: var(--color-text-soft);
   font-weight: 500;
 }
 
+.ab-avail-pill::before {
+  opacity: 0.7;
+}
+
 .ab-avail-dot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--color-status-success);
   flex-shrink: 0;
+}
+
+.ab-avail-dot::after,
+.ab-clock-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0.5;
+  animation: ab-pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes ab-pulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
 }
 
 .ab-id-name {
@@ -955,13 +995,42 @@ onBeforeUnmount(() => {
   letter-spacing: 0.04em;
 }
 
+.ab-clock-time {
+  min-width: 8ch;
+  font-variant-numeric: tabular-nums;
+}
+
 .ab-clock-dot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--color-accent);
   box-shadow: 0 0 8px rgba(130, 195, 255, 0.8);
   flex-shrink: 0;
+}
+
+/* The wrapper collapses (see .t-collapse) instead of unmounting, so a failed
+   request closes the gap smoothly. The top spacing is padding, not margin, so it
+   collapses with the content. */
+.ab-gh-section.ab-section {
+  margin-top: 0;
+  padding-top: 36px;
+}
+
+.ab-gh-skel {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.ab-gh-skel-line {
+  height: 10px;
+  width: 72%;
+}
+
+.ab-gh-skel-line.is-short {
+  width: 44%;
 }
 
 /* GH STATUS SECTION. Height is reserved while loading so late data never shifts
@@ -997,7 +1066,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   color: var(--color-text-dim);
   text-decoration: none;
-  animation: ab-gh-in 0.35s ease-out both;
+  animation: ab-gh-in var(--duration-enter) var(--ease-smooth-out) both;
 }
 
 .ab-gh-row {

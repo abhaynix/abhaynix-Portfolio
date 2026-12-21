@@ -4,13 +4,15 @@
     class="sd is-menu"
     :class="{ 'is-intro': intro }"
   >
+    <Transition name="sd-swap" mode="out-in" @enter="onSwapEnter" @after-enter="onSwapAfterEnter">
     <!-- Ask Prompt Panel -->
     <form
       v-if="askOpen"
+      key="ask"
       class="sd-shell sd-prompt"
       @submit.prevent="submitQuestion"
     >
-      <div class="sd-chat" data-lenis-prevent aria-live="polite" :aria-busy="isThinking">
+      <div ref="chatRef" class="sd-chat" data-lenis-prevent aria-live="polite" :aria-busy="isThinking">
         <div class="sd-chat-tag">{{ meta.assistantLabel }}</div>
         <p class="sd-turn is-assistant">
           {{ meta.askGreeting }}
@@ -55,10 +57,13 @@
             </div>
           </div>
         </template>
-        <p v-if="isThinking" class="sd-turn is-assistant" role="status">
+        <div v-if="isThinking" class="sd-turn is-assistant sd-thinking" role="status">
           <span class="sd-sr">{{ locale === 'fr' ? 'Réflexion…' : 'Thinking…' }}</span>
-          <span class="sd-caret" aria-hidden="true" />
-        </p>
+          <span class="sd-thinking-lines" aria-hidden="true">
+            <span class="t-skel sd-skel-line" />
+            <span class="t-skel sd-skel-line is-short" />
+          </span>
+        </div>
       </div>
 
       <div class="sd-prompt-bar">
@@ -100,7 +105,7 @@
     </form>
 
     <!-- Main Dock Row -->
-    <div v-else class="sd-row">
+    <div v-else key="row" class="sd-row">
       <button
         type="button"
         class="sd-shell sd-ask"
@@ -233,7 +238,7 @@
         >
           <span
             v-if="pillVisible"
-            class="sd-pill"
+            class="sd-pill t-beam"
             :class="{ 'is-animated': pillReady }"
             :style="pillStyle"
             aria-hidden="true"
@@ -278,6 +283,7 @@
         </div>
       </nav>
     </div>
+    </Transition>
   </div>
 </template>
 
@@ -303,6 +309,7 @@ const meta = computed(() => DOCK_META[props.locale])
 const dockRef = ref<HTMLElement | null>(null)
 const barRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
+const chatRef = ref<HTMLElement | null>(null)
 const pillVisible = ref(false)
 const pillReady = ref(false)
 const pillStyle = ref<Record<string, string>>({})
@@ -325,11 +332,44 @@ function onAskPointerMove(e: PointerEvent) {
   my.value = e.clientY - rect.top
 }
 
-async function openAsk() {
+function openAsk() {
   contactOpen.value = false
   askOpen.value = true
-  await nextTick()
-  inputRef.value?.focus()
+}
+
+// Focus the field as soon as the panel is inserted, and place the pill once the
+// row is back (the row is only mounted after the panel has left).
+function onSwapEnter() {
+  if (!askOpen.value) return
+  void nextTick(() => {
+    inputRef.value?.focus({ preventScroll: true })
+    if (pendingQuestion) {
+      draft.value = pendingQuestion
+      pendingQuestion = ''
+      void submitQuestion()
+    }
+  })
+}
+
+// Other parts of the page can open the chat with a question:
+// window.dispatchEvent(new CustomEvent('portfolio:ask', { detail: { question } })).
+let pendingQuestion = ''
+
+function onAskRequest(e: Event) {
+  const question = (e as CustomEvent<{ question?: string }>).detail?.question?.trim() ?? ''
+  if (askOpen.value) {
+    if (question) {
+      draft.value = question
+      void submitQuestion()
+    }
+    return
+  }
+  pendingQuestion = question
+  openAsk()
+}
+
+function onSwapAfterEnter() {
+  if (!askOpen.value) void syncPill(false)
 }
 
 function closeAsk() {
@@ -340,6 +380,43 @@ function askSuggestion(q: string) {
   draft.value = q
   submitQuestion()
 }
+
+// Card resize: the chat grows and shrinks as turns arrive. Height is measured
+// before and after the DOM update and tweened with transform-free CSS height.
+let chatHeightBefore = 0
+let chatResizeTimer: ReturnType<typeof setTimeout> | null = null
+
+function endChatResize(el: HTMLElement) {
+  el.style.height = ''
+  el.classList.remove('is-resizing')
+  if (chatResizeTimer) {
+    clearTimeout(chatResizeTimer)
+    chatResizeTimer = null
+  }
+  el.scrollTo({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+}
+
+watch([() => messages.value.length, isThinking], () => {
+  chatHeightBefore = chatRef.value?.offsetHeight ?? 0
+}, { flush: 'pre' })
+
+watch([() => messages.value.length, isThinking], () => {
+  const el = chatRef.value
+  if (!el) return
+  const from = chatHeightBefore
+  el.style.height = 'auto'
+  const to = el.offsetHeight
+  if (!from || from === to || prefersReducedMotion()) {
+    endChatResize(el)
+    return
+  }
+  el.classList.add('is-resizing')
+  el.style.height = `${from}px`
+  void el.offsetHeight
+  el.style.height = `${to}px`
+  if (chatResizeTimer) clearTimeout(chatResizeTimer)
+  chatResizeTimer = setTimeout(() => endChatResize(el), 260)
+}, { flush: 'post' })
 
 async function submitQuestion() {
   const text = draft.value.trim()
@@ -457,13 +534,16 @@ watch(askOpen, async (open) => {
 onMounted(() => {
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKeyDown)
+  window.addEventListener('portfolio:ask', onAskRequest)
   window.addEventListener('resize', onResize, { passive: true })
   void syncPill(true)
 })
 
 onBeforeUnmount(() => {
+  if (chatResizeTimer) clearTimeout(chatResizeTimer)
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('portfolio:ask', onAskRequest)
   window.removeEventListener('resize', onResize)
 })
 </script>
@@ -480,7 +560,7 @@ onBeforeUnmount(() => {
   padding: 0 12px;
   transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out;
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   left: 0;
   right: 0;
 }
@@ -501,7 +581,7 @@ onBeforeUnmount(() => {
   content: '';
   position: fixed;
   inset: auto 0 0 0;
-  height: 96px;
+  height: calc(96px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(
     to top,
     rgba(11, 11, 11, 0.88) 0%,
@@ -686,15 +766,19 @@ onBeforeUnmount(() => {
   box-shadow: inset 0 1px var(--color-inset-highlight), 0 0 0 1px var(--color-shadow), 0 1px 2px var(--color-shadow-soft);
 }
 
+.sd-pill.t-beam::before {
+  opacity: 0.6;
+}
+
 .sd-pill.is-animated {
   transition:
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.26s var(--ease-smooth-out),
+    width 0.26s var(--ease-smooth-out);
 }
 
 .sd-drawer {
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 0.26s var(--ease-smooth-out);
   display: grid;
 }
 
@@ -714,14 +798,14 @@ onBeforeUnmount(() => {
   margin: 0 0 4px;
   padding: 4px 0 8px;
   list-style: none;
-  transition: opacity 0.2s ease-out, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.18s var(--ease-out), transform 0.24s var(--ease-smooth-out);
   display: grid;
   transform: translateY(6px);
 }
 
 .sd-nav.is-open .sd-links {
   opacity: 1;
-  transition-delay: 0.12s;
+  transition-delay: 0.06s;
   transform: none;
 }
 
@@ -751,7 +835,7 @@ onBeforeUnmount(() => {
 .sd-link-label {
   font-family: var(--font-geist-mono);
   letter-spacing: 0.01em;
-  color: rgb(var(--phosphor) / 0.5);
+  color: rgb(var(--phosphor) / 0.62);
   font-size: 11px;
 }
 
@@ -920,14 +1004,25 @@ onBeforeUnmount(() => {
   filter: none;
 }
 
-/* Thinking indicator: blinking phosphor caret (reference: .sd-caret / sd-blink). */
-.sd-caret {
-  background: rgb(var(--phosphor) / 0.8);
-  width: 6px;
-  height: 11px;
-  margin-top: 6px;
-  animation: sd-blink 1.1s step-end infinite;
-  display: inline-block;
+/* Thinking: two skeleton lines with reserved height, so the answer replaces
+   them without moving the composer. */
+.sd-thinking {
+  min-height: 44px;
+}
+
+.sd-thinking-lines {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.sd-skel-line {
+  height: 10px;
+  width: 86%;
+}
+
+.sd-skel-line.is-short {
+  width: 54%;
 }
 
 .sd-sr {
@@ -942,32 +1037,24 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-@keyframes sd-blink {
-  0%,
-  60% {
-    opacity: 1;
-  }
-  61%,
-  100% {
-    opacity: 0.15;
-  }
+/* Panel and dock row swap. The panel eases out on enter; both leave faster
+   than they arrive. */
+.sd-swap-enter-active {
+  transition: opacity var(--duration-enter) var(--ease-smooth-out), transform var(--duration-enter) var(--ease-smooth-out);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sd-caret {
-    animation: none;
-  }
+.sd-swap-leave-active {
+  transition: opacity var(--duration-exit) var(--ease-out), transform var(--duration-exit) var(--ease-out);
 }
 
-@keyframes sd-prompt-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.sd-swap-enter-from {
+  opacity: 0;
+  transform: translateY(12px) scale(var(--scale-enter));
+}
+
+.sd-swap-leave-to {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
 }
 
 @keyframes sd-turn-in {
@@ -987,7 +1074,7 @@ onBeforeUnmount(() => {
   border-radius: 24px;
   flex-direction: column;
   display: flex;
-  animation: sd-prompt-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 50% 100%;
 }
 
 .sd-chat {
@@ -1000,6 +1087,8 @@ onBeforeUnmount(() => {
   margin-bottom: 4px;
   padding: 16px;
   overflow-y: auto;
+  overflow-x: hidden;
+  transition: height var(--duration-fast) var(--ease-smooth-out);
   flex-direction: column;
   display: flex;
 }
@@ -1007,6 +1096,10 @@ onBeforeUnmount(() => {
 .sd-chat-tag {
   color: rgb(var(--phosphor) / 0.75);
   filter: none;
+}
+
+.sd-chat.is-resizing {
+  overflow-y: hidden;
 }
 
 .sd-suggestions {
@@ -1042,6 +1135,8 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
+  min-width: 0;
+  overflow-wrap: anywhere;
   animation: sd-turn-in 0.24s ease-out;
 }
 
@@ -1122,8 +1217,13 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   padding: 0;
-  transition: color 0.15s ease-out, background 0.15s ease-out, opacity 0.15s ease-out;
+  transition: color 0.15s ease-out, background 0.15s ease-out, opacity 0.15s ease-out, transform var(--duration-press) var(--ease-out);
   display: flex;
+}
+
+.sd-round:not(:disabled):active,
+.sd-suggestion:active {
+  transform: scale(var(--scale-press));
 }
 
 @media (hover: hover) {
@@ -1151,14 +1251,22 @@ onBeforeUnmount(() => {
 .sd-link:focus-visible,
 .sd-round:focus-visible,
 .sd-suggestion:focus-visible {
-  outline: 1px solid rgb(var(--phosphor));
+  outline: 1.5px solid rgb(var(--phosphor));
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(var(--phosphor) / 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sd-prompt,
   .sd-turn {
     animation: none;
+  }
+  .sd-chat {
+    transition: none;
+  }
+  .sd-swap-enter-from,
+  .sd-swap-leave-to {
+    transform: none;
   }
   .sd-drawer,
   .sd-links,
@@ -1175,7 +1283,7 @@ onBeforeUnmount(() => {
 
 @media (width <= 480px) {
   .sd {
-    bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     padding: 0 8px;
   }
   .sd-row {
