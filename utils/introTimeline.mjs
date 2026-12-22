@@ -1,19 +1,16 @@
 export const INTRO_TIMING = Object.freeze({
-  moonCenterYRatio: 376 / 834.5,
-  moonDiameterRatio: 751 / 1283,
-  introMoonPx: 100,
-  drawMs: 1400,
-  holdMs: 250,
-  zoomMs: 1300,
-  quoteHideMs: 1450,
-  quoteRemoveMs: 2050,
-  revealStartMs: 2690,
-  revealStaggerMs: 90,
-  revealDurationMs: 700,
-  scrambleStartMs: 2390,
-  scrambleOffsetMs: 300,
-  orbitDrawMs: 1100,
+  grid: 21,
+  fillMs: 1500,
+  holdMs: 140,
+  fadeMs: 260,
+  revealStartMs: 120,
+  revealStaggerMs: 80,
+  revealDurationMs: 620,
+  scrambleOffsetMs: 200,
+  cachedFadeMs: 160,
 })
+
+export const INTRO_STORAGE_KEY = 'lunar-intro-seen'
 
 export const REVEAL_SELECTORS = Object.freeze([
   '.nh-stars',
@@ -22,9 +19,7 @@ export const REVEAL_SELECTORS = Object.freeze([
   '.nh-intro',
   '.nh-actions',
   '.nh-availability',
-  '.nh-langs',
-  '.nh-clients',
-  '.nh-mosaic',
+  '.nh-showcase',
 ])
 
 export const SCRAMBLE_SELECTOR_SET = new Set([
@@ -33,17 +28,10 @@ export const SCRAMBLE_SELECTOR_SET = new Set([
   '.nh-intro',
   '.nh-actions',
   '.nh-availability',
-  '.nh-langs',
-  '.nh-clients',
 ])
 
 export function clamp01(value) {
   return Math.min(Math.max(value, 0), 1)
-}
-
-export function easeInOutCubic(t) {
-  const x = clamp01(t)
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
 }
 
 export function easeOutCubic(t) {
@@ -51,35 +39,35 @@ export function easeOutCubic(t) {
   return 1 - Math.pow(1 - x, 3)
 }
 
-export function computeMoonStartTransform(rect, viewportWidth, viewportHeight) {
-  const safeWidth = rect.width > 0 ? rect.width : 1283
-  const safeHeight = rect.height > 0 ? rect.height : 834.5
-  const dx = viewportWidth / 2 - (rect.left + safeWidth / 2)
-  const dy = viewportHeight / 2 - (rect.top + safeHeight * INTRO_TIMING.moonCenterYRatio)
-  const rawScale = INTRO_TIMING.introMoonPx / (safeWidth * INTRO_TIMING.moonDiameterRatio)
-  const minScale = Math.min(1, Math.max(0.05, rawScale))
-  return {
-    dx,
-    dy,
-    minScale,
-    originYPercent: INTRO_TIMING.moonCenterYRatio * 100,
-  }
+function hash01(n) {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123
+  return s - Math.floor(s)
 }
 
-export function computeIntroFrame(elapsedMs, minScale) {
-  const drawProgress = clamp01(elapsedMs / INTRO_TIMING.drawMs)
-  const zoomRaw = clamp01((elapsedMs - INTRO_TIMING.drawMs - INTRO_TIMING.holdMs) / INTRO_TIMING.zoomMs)
-  const zoomProgress = easeInOutCubic(zoomRaw)
-  const done = zoomProgress >= 1
-  const scale = done ? 1 : Math.pow(minScale, 1 - zoomProgress)
-  const sink = done ? 1 : clamp01(zoomProgress * 2 - 1)
-  return {
-    drawProgress,
-    zoomProgress,
-    scale,
-    sink,
-    done,
+/**
+ * Cells of an n x n grid that sit inside the inscribed circle, each with the
+ * progress at which it lights up (top rows first) and a colour flag.
+ */
+export function buildFillCells(n = INTRO_TIMING.grid) {
+  const cells = []
+  const c = (n - 1) / 2
+  const spread = 0.22
+  for (let row = 0; row < n; row += 1) {
+    for (let col = 0; col < n; col += 1) {
+      if (Math.hypot(col - c, row - c) > n / 2 - 0.35) continue
+      const jitter = hash01(row * 57 + col * 13 + 3)
+      const at = (row / (n - 1)) * (1 - spread) + jitter * spread
+      cells.push({ row, col, at, icy: hash01(row * 31 + col * 7 + 11) > 0.45 })
+    }
   }
+  return cells
+}
+
+export function litCount(cells, progress) {
+  const p = clamp01(progress)
+  let k = 0
+  for (const cell of cells) if (cell.at <= p) k += 1
+  return k
 }
 
 export function buildScrambleSchedule(baseOffset = INTRO_TIMING.scrambleOffsetMs, stagger = INTRO_TIMING.revealStaggerMs) {

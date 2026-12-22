@@ -2,89 +2,65 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
+  buildFillCells,
   buildScrambleSchedule,
-  computeIntroFrame,
-  computeMoonStartTransform,
-  easeInOutCubic,
+  clamp01,
+  easeOutCubic,
   INTRO_TIMING,
+  litCount,
   REVEAL_SELECTORS,
 } from '../utils/introTimeline.mjs'
 
 const home = readFileSync(new URL('../components/HomeView.vue', import.meta.url), 'utf8')
-const quote = readFileSync(new URL('../components/SiteLoaderQuote.vue', import.meta.url), 'utf8')
-const tokens = readFileSync(new URL('../assets/css/tokens.css', import.meta.url), 'utf8')
+const intro = readFileSync(new URL('../components/LunarIntro.vue', import.meta.url), 'utf8')
+const moon = readFileSync(new URL('../components/LunarMoon.vue', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../app.vue', import.meta.url), 'utf8')
 
-test('easeInOutCubic satisfies boundary and midpoint invariants', () => {
-  assert.equal(easeInOutCubic(-0.5), 0)
-  assert.equal(easeInOutCubic(0), 0)
-  assert.equal(easeInOutCubic(0.5), 0.5)
-  assert.equal(easeInOutCubic(1), 1)
-  assert.equal(easeInOutCubic(2), 1)
+test('easing helpers clamp and hit boundaries', () => {
+  assert.equal(clamp01(-1), 0)
+  assert.equal(clamp01(2), 1)
+  assert.equal(easeOutCubic(0), 0)
+  assert.equal(easeOutCubic(1), 1)
+  assert.ok(easeOutCubic(0.5) > 0.5)
 })
 
-test('computeMoonStartTransform centers the 100px intro moon in the viewport', () => {
-  const result = computeMoonStartTransform(
-    { left: 100, top: -10, width: 1283, height: 834.5 },
-    1440,
-    900,
-  )
-  assert.ok(Math.abs(result.minScale - 100 / 751) < 1e-6)
-  assert.ok(Math.abs(result.originYPercent - (376 / 834.5) * 100) < 1e-6)
-  assert.equal(result.dx, 720 - (100 + 1283 / 2))
-  assert.ok(Math.abs(result.dy - (450 - (-10 + 376))) < 1e-6)
+test('fill cells stay inside the circle and light from the top row downward', () => {
+  const cells = buildFillCells(21)
+  assert.ok(cells.length > 250 && cells.length < 21 * 21)
+  const c = 10
+  for (const cell of cells) assert.ok(Math.hypot(cell.col - c, cell.row - c) <= 10.5)
+  const topAvg = cells.filter((x) => x.row < 5).reduce((a, x) => a + x.at, 0) / cells.filter((x) => x.row < 5).length
+  const bottomAvg = cells.filter((x) => x.row > 15).reduce((a, x) => a + x.at, 0) / cells.filter((x) => x.row > 15).length
+  assert.ok(topAvg < bottomAvg)
+  assert.equal(litCount(cells, 0) <= 2, true)
+  assert.equal(litCount(cells, 1), cells.length)
+  assert.ok(cells.some((x) => x.icy) && cells.some((x) => !x.icy))
 })
 
-test('computeIntroFrame progresses through draw, hold, zoom+sink, and completion phases', () => {
-  const minScale = 100 / 751
-
-  const start = computeIntroFrame(0, minScale)
-  assert.equal(start.drawProgress, 0)
-  assert.equal(start.zoomProgress, 0)
-  assert.ok(Math.abs(start.scale - minScale) < 1e-6)
-  assert.equal(start.sink, 0)
-  assert.equal(start.done, false)
-
-  const duringHold = computeIntroFrame(INTRO_TIMING.drawMs + 100, minScale)
-  assert.equal(duringHold.drawProgress, 1)
-  assert.equal(duringHold.zoomProgress, 0)
-  assert.equal(duringHold.sink, 0)
-  assert.equal(duringHold.done, false)
-
-  const midZoom = computeIntroFrame(
-    INTRO_TIMING.drawMs + INTRO_TIMING.holdMs + INTRO_TIMING.zoomMs * 0.75,
-    minScale,
-  )
-  assert.equal(midZoom.drawProgress, 1)
-  assert.ok(midZoom.zoomProgress > 0.5 && midZoom.zoomProgress < 1)
-  assert.ok(midZoom.scale > minScale && midZoom.scale < 1)
-  assert.ok(midZoom.sink > 0 && midZoom.sink < 1)
-  assert.equal(midZoom.done, false)
-
-  const end = computeIntroFrame(
-    INTRO_TIMING.drawMs + INTRO_TIMING.holdMs + INTRO_TIMING.zoomMs,
-    minScale,
-  )
-  assert.equal(end.done, true)
-  assert.equal(end.scale, 1)
-  assert.equal(end.sink, 1)
+test('scramble schedule follows reveal order and only targets text blocks', () => {
+  const schedule = buildScrambleSchedule(200, 80)
+  assert.equal(schedule.length, 5)
+  assert.deepEqual(schedule[0], ['.nh-name', 200 + REVEAL_SELECTORS.indexOf('.nh-name') * 80])
+  assert.ok(INTRO_TIMING.fillMs < 2000)
 })
 
-test('buildScrambleSchedule aligns scramble targets with staggered hero reveal order', () => {
-  const schedule = buildScrambleSchedule(300, 90)
-  assert.equal(schedule.length, 7)
-  assert.deepEqual(schedule[0], ['.nh-name', 300 + REVEAL_SELECTORS.indexOf('.nh-name') * 90])
-  assert.deepEqual(schedule[schedule.length - 1], [
-    '.nh-clients',
-    300 + REVEAL_SELECTORS.indexOf('.nh-clients') * 90,
-  ])
-})
-
-test('combined opening animation wires ring loader, reload gating, and reduced motion', () => {
-  assert.match(quote, /slq-ring-arc/)
-  assert.match(quote, /Abhay Jadhav/)
-  assert.match(home, /SiteLoaderQuote/)
-  assert.match(home, /hasPlayedIntro/)
+test('opening animation wires session guard, reduced motion and handoff', () => {
+  assert.match(app, /lunar-intro-seen/)
+  assert.match(app, /prefers-reduced-motion/)
+  assert.match(home, /INTRO_STORAGE_KEY/)
   assert.match(home, /prefersReducedMotion/)
-  assert.match(home, /playTextScramble/)
-  assert.match(tokens, /@property --nh-moon-sink/)
+  assert.match(home, /LunarIntro/)
+  assert.match(intro, /fillRect/)
+  assert.match(intro, /prefers-reduced-motion/)
+})
+
+test('moon is a Canvas2D dot field with drag, offscreen pause and cleanup', () => {
+  assert.match(moon, /IntersectionObserver/)
+  assert.match(moon, /devicePixelRatio/)
+  assert.match(moon, /setPointerCapture/)
+  assert.match(moon, /touch-action: pan-y/)
+  assert.match(moon, /drop-shadow\(0 0 4\.9px rgb\(120 190 255 \/ 0\.7\)\) drop-shadow\(0 0 7px rgb\(70 150 255 \/ 0\.54\)\)/)
+  assert.match(moon, /cursor: grabbing/)
+  assert.match(moon, /onBeforeUnmount/)
+  assert.doesNotMatch(moon, /webgl/i)
 })

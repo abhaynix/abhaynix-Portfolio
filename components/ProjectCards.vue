@@ -44,7 +44,7 @@ const base = computed(() => (props.locale === 'fr' ? '/fr' : ''))
 <style scoped>
 .pc-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -56,9 +56,7 @@ const base = computed(() => (props.locale === 'fr' ? '/fr' : ''))
 }
 
 .pc.is-featured {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-column: span 2;
 }
 
 .pc-body {
@@ -97,7 +95,7 @@ const base = computed(() => (props.locale === 'fr' ? '/fr' : ''))
 
 .pc {
   position: relative;
-  transition: border-color var(--duration-quick) ease;
+  transition: border-color var(--duration-quick) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
 .pc-summary {
@@ -122,13 +120,23 @@ const base = computed(() => (props.locale === 'fr' ? '/fr' : ''))
 @media (hover: hover) and (pointer: fine) {
   .pc:hover {
     border-color: var(--color-border-glass-mid);
+    transform: translateY(-2px);
   }
 }
 
-@media (max-width: 760px) {
-  .pc-grid,
-  .pc.is-featured {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* Tablet: two columns, featured card spans both. Mobile: one column. */
+@media (max-width: 1000px) {
+  .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc.is-featured { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .pc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<style>
+@media (prefers-reduced-motion: reduce) {
+  .pc { transition: border-color var(--duration-quick) ease !important; transform: none !important; }
 }
 </style>
