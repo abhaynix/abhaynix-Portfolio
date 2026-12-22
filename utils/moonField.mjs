@@ -87,13 +87,13 @@ export function buildMoonField(count) {
 
 /** Number of surface samples for a moon of the given on-screen radius (CSS px). */
 export function moonPointCount(radiusPx) {
-  return Math.round(Math.min(15000, Math.max(3500, (radiusPx * radiusPx) / 18)))
+  return Math.round(Math.min(15000, Math.max(3500, (radiusPx * radiusPx) / 24)))
 }
 
 /** Lambert term from the left light, softened so the terminator fades into sparse dots. */
 export function lightAmount(nx, ny, nz) {
   const d = nx * MOON_LIGHT.x + ny * MOON_LIGHT.y + nz * MOON_LIGHT.z
-  return d <= 0 ? 0 : Math.pow(d, 0.85)
+  return d <= 0 ? 0 : Math.pow(d, 1.15)
 }
 
 /** Dot radius factor in [0, 1] from light and albedo; 0 means the dot is skipped. */
@@ -106,5 +106,5 @@ export function horizonFade(px, py, cx, cy, rx, ry) {
   const dx = (px - cx) / rx
   const dy = (py - cy) / ry
   const d = Math.sqrt(dx * dx + dy * dy)
-  return smoothstep(0.82, 1.08, d)
+  return smoothstep(0.78, 1.04, d)
 }

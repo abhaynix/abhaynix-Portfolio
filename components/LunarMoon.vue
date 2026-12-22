@@ -74,9 +74,9 @@ function layout() {
   ctx = canvas.getContext('2d')
   ctx?.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-  radius = Math.min(width * 0.34, height * 0.66)
+  radius = Math.min(width * 0.27, height * 0.42)
   cx = width / 2
-  cy = radius + height * 0.035
+  cy = radius + height * 0.05
 
   const count = moonPointCount(radius)
   if (!field || Math.abs(count - fieldCount) / fieldCount > 0.25) {
@@ -167,11 +167,11 @@ function render(dt: number) {
   const syaw = Math.sin(yaw)
   const cp = Math.cos(pitch)
   const sp = Math.sin(pitch)
-  const dotMax = Math.max(1.1, radius * 0.0105)
+  const dotMax = Math.max(1, radius * 0.0082)
   const buckets: Array<Array<number>> = Array.from({ length: BUCKETS }, () => [])
-  const hrx = radius * 1.34
-  const hry = radius * 0.62
-  const hcy = cy + radius * 1.02
+  const hrx = radius * 1.55
+  const hry = radius * 0.82
+  const hcy = cy + radius * 1.04
 
   for (let i = 0; i < fieldCount; i += 1) {
     const o = i * 4

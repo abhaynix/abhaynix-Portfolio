@@ -20,7 +20,7 @@ test('surface is deterministic and has both maria and bright highlands', () => {
 })
 
 test('left-facing normals are lit, right-facing are dark', () => {
-  assert.ok(lightAmount(-0.9, 0, 0.3) > 0.7)
+  assert.ok(lightAmount(-0.9, 0, 0.3) > 0.6)
   assert.equal(lightAmount(0.9, 0, 0.3), 0)
   assert.ok(dotIntensity(1, 1) > dotIntensity(0.3, 1))
   assert.ok(dotIntensity(1, 0.1) < dotIntensity(1, 1))

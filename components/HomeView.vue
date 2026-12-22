@@ -16,10 +16,6 @@
           <LunarMoon :reveal="moonReveal" />
         </div>
         <div class="nh-copy" :style="copyDepthStyle">
-          <p class="nh-status nh-availability nh-reveal t-beam">
-            <span class="nh-status-dot" aria-hidden="true" />
-            {{ meta.availability }}
-          </p>
           <h1 class="nh-identity">
             <span ref="nameRef" class="nh-name nh-reveal" @mouseenter="toggleDisplayName">{{ displayName }}</span>
             <span class="nh-role nh-reveal">{{ meta.role }}</span>
@@ -29,6 +25,7 @@
             <a href="#works" class="btn btn-primary nh-cta" @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
             <NuxtLink :to="`${base}/audit`" class="btn">{{ meta.auditCta }}</NuxtLink>
           </div>
+          <p class="nh-availability nh-reveal mono">{{ meta.availability }}</p>
         </div>
       </section>
 
@@ -667,7 +664,7 @@ const stars = Array.from(
 
 <style scoped>
 .app-root { overflow-x: clip; }
-.nh-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: clamp(600px, calc(100svh - 56px), 880px); padding: 0 0 40px; text-align: center; }
+.nh-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: clamp(600px, calc(100svh - 56px), 880px); padding: 0 0 var(--dock-clearance); text-align: center; }
 .nh-stage { position: absolute; inset: 0; pointer-events: none; }
 .nh-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 640px; pointer-events: none; }
 .nh-copy :is(a, button, .nh-name) { pointer-events: auto; }
@@ -680,8 +677,7 @@ const stars = Array.from(
 @media (hover: hover) and (pointer: fine) {
   .nh-cta:hover { background: linear-gradient(180deg, #ffffff, #bfe0ff); box-shadow: 0 0 26px rgb(120 190 255 / 0.4), 0 0 2px rgb(120 190 255 / 0.8); }
 }
-.nh-status { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 20px; padding: 0 14px; border: var(--hairline); border-radius: 999px; background: var(--color-surface-card); font-family: var(--font-geist-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-soft); }
-.nh-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-status-success); box-shadow: 0 0 8px var(--color-status-success); }
+.nh-availability { margin: 20px 0 0; max-width: 40ch; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
 .nh-stars { position: absolute; inset: 0; pointer-events: none; }
 .nh-star { position: absolute; border-radius: 50%; background: var(--color-star); }
 .nh-section { padding: 48px 0; border-top: var(--hairline); scroll-margin-top: 16px; }
