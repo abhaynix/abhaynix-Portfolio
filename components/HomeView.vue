@@ -690,7 +690,7 @@ const stars = Array.from(
 .nh-mosaic-cell.is-revealed { transition: opacity var(--duration-enter) var(--ease-out), transform var(--duration-enter) var(--ease-out); }
 .image-card { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-card); cursor: zoom-in; transition: transform var(--duration-press) var(--ease-out); }
 .image-card:active { transform: scale(var(--scale-press)); }
-.image-card img { display: block; width: 100%; height: auto; }
+.image-card img { display: block; width: 100%; height: auto; background: var(--color-border-glass-faint); }
 .nh-caption { display: block; padding: 12px 14px; overflow: hidden; color: var(--color-text-muted); font-size: 14px; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 480px) {
   .nh-gallery { columns: 1; }
