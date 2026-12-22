@@ -1,31 +1,34 @@
 <template>
   <div ref="rootRef" class="app-root">
-    <SiteLoaderQuote v-if="quotePhase" :hiding="quotePhase === 'out'" :locale="locale" />
+    <LunarIntro v-if="showIntro" @revealed="onIntroRevealed" @done="onIntroDone" />
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="false">
       {{ meta.designerName }}, {{ meta.role }}
     </span>
 
     <SiteHeader :locale="locale" :inert="Boolean(activeStudy || focusedTile)" />
 
-    <main class="page nh-page" :class="{ 'is-receding': Boolean(activeStudy || focusedTile), 'is-intro': isIntro }">
+    <main class="page nh-page" :class="{ 'is-receding': Boolean(activeStudy || focusedTile) }">
       <section class="nh-hero" :inert="Boolean(activeStudy || focusedTile)">
+        <div class="nh-stage" aria-hidden="true">
+          <div class="nh-stars" :style="starsTransformStyle">
+            <span v-for="(star, i) in stars" :key="i" class="nh-star" :style="star" />
+          </div>
+          <LunarMoon :reveal="moonReveal" />
+        </div>
         <div class="nh-copy" :style="copyDepthStyle">
+          <p class="nh-status nh-availability nh-reveal t-beam">
+            <span class="nh-status-dot" aria-hidden="true" />
+            {{ meta.availability }}
+          </p>
           <h1 class="nh-identity">
             <span ref="nameRef" class="nh-name nh-reveal" @mouseenter="toggleDisplayName">{{ displayName }}</span>
             <span class="nh-role nh-reveal">{{ meta.role }}</span>
           </h1>
           <p class="nh-intro nh-reveal">{{ meta.intro }}</p>
           <div class="nh-actions nh-reveal">
-            <a href="#works" class="btn btn-primary" @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
+            <a href="#works" class="btn btn-primary nh-cta" @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
             <NuxtLink :to="`${base}/audit`" class="btn">{{ meta.auditCta }}</NuxtLink>
           </div>
-          <p class="nh-availability nh-reveal mono">{{ meta.availability }}</p>
-        </div>
-        <div class="nh-stage">
-          <div class="nh-stars nh-reveal" :style="starsTransformStyle" aria-hidden="true">
-            <span v-for="(star, i) in stars" :key="i" class="nh-star" :style="star" />
-          </div>
-          <DotMoon ref="moonCompRef" />
         </div>
       </section>
 
@@ -222,8 +225,7 @@ import type { Locale, MosaicCell } from '~/data/types'
 import { getArtworkPath, parseArtworkDims } from '~/utils/artworkRef'
 import {
   buildScrambleSchedule,
-  computeIntroFrame,
-  computeMoonStartTransform,
+  INTRO_STORAGE_KEY,
   INTRO_TIMING,
   REVEAL_SELECTORS,
 } from '~/utils/introTimeline.mjs'
@@ -239,21 +241,16 @@ const router = useRouter()
 const base = computed(() => (props.locale === 'fr' ? '/fr' : ''))
 
 const rootRef = ref<HTMLElement | null>(null)
-interface DotMoonHandle {
-  setIntro: (scale: number, drawProgress?: number) => void
-  drawOrbit: () => void
-  el: HTMLElement | null
-}
-
-let hasPlayedIntro = false
-const moonCompRef = ref<DotMoonHandle | null>(null)
 const nameRef = ref<HTMLElement | null>(null)
 const hasInitialWorkQuery = typeof route.query.work === 'string' && Boolean(CASE_STUDIES[route.query.work])
-const isIntro = ref(!hasInitialWorkQuery)
-const dockIntro = ref(isIntro.value)
-const quotePhase = ref<'in' | 'out' | null>(null)
 
-let introRaf = 0
+// The head script in app.vue adds `lunar-intro` to <html> on a first visit, so the
+// SSR markup stays hidden until the overlay hands off. Client-only; never read on the server.
+const introPending = import.meta.client && document.documentElement.classList.contains('lunar-intro')
+const showIntro = ref(false)
+const moonReveal = ref(!introPending)
+const dockIntro = ref(false)
+
 let unlockIntroScroll: (() => void) | null = null
 let stopScramble: (() => void) | null = null
 let stopNameMorph: (() => void) | null = null
@@ -261,16 +258,11 @@ const introTimers: Array<ReturnType<typeof setTimeout>> = []
 const introAnimations: Animation[] = []
 let cleanupHomeEffects: (() => void) | null = null
 
-function hasSeenIntro(): boolean {
-  return hasPlayedIntro
-}
-
-function markIntroSeen() {
-  hasPlayedIntro = true
+function clearIntroClass() {
+  document.documentElement.classList.remove('lunar-intro')
 }
 
 function lockIntroScroll() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return
   const docEl = document.documentElement
   const keepTop = () => window.scrollTo(0, 0)
   const blockTouch = (e: TouchEvent) => e.preventDefault()
@@ -288,95 +280,69 @@ function lockIntroScroll() {
   }
 }
 
-function runIntro() {
-  const moonEl = moonCompRef.value?.el ?? rootRef.value?.querySelector<HTMLElement>('.nh-halo') ?? null
-  if (!moonEl || prefersReducedMotion() || hasSeenIntro()) {
-    isIntro.value = false
-    dockIntro.value = false
-    quotePhase.value = null
-    moonCompRef.value?.setIntro(1, 1)
-    if (!activeStudy.value && !prefersReducedMotion()) {
-      moonCompRef.value?.drawOrbit()
-    }
-    return
+function startIntro(): boolean {
+  if (!introPending || hasInitialWorkQuery || prefersReducedMotion()) {
+    clearIntroClass()
+    return false
   }
-
-  markIntroSeen()
+  try {
+    sessionStorage.setItem(INTRO_STORAGE_KEY, '1')
+  } catch {
+    // Storage blocked: the intro simply plays again next visit.
+  }
+  dockIntro.value = true
+  showIntro.value = true
   lockIntroScroll()
-  quotePhase.value = 'in'
-  introTimers.push(
-    setTimeout(() => {
-      quotePhase.value = 'out'
-    }, INTRO_TIMING.quoteHideMs),
-    setTimeout(() => {
-      quotePhase.value = null
-    }, INTRO_TIMING.quoteRemoveMs),
-  )
+  return true
+}
 
-  const rect = moonEl.getBoundingClientRect()
-  const { dx, dy, minScale, originYPercent } = computeMoonStartTransform(
-    rect,
-    window.innerWidth,
-    window.innerHeight,
-  )
-  moonEl.style.transformOrigin = `50% ${originYPercent}%`
-
-  const startAt = performance.now()
-  const step = (now: number) => {
-    const frame = computeIntroFrame(now - startAt, minScale)
-    if (frame.done) {
-      introRaf = 0
-      moonEl.style.removeProperty('opacity')
-      moonEl.style.removeProperty('transform')
-      moonEl.style.removeProperty('--nh-moon-sink')
-      moonCompRef.value?.setIntro(1, 1)
-      unlockIntroScroll?.()
-      return
-    }
-    moonEl.style.opacity = '1'
-    moonEl.style.transform = `translateX(-50%) translate(${dx * (1 - frame.zoomProgress)}px, ${dy * (1 - frame.zoomProgress)}px) scale(${frame.scale})`
-    moonEl.style.setProperty('--nh-moon-sink', String(frame.sink))
-    moonCompRef.value?.setIntro(frame.scale, frame.drawProgress)
-    introRaf = requestAnimationFrame(step)
-  }
-  step(startAt)
-
+// Overlay starts fading: stagger the hero in underneath it.
+function onIntroRevealed() {
   const root = rootRef.value
-  if (root && typeof Element !== 'undefined' && Element.prototype.animate) {
+  moonReveal.value = true
+  if (root && Element.prototype.animate) {
     REVEAL_SELECTORS.forEach((selector, idx) => {
-      const target = root.querySelector<HTMLElement>(selector)
-      if (!target) return
-      const anim = target.animate(
-        [
-          { opacity: 0, transform: 'translateY(12px)', filter: 'blur(6px)' },
-          { opacity: 1, transform: 'none', filter: 'blur(0)' },
-        ],
-        {
-          duration: INTRO_TIMING.revealDurationMs,
-          delay: INTRO_TIMING.revealStartMs + idx * INTRO_TIMING.revealStaggerMs,
-          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-          fill: 'backwards',
-        },
-      )
-      introAnimations.push(anim)
+      root.querySelectorAll<HTMLElement>(selector).forEach((target) => {
+        introAnimations.push(
+          target.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px)', filter: 'blur(6px)' },
+              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+            ],
+            {
+              duration: INTRO_TIMING.revealDurationMs,
+              delay: INTRO_TIMING.revealStartMs + idx * INTRO_TIMING.revealStaggerMs,
+              easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+              fill: 'backwards',
+            },
+          ),
+        )
+      })
     })
   }
-
+  const stage = root?.querySelector<HTMLElement>('.nh-stage')
+  if (stage) {
+    introAnimations.push(stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: INTRO_TIMING.revealStartMs, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }))
+  }
+  clearIntroClass()
   introTimers.push(
     setTimeout(() => {
       stopScramble?.()
-  stopNameMorph?.()
+      stopNameMorph?.()
       stopScramble = playTextScramble(
         rootRef.value,
         buildScrambleSchedule(INTRO_TIMING.scrambleOffsetMs, INTRO_TIMING.revealStaggerMs),
       )
-    }, INTRO_TIMING.scrambleStartMs),
+    }, INTRO_TIMING.revealStartMs),
     setTimeout(() => {
       dockIntro.value = false
     }, INTRO_TIMING.revealStartMs + REVEAL_SELECTORS.length * INTRO_TIMING.revealStaggerMs),
   )
+}
 
-  isIntro.value = false
+function onIntroDone() {
+  showIntro.value = false
+  unlockIntroScroll?.()
 }
 
 const meta = computed(() => HOME_META[props.locale])
@@ -511,14 +477,7 @@ watch([activeStudy, focusedTile], ([study, tile]) => {
 }, { flush: 'post' })
 
 onMounted(() => {
-  if (isIntro.value) {
-    runIntro()
-  } else {
-    dockIntro.value = false
-    if (!activeStudy.value && !prefersReducedMotion()) {
-      moonCompRef.value?.drawOrbit()
-    }
-  }
+  startIntro()
 
   window.addEventListener('keydown', onKey)
 
@@ -665,7 +624,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (introRaf) cancelAnimationFrame(introRaf)
   for (const id of introTimers) clearTimeout(id)
   introTimers.length = 0
   for (const anim of introAnimations) anim.cancel()
@@ -675,7 +633,7 @@ onBeforeUnmount(() => {
   stopScramble = null
   unlockIntroScroll?.()
   dockIntro.value = false
-  quotePhase.value = null
+  clearIntroClass()
   window.removeEventListener('keydown', onKey)
   setDocumentScrollLock(false)
   resumeSmoothScroll()
@@ -708,20 +666,22 @@ const stars = Array.from(
 </script>
 
 <style scoped>
-.nh-page.is-intro .nh-halo,
-.nh-page.is-intro .nh-reveal,
-.nh-page.is-intro .nh-showcase,
-.nh-page.is-intro .nh-mosaic { opacity: 0; }
 .app-root { overflow-x: clip; }
-.nh-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; min-height: min(640px, calc(100svh - 120px)); padding: 32px 0; }
+.nh-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: clamp(600px, calc(100svh - 56px), 880px); padding: 0 0 40px; text-align: center; }
+.nh-stage { position: absolute; inset: 0; pointer-events: none; }
+.nh-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 640px; pointer-events: none; }
+.nh-copy :is(a, button, .nh-name) { pointer-events: auto; }
 .nh-identity { margin: 0; font-weight: inherit; }
-.nh-name { display: block; min-height: 1.04em; font-family: var(--font-display); font-size: clamp(44px, 7vw, 80px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); white-space: nowrap; }
-.nh-role { display: block; margin-top: 12px; font-size: 18px; color: var(--color-accent); }
-.nh-intro { max-width: 46ch; margin: 20px 0 0; font-size: 17px; line-height: 1.65; }
-.nh-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.nh-availability { margin: 20px 0 0; }
-.nh-stage { position: relative; aspect-ratio: 1; min-width: 0; }
-.nh-halo { position: absolute; top: 12%; left: 50%; width: 140%; max-width: none; transform: translate(-50%); pointer-events: none; }
+.nh-name { display: block; min-height: 1.04em; font-family: var(--font-public-sans); font-size: clamp(44px, 8vw, 84px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.nh-role { display: block; margin-top: 12px; font-family: var(--font-geist-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-soft); }
+.nh-intro { max-width: 46ch; margin: 20px 0 0; font-size: 17px; line-height: 1.65; text-wrap: pretty; }
+.nh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.nh-cta { border-color: rgb(120 190 255 / 0.55); background: linear-gradient(180deg, #fafafa, #d9ecff); box-shadow: var(--glow-shadow); }
+@media (hover: hover) and (pointer: fine) {
+  .nh-cta:hover { background: linear-gradient(180deg, #ffffff, #bfe0ff); box-shadow: 0 0 26px rgb(120 190 255 / 0.4), 0 0 2px rgb(120 190 255 / 0.8); }
+}
+.nh-status { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 20px; padding: 0 14px; border: var(--hairline); border-radius: 999px; background: var(--color-surface-card); font-family: var(--font-geist-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-soft); }
+.nh-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-status-success); box-shadow: 0 0 8px var(--color-status-success); }
 .nh-stars { position: absolute; inset: 0; pointer-events: none; }
 .nh-star { position: absolute; border-radius: 50%; background: var(--color-star); }
 .nh-section { padding: 48px 0; border-top: var(--hairline); scroll-margin-top: 16px; }
@@ -736,11 +696,6 @@ const stars = Array.from(
 .image-card:active { transform: scale(var(--scale-press)); }
 .image-card img { display: block; width: 100%; height: auto; }
 .nh-caption { display: block; padding: 12px 14px; overflow: hidden; color: var(--color-text-muted); font-size: 14px; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
-@media (max-width: 860px) {
-  .nh-hero { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
-  .nh-stage { order: -1; aspect-ratio: 16 / 11; overflow: hidden; }
-  .nh-halo { top: 6%; width: 130%; }
-}
 @media (max-width: 480px) {
   .nh-gallery { columns: 1; }
 }
