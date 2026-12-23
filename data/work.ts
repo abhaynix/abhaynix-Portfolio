@@ -70,7 +70,7 @@ const FR_CONTENT: Record<string, {
       'Intégration de Google OAuth avec gestion de session et validation stricte côté serveur.',
       'Conteneurisation reproductible grâce à des images Docker Alpine multi-étapes.',
     ],
-    linkLabel: 'github.com/abhaynix',
+    linkLabel: 'interview.exdevx.in',
     overview: [
       'InterviewIQ.AI est une application web d’entretiens techniques simulés. Le candidat fournit un CV en PDF et une fiche de poste, le backend analyse les deux, et les API Groq et Gemini génèrent des questions adaptées au poste plutôt qu’une banque de questions générique.',
       'Comme la fiabilité d’un modèle dépend de ses entrées, chaque requête passe par une validation stricte côté serveur avant d’atteindre une API d’IA. Google OAuth avec gestion de session protège l’état utilisateur, et un build Docker Alpine multi-étapes garde l’image déployée légère et reproductible.',

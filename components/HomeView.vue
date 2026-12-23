@@ -10,20 +10,19 @@
     <main class="page nh-page" :class="{ 'is-receding': Boolean(activeStudy || focusedTile) }">
       <section class="nh-hero" :inert="Boolean(activeStudy || focusedTile)">
         <div class="nh-stage" aria-hidden="true">
-          <div class="nh-stars" :style="starsTransformStyle">
-            <span v-for="(star, i) in stars" :key="i" class="nh-star" :style="star" />
-          </div>
-          <LunarMoon :reveal="moonReveal" />
+          <ClientOnly>
+            <ThreeOrbitalGlobe />
+          </ClientOnly>
         </div>
         <div class="nh-copy" :style="copyDepthStyle">
+          <p class="eyebrow nh-role nh-reveal">{{ meta.role }}</p>
           <h1 class="nh-identity">
             <span ref="nameRef" class="nh-name nh-reveal" @mouseenter="toggleDisplayName">{{ displayName }}</span>
-            <span class="nh-role nh-reveal">{{ meta.role }}</span>
           </h1>
           <p class="nh-intro nh-reveal">{{ meta.intro }}</p>
           <div class="nh-actions nh-reveal">
-            <a href="#works" class="btn btn-primary nh-cta" @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
-            <NuxtLink :to="`${base}/audit`" class="btn">{{ meta.auditCta }}</NuxtLink>
+            <a href="#works" class="btn btn-primary nh-cta" data-magnetic @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
+            <NuxtLink :to="`${base}/audit`" class="btn nh-audit" data-magnetic><span aria-hidden="true">&lt;/&gt;</span> {{ meta.auditCta }}</NuxtLink>
           </div>
           <p class="nh-availability nh-reveal mono">{{ meta.availability }}</p>
         </div>
@@ -31,7 +30,7 @@
 
       <section id="works" class="nh-section nh-showcase" :inert="Boolean(activeStudy || focusedTile)" aria-labelledby="nh-works">
         <div class="nh-head">
-          <h2 id="nh-works">{{ locale === 'fr' ? 'Projets livrés' : 'Shipped work' }}</h2>
+          <h2 id="nh-works">{{ locale === 'fr' ? 'Projets livrés' : 'Shipped work' }} <span class="mono">{{ String(studyList.length).padStart(2, '0') }} {{ locale === 'fr' ? 'PROJETS' : 'PROJECTS' }}</span></h2>
           <NuxtLink :to="`${base}/work`" class="nh-more">{{ locale === 'fr' ? 'Toutes les études' : 'All case studies' }}</NuxtLink>
         </div>
         <ProjectCards :locale="locale" heading="h3" />
@@ -45,7 +44,7 @@
       </section>
 
       <section class="nh-section nh-showcase" :inert="Boolean(activeStudy || focusedTile)" aria-labelledby="nh-notes">
-        <div class="nh-head">
+        <div class="nh-head" data-reveal>
           <h2 id="nh-notes">{{ locale === 'fr' ? 'Carnet de terrain' : 'Field notes' }}</h2>
         </div>
         <WritingsIndex :locale="locale" heading="h3" />
@@ -55,7 +54,7 @@
         <div class="nh-head">
           <h2 id="nh-art">{{ locale === 'fr' ? 'Visuels' : 'Artwork' }}</h2>
         </div>
-        <ul class="nh-gallery">
+        <ul class="nh-gallery" data-reveal>
           <li v-for="cell in gallery" :key="cell.id" class="nh-mosaic-cell">
             <button
               type="button"
@@ -227,6 +226,7 @@ import {
   REVEAL_SELECTORS,
 } from '~/utils/introTimeline.mjs'
 import { bindPointerSpotlight, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
+import { mountReveals } from '~/utils/reveal'
 import { morphTextScramble, playTextScramble } from '~/utils/textScramble'
 
 const props = defineProps<{
@@ -245,7 +245,6 @@ const hasInitialWorkQuery = typeof route.query.work === 'string' && Boolean(CASE
 // SSR markup stays hidden until the overlay hands off. Client-only; never read on the server.
 const introPending = import.meta.client && document.documentElement.classList.contains('lunar-intro')
 const showIntro = ref(false)
-const moonReveal = ref(!introPending)
 const dockIntro = ref(false)
 
 let unlockIntroScroll: (() => void) | null = null
@@ -296,7 +295,6 @@ function startIntro(): boolean {
 // Overlay starts fading: stagger the hero in underneath it.
 function onIntroRevealed() {
   const root = rootRef.value
-  moonReveal.value = true
   if (root && Element.prototype.animate) {
     REVEAL_SELECTORS.forEach((selector, idx) => {
       root.querySelectorAll<HTMLElement>(selector).forEach((target) => {
@@ -350,13 +348,6 @@ const displayName = computed(() => (altMode.value ? meta.value.altName : meta.va
 
 const focusedTile = ref<MosaicCell | null>(null)
 let modalTrigger: HTMLElement | null = null
-
-const starsX = ref(0)
-const starsY = ref(0)
-const starsTransformStyle = computed(() => {
-  if (starsX.value === 0 && starsY.value === 0) return undefined
-  return { transform: `translate3d(${starsX.value.toFixed(2)}px, ${starsY.value.toFixed(2)}px, 0)` }
-})
 
 const copyY = ref(0)
 const copyOp = ref(1)
@@ -481,31 +472,7 @@ onMounted(() => {
   const root = rootRef.value
   if (!root || prefersReducedMotion()) return
 
-  const cleanups: Array<() => void> = []
-
-  // 1. Subtle pointer parallax on starfield container (fine-pointer desktop only)
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let starRaf = 0
-    let targetX = 0
-    let targetY = 0
-    const flushStars = () => {
-      starRaf = 0
-      starsX.value = targetX
-      starsY.value = targetY
-    }
-    const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2
-      targetX = -nx * 8
-      targetY = -ny * 6
-      if (!starRaf) starRaf = requestAnimationFrame(flushStars)
-    }
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    cleanups.push(() => {
-      window.removeEventListener('pointermove', onPointerMove)
-      if (starRaf) cancelAnimationFrame(starRaf)
-    })
-  }
+  const cleanups: Array<() => void> = [mountReveals(root)]
 
   // 2. Subtle scroll depth perturbation on hero copy while hero is in viewport
   const heroEl = root.querySelector<HTMLElement>('.nh-hero')
@@ -636,50 +603,23 @@ onBeforeUnmount(() => {
   resumeSmoothScroll()
   if (cleanupHomeEffects) cleanupHomeEffects()
 })
-
-const stars = Array.from(
-  [
-    { left: '7%', top: '9%', width: '2px', height: '2px', opacity: 0.7 },
-    { left: '16%', top: '31%', width: '1.5px', height: '1.5px', opacity: 0.45 },
-    { left: '24%', top: '6%', width: '1px', height: '1px', opacity: 0.5 },
-    { left: '31%', top: '22%', width: '2px', height: '2px', opacity: 0.35 },
-    { left: '41%', top: '3%', width: '1.5px', height: '1.5px', opacity: 0.6 },
-    { left: '58%', top: '5%', width: '1px', height: '1px', opacity: 0.45 },
-    { left: '69%', top: '18%', width: '2px', height: '2px', opacity: 0.6 },
-    { left: '77%', top: '4%', width: '1.5px', height: '1.5px', opacity: 0.4 },
-    { left: '86%', top: '27%', width: '1px', height: '1px', opacity: 0.55 },
-    { left: '93%', top: '11%', width: '2px', height: '2px', opacity: 0.5 },
-  ],
-  (base, i) => ({
-    ...base,
-    '--star-dx': `${(i % 2 === 0 ? 1 : -1) * (3 + (i % 4) * 1.5)}px`,
-    '--star-dy': `${(i % 3 === 0 ? -1 : 1) * (2.5 + (i % 3) * 1.5)}px`,
-    '--star-scale': `${1 + (i % 3) * 0.22}`,
-    '--star-op-to': `${0.22 + ((i * 19) % 55) / 100}`,
-    '--star-dur': `${2.8 + (i % 5) * 0.85}s`,
-    '--star-delay': `${(i % 4) * 0.35}s`,
-  }),
-)
 </script>
 
 <style scoped>
 .app-root { overflow-x: clip; }
-.nh-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: clamp(600px, calc(100svh - 56px), 880px); padding: 0 0 var(--dock-clearance); text-align: center; }
-.nh-stage { position: absolute; inset: 0; pointer-events: none; }
+.nh-hero { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: clamp(580px, calc(100svh - 60px), 820px); padding: 48px 0; text-align: center; }
+.nh-stage { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
+.nh-copy { text-shadow: 0 0 18px var(--color-bg), 0 0 6px var(--color-bg); }
 .nh-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 640px; pointer-events: none; }
 .nh-copy :is(a, button, .nh-name) { pointer-events: auto; }
 .nh-identity { margin: 0; font-weight: inherit; }
 .nh-name { display: block; min-height: 1.04em; font-family: var(--font-public-sans); font-size: clamp(44px, 8vw, 84px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); }
-.nh-role { display: block; margin-top: 12px; font-family: var(--font-geist-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-soft); }
 .nh-intro { max-width: 46ch; margin: 20px 0 0; font-size: 17px; line-height: 1.65; text-wrap: pretty; }
 .nh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-.nh-cta { border-color: rgb(120 190 255 / 0.55); background: linear-gradient(180deg, #fafafa, #d9ecff); box-shadow: var(--glow-shadow); }
-@media (hover: hover) and (pointer: fine) {
-  .nh-cta:hover { background: linear-gradient(180deg, #ffffff, #bfe0ff); box-shadow: 0 0 26px rgb(120 190 255 / 0.4), 0 0 2px rgb(120 190 255 / 0.8); }
-}
+.nh-cta, .nh-audit { text-shadow: none; }
+.nh-audit { background: rgba(11, 11, 11, 0.7); }
 .nh-availability { margin: 20px 0 0; max-width: 40ch; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-.nh-stars { position: absolute; inset: 0; pointer-events: none; }
-.nh-star { position: absolute; border-radius: 50%; background: var(--color-star); }
+.nh-head h2 .mono { margin-left: 10px; font-weight: 400; letter-spacing: 0.08em; }
 .nh-section { padding: 48px 0; border-top: var(--hairline); scroll-margin-top: 16px; }
 .nh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
 .nh-head h2 { margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; }
@@ -704,16 +644,12 @@ const stars = Array.from(
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nh-star {
-    animation: none !important;
-  }
   .nh-lb-enter-from .nh-lb-card,
   .nh-lb-enter-from .nh-lb-figure,
   .nh-lb-leave-to .nh-lb-card,
   .nh-lb-leave-to .nh-lb-figure {
     transform: none;
   }
-  .nh-stars,
   .nh-mosaic-cell,
   .nh-cta,
   .nh-cta-icon,
@@ -1007,5 +943,13 @@ const stars = Array.from(
 @media (max-width: 480px) {
   .nh-lb-head { flex-direction: column-reverse; align-items: stretch; }
   .nh-lb-head-actions { justify-content: flex-end; flex-wrap: wrap; }
+}
+/* Field notes (shared component) and artwork tiles. */
+.nh-section :deep(.wi) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.nh-section :deep(.wi li) { border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); }
+.nh-section :deep(.wi-row) { height: 100%; padding: 20px; }
+.image-card { border-radius: var(--radius); transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .image-card:hover { border-color: var(--color-phosphor-50); box-shadow: 0 0 28px var(--color-phosphor-16); }
 }
 </style>

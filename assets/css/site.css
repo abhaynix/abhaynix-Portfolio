@@ -113,8 +113,9 @@ body {
 }
 
 .btn-primary {
-  background: var(--color-text-primary);
-  border-color: var(--color-text-primary);
+  background: linear-gradient(#fafafa, #d9ecff);
+  border-color: var(--color-phosphor-55);
+  box-shadow: var(--glow-shadow);
   color: var(--color-bg);
 }
 
@@ -123,7 +124,8 @@ body {
     background: var(--color-border-glass);
   }
   .btn-primary:hover {
-    background: var(--color-accent);
+    background: linear-gradient(#ffffff, #bfe0ff);
+    box-shadow: 0 0 26px rgba(120, 190, 255, 0.4), 0 0 2px rgba(120, 190, 255, 0.8);
   }
 }
 
@@ -178,4 +180,20 @@ html.lunar-intro .nh-showcase {
     opacity: 1;
     animation: none;
   }
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font: 12px var(--font-geist-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.glass {
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--color-surface-card);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }

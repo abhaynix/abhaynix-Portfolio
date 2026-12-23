@@ -113,7 +113,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     url: 'https://interview.exdevx.in',
     liveUrl: 'https://interview.exdevx.in',
     repoUrl: 'https://github.com/abhaynix',
-    linkLabel: 'github.com/abhaynix',
+    linkLabel: 'interview.exdevx.in',
     artwork: { variant: 'prompt-glow', accent: '#818cf8', secondary: '#38bdf8', title: 'InterviewIQ.AI' },
   },
   kisanpool: {

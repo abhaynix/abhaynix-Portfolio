@@ -3,18 +3,19 @@
     <SiteHeader :locale="locale" />
     <main class="page">
       <header class="ab-head">
-        <div class="ab-portrait" @pointermove="onPortraitMove" @pointerleave="onPortraitLeave">
-          <canvas
-            ref="portraitCanvasRef"
-            width="680"
-            height="840"
-            role="img"
-            :aria-label="locale === 'fr' ? 'Portrait matriciel phosphore de Abhay Jadhav' : 'Phosphor halftone portrait of Abhay Jadhav'"
-          />
+        <div class="ab-portrait glass">
+          <div class="ab-frame">
+            <ClientOnly>
+              <ThreeHalftonePortrait3D :label="locale === 'fr' ? 'Portrait matriciel phosphore de Abhay Jadhav' : 'Phosphor halftone portrait of Abhay Jadhav'" />
+            </ClientOnly>
+          </div>
+          <span class="ab-tag mono">ABHAY JADHAV // DEV.MATRIX</span>
         </div>
         <div class="ab-id">
-          <p class="mono">@abhaynix · {{ locale === 'fr' ? 'Développeur full-stack' : 'Full-stack developer' }}</p>
+          <p class="eyebrow">@abhaynix · {{ locale === 'fr' ? 'Développeur full-stack' : 'Full-stack developer' }}</p>
           <h1 class="display">Abhay Jadhav</h1>
+          <div class="ab-meta glass">
+          <p class="ab-meta-head">KEY_METADATA // {{ locale === 'fr' ? 'APERÇU' : 'OVERVIEW' }}</p>
           <dl class="ab-id-rows">
               <div class="ab-id-row">
                 <dt>{{ locale === 'fr' ? 'Spécialités' : 'Focus' }}</dt>
@@ -53,10 +54,11 @@
                 </dd>
               </div>
             </dl>
+          </div>
         </div>
       </header>
 
-      <section class="ab-live surface" aria-label="Live status">
+      <section class="ab-live glass" aria-label="Live status">
         <div class="ab-cell">
           <span class="ab-label">{{ locale === 'fr' ? 'Heure locale' : 'Local time' }}</span>
           <span class="ab-value ab-clock">{{ indiaTime || '--:-- --' }}</span>
@@ -127,7 +129,8 @@
         </div>
       </section>
 
-      <section class="split">
+      <div class="ab-bento" data-reveal-stagger>
+      <section class="ab-card glass">
           <h2>
             {{ locale === 'fr' ? 'Expérience & réalisations' : 'Experience & achievements' }}
           </h2><div>
@@ -162,7 +165,7 @@
           </div>
         </div></section>
 
-      <section class="split">
+      <section class="ab-card glass">
           <h2>
             {{ locale === 'fr' ? 'Formation' : 'Education' }}
           </h2><div>
@@ -184,6 +187,7 @@
             </div>
           </div>
         </div></section>
+      </div>
 
       <section class="split">
           <h2>
@@ -273,14 +277,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Locale } from '~/data/types'
-import { formatIndiaTime, samplePortraitHalftone } from '~/utils/dossier.mjs'
+import { formatIndiaTime } from '~/utils/dossier.mjs'
 import { formatAgo } from '~/utils/ghStatus.mjs'
-import { createEntranceContext, prefersReducedMotion } from '~/utils/motion'
+import { mountReveals } from '~/utils/reveal'
 
 const props = defineProps<{ locale: Locale }>()
 
 const rootRef = ref<HTMLElement | null>(null)
-const portraitCanvasRef = ref<HTMLCanvasElement | null>(null)
 const indiaTime = ref('')
 const gh = ref<{ repo: string; message: string; at: string; url: string } | null>(null)
 const ghFailed = ref(false)
@@ -301,76 +304,8 @@ async function loadGhStatus() {
 
 let cleanup = () => {}
 let clockTimer: ReturnType<typeof setInterval> | null = null
-let pointerNx = 0.5
-let pointerNy = 0.45
-let pointerActive = false
-
-function drawPortrait() {
-  const canvas = portraitCanvasRef.value
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-
-  const w = canvas.width
-  const h = canvas.height
-  ctx.clearRect(0, 0, w, h)
-
-  // Deep phosphor-tinted dark backing
-  const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.36, 12, w * 0.5, h * 0.5, w * 0.85)
-  bgGrad.addColorStop(0, '#102033')
-  bgGrad.addColorStop(0.55, '#0b121c')
-  bgGrad.addColorStop(1, '#07090d')
-  ctx.fillStyle = bgGrad
-  ctx.fillRect(0, 0, w, h)
-
-  const cols = 84
-  const rows = 104
-  const cellW = w / cols
-  const cellH = h / rows
-
-  for (let row = 0; row < rows; row++) {
-    const ny = (row + 0.5) / rows
-    for (let col = 0; col < cols; col++) {
-      const nx = (col + 0.5) / cols
-      let lum = samplePortraitHalftone(nx, ny)
-      if (pointerActive) {
-        const dist = Math.hypot(nx - pointerNx, ny - pointerNy)
-        if (dist < 0.24) {
-          lum = Math.min(1, lum + (1 - dist / 0.24) * 0.24)
-        }
-      }
-      const radius = 0.65 + lum * (Math.min(cellW, cellH) * 0.39)
-      const alpha = 0.12 + lum * 0.86
-      const colorMix = Math.max(0, Math.min(1, (lum - 0.48) / 0.30))
-      const cr = Math.round(116 * (1 - colorMix) + 214 * colorMix)
-      const cg = Math.round(184 * (1 - colorMix) + 238 * colorMix)
-      ctx.fillStyle = `rgba(${cr}, ${cg}, 255, ${alpha.toFixed(3)})`
-      ctx.beginPath()
-      ctx.arc(col * cellW + cellW * 0.5, row * cellH + cellH * 0.5, radius, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  }
-}
-
-function onPortraitMove(e: PointerEvent) {
-  if (prefersReducedMotion()) return
-  const el = e.currentTarget as HTMLElement | null
-  if (!el) return
-  const rect = el.getBoundingClientRect()
-  pointerNx = (e.clientX - rect.left) / rect.width
-  pointerNy = (e.clientY - rect.top) / rect.height
-  pointerActive = true
-  drawPortrait()
-}
-
-function onPortraitLeave() {
-  if (!pointerActive) return
-  pointerActive = false
-  drawPortrait()
-}
 
 onMounted(() => {
-  drawPortrait()
   indiaTime.value = formatIndiaTime()
   nowMs.value = Date.now()
   void loadGhStatus()
@@ -378,7 +313,7 @@ onMounted(() => {
     indiaTime.value = formatIndiaTime()
     nowMs.value = Date.now()
   }, 30000)
-  cleanup = createEntranceContext(rootRef.value, '.ab-head, .ab-live')
+  cleanup = mountReveals(rootRef.value)
 })
 
 onBeforeUnmount(() => {
@@ -391,9 +326,17 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ab-head { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(32px, 7vw, 72px) 0 40px; }
-.ab-portrait { overflow: hidden; border: var(--hairline); border-radius: var(--radius); aspect-ratio: 680 / 840; }
-.ab-portrait canvas { display: block; width: 100%; height: 100%; }
+.ab-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 40px); align-items: center; padding: clamp(32px, 7vw, 72px) 0 40px; }
+.ab-portrait { position: relative; display: grid; place-items: center; min-width: 0; padding: 20px 20px 48px; }
+.ab-frame { position: relative; width: min(100%, 360px); aspect-ratio: 680 / 840; background: radial-gradient(60% 55% at 50% 42%, var(--color-phosphor-16), transparent); }
+.ab-tag { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border: var(--hairline); border-radius: 8px; background: var(--color-surface); white-space: nowrap; }
+.ab-meta { overflow: hidden; }
+.ab-meta-head { margin: 0; padding: 14px 18px; border-bottom: var(--hairline); font: 12px var(--font-geist-mono); color: var(--color-accent); }
+.ab-meta .ab-id-row { padding: 12px 18px; }
+.ab-meta .ab-id-row:first-child { border-top: 0; }
+.ab-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 48px; }
+.ab-card { min-width: 0; padding: 24px; }
+.ab-card h2 { margin: 0 0 20px; font: 600 13px var(--font-geist-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent); }
 .ab-id { min-width: 0; }
 .ab-id .display { margin: 8px 0 24px; }
 .ab-id-rows { margin: 0; }
@@ -430,8 +373,7 @@ onBeforeUnmount(() => {
 .ab-map-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ab-map-pin { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--color-bg); border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 6px var(--color-phosphor-22); }
 @media (max-width: 760px) {
-  .ab-head { grid-template-columns: minmax(0, 1fr); }
-  .ab-portrait { max-width: 260px; }
+  .ab-head, .ab-bento { grid-template-columns: minmax(0, 1fr); }
   .ab-live { grid-template-columns: 1fr 1fr; }
   .ab-commit { grid-column: 1 / -1; border-left: 0 !important; border-top: var(--hairline); }
   .ab-id-row, .ab-stack-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }

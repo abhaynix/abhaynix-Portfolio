@@ -1,3 +1,5 @@
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
 
 let lenisInstance: Lenis | null = null
@@ -11,25 +13,21 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+// Lenis runs on gsap.ticker so smooth scroll and ScrollTrigger share one clock.
 function runLenisRaf(time: number): void {
-  if (!lenisInstance || lenisPaused) {
-    lenisRafId = 0
-    return
-  }
-  lenisInstance.raf(time)
-  lenisRafId = requestAnimationFrame(runLenisRaf)
+  lenisInstance?.raf(time * 1000)
 }
 
 function startLenisRaf(): void {
   if (!lenisInstance || lenisPaused || lenisRafId) return
-  lenisRafId = requestAnimationFrame(runLenisRaf)
+  gsap.ticker.add(runLenisRaf)
+  lenisRafId = 1
 }
 
 function stopLenisRaf(): void {
-  if (lenisRafId) {
-    cancelAnimationFrame(lenisRafId)
-    lenisRafId = 0
-  }
+  if (!lenisRafId) return
+  gsap.ticker.remove(runLenisRaf)
+  lenisRafId = 0
 }
 
 /**
@@ -54,6 +52,8 @@ export function initSmoothScroll(): null {
         wheelMultiplier: 0.95,
         touchMultiplier: 1.4,
       })
+      gsap.registerPlugin(ScrollTrigger)
+      lenisInstance.on('scroll', ScrollTrigger.update)
       if (!lenisPaused) startLenisRaf()
     } catch {
       // Ignore lazy-load failures and fall back to native browser scrolling.
@@ -128,10 +128,6 @@ export function scrollToTarget(
       el.scrollIntoView({ behavior })
     }
   }
-}
-
-export function refreshScrollTriggers(): void {
-  // Native IntersectionObserver and passive scroll listeners self-update without GSAP ScrollTrigger.
 }
 
 /**

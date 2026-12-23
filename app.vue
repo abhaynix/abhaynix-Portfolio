@@ -3,11 +3,10 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   destroySmoothScroll,
-  initSmoothScroll,
   resumeSmoothScroll,
   scrollToTarget,
 } from '~/utils/motion'
@@ -43,10 +42,6 @@ useHead({
       tagPosition: 'head',
     },
   ],
-})
-
-onMounted(() => {
-  initSmoothScroll()
 })
 
 watch(
