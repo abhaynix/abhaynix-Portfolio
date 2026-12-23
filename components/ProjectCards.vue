@@ -147,6 +147,21 @@ onBeforeUnmount(() => cleanup())
   }
 }
 
+/* Featured cards read across: copy left, product surface right. */
+@media (min-width: 1001px) {
+  .pc.is-featured,
+  .is-filtered .pc {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .pc.is-featured .pc-body,
+  .is-filtered .pc-body { flex: 1 1 58%; min-width: 0; padding-bottom: 24px; }
+  .pc.is-featured .pc-media,
+  .is-filtered .pc-media { flex: 1 1 42%; min-width: 0; padding: 40px 0 0; }
+  .pc.is-featured .pc-media :deep(.pv),
+  .is-filtered .pc-media :deep(.pv) { border-right: 0; border-radius: 10px 0 0 0; }
+}
+
 @media (max-width: 1000px) {
   .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pc, .is-filtered .pc { grid-column: span 1; }

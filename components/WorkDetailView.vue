@@ -2,7 +2,7 @@
   <div ref="rootRef" class="app-root">
     <SiteHeader :locale="locale" />
     <main class="page">
-      <article class="cs">
+      <article class="cs" :class="[`cs-${study.slug}`]">
         <nav class="cs-crumb" :aria-label="fr ? 'Fil d’Ariane' : 'Breadcrumb'">
           <NuxtLink :to="`${base}/work`">← {{ fr ? 'Toutes les études de cas' : 'All case studies' }}</NuxtLink>
           <span aria-hidden="true">/work/{{ study.slug }}</span>
@@ -198,6 +198,7 @@ useScrollReveal(rootRef)
 .cs-stats b { display: block; color: var(--color-text-primary, #fafafa); font: 600 28px var(--font-display); font-variant-numeric: tabular-nums; }
 .cs-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; gap: 40px; padding: 48px 0; }
 .cs-main section + section { margin-top: 36px; }
+.cs-main h2::after { content: ""; display: block; width: 32px; height: 2px; margin-top: 8px; background: var(--color-accent, #78beff); }
 .cs-main h2 { margin: 0 0 14px; color: var(--color-text-primary, #fafafa); font-size: 20px; }
 .cs-main p { max-width: 66ch; margin: 0 0 14px; line-height: 1.75; }
 .cs-main ul { margin: 0; padding-left: 18px; line-height: 1.8; }
@@ -205,9 +206,9 @@ useScrollReveal(rootRef)
 .cs-facts { position: sticky; top: 24px; padding: 22px; border: 1px solid var(--color-accent, #78beff); border-radius: 14px; background: var(--color-surface-card, #ffffff0d); font: 12.5px/1.6 var(--font-geist-mono); }
 .cs-facts h2 { margin: 0 0 8px; color: var(--color-text-primary, #fafafa); font: 600 14px var(--font-geist-mono); }
 .cs-facts dl { margin: 0; }
-.cs-facts dl div { padding: 10px 0; border-top: 1px solid var(--color-border-glass, #ffffff14); }
+.cs-facts dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-border-glass, #ffffff14); }
 .cs-facts dt { color: var(--color-text-dim, #8f8f8f); }
-.cs-facts dd { margin: 2px 0 0; color: var(--color-text-primary, #fafafa); overflow-wrap: anywhere; }
+.cs-facts dd { margin: 0; text-align: right; color: var(--color-text-primary, #fafafa); overflow-wrap: anywhere; }
 .cs-facts a { color: var(--color-accent, #78beff); }
 .cs-winner { display: inline-block; padding: 4px 8px; border: 1px solid rgb(74 222 128 / 0.4); border-radius: 6px; color: var(--color-status-success, #4ade80); }
 .cs-related { padding-top: 40px; border-top: var(--hairline); }
@@ -219,6 +220,11 @@ useScrollReveal(rootRef)
 .cs-rel-actions { position: relative; z-index: 1; }
 .cs-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 16px; }
 .cs-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary, #fafafa); font-size: 14px; }
+/* InterviewIQ reads as a centred product reveal. */
+.cs-interviewiq .cs-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cs-interviewiq .cs-pills, .cs-interviewiq .cs-actions { justify-content: center; }
+.cs-kisanpool { position: relative; isolation: isolate; }
+.cs-kisanpool::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 560px; background-image: linear-gradient(var(--color-border-glass-faint) 1px, transparent 1px), linear-gradient(90deg, var(--color-border-glass-faint) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 /* Ordered entry. `backwards` fill hands control back to the scroll reveals once done. */
 @media (prefers-reduced-motion: no-preference) {
   .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--cs-delay, 0ms) backwards; }

@@ -41,7 +41,7 @@ function build(ctx: SceneContext) {
 
   return {
     fit: { x: 3.5, y: 2.1 },
-    elevation: 0.85,
+    elevation: 1.15,
     update(t: number) {
       movePhosphor(t)
       moveSuccess(t)

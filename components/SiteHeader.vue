@@ -4,6 +4,16 @@
     <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="hd-brand">
       Abhay Jadhav<span class="hd-handle">@abhaynix</span>
     </NuxtLink>
+    <nav class="hd-nav" :aria-label="locale === 'fr' ? 'Navigation principale' : 'Primary'">
+      <NuxtLink
+        v-for="link in links"
+        :key="link.path"
+        :to="link.to"
+        class="hd-link"
+        :class="{ 'is-current': link.current }"
+        :aria-current="link.current ? 'page' : undefined"
+      >{{ link.label }}</NuxtLink>
+    </nav>
     <div class="hd-right">
       <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="hd-status t-beam">
         <span class="hd-dot" aria-hidden="true" />
@@ -28,10 +38,25 @@
 import { computed } from 'vue'
 import type { Locale } from '~/data/types'
 
-defineProps<{ locale: Locale }>()
+const props = defineProps<{ locale: Locale }>()
 const route = useRoute()
 const enPath = computed(() => route.path.replace(/^\/fr(?=\/|$)/, '') || '/')
 const frPath = computed(() => (enPath.value === '/' ? '/fr' : `/fr${enPath.value}`))
+
+const NAV = [
+  { path: '/', en: 'Home', fr: 'Accueil' },
+  { path: '/work', en: 'Work', fr: 'Projets' },
+  { path: '/services', en: 'Services', fr: 'Services' },
+  { path: '/about', en: 'About', fr: 'À propos' },
+  { path: '/writings', en: 'Writings', fr: 'Carnet' },
+  { path: '/audit', en: 'Contact', fr: 'Contact' },
+]
+const links = computed(() => NAV.map((item) => ({
+  path: item.path,
+  label: item[props.locale],
+  to: props.locale === 'fr' ? (item.path === '/' ? '/fr' : `/fr${item.path}`) : item.path,
+  current: item.path === '/' ? enPath.value === '/' : enPath.value === item.path || enPath.value.startsWith(`${item.path}/`),
+})))
 </script>
 
 <style scoped>
@@ -72,6 +97,44 @@ const frPath = computed(() => (enPath.value === '/' ? '/fr' : `/fr${enPath.value
 .hd-handle {
   color: var(--color-text-muted);
   font: 400 12px var(--font-geist-mono);
+}
+
+.hd-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+}
+
+.hd-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+
+.hd-link::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: -9px;
+  left: 12px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.hd-link:hover { color: var(--color-text-primary); }
+.hd-link.is-current { color: var(--color-accent); }
+.hd-link.is-current::after { transform: scaleX(1); }
+
+/* The dock carries navigation on narrow screens. */
+@media (max-width: 1040px) {
+  .hd-nav { display: none; }
 }
 
 .hd-right {
