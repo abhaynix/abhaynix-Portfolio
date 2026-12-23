@@ -460,6 +460,7 @@ onBeforeUnmount(() => cleanup())
 .srv-faq-item.is-open .srv-faq-chevron { transform: rotate(45deg); }
 .srv-faq-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--duration-exit) var(--ease-out), visibility var(--duration-exit); }
 .srv-faq-item.is-open .srv-faq-panel { grid-template-rows: 1fr; visibility: visible; transition-duration: var(--duration-fast); }
+@media (prefers-reduced-motion: reduce) { .srv-faq-chevron, .srv-faq-panel { transition: none; } }
 .srv-faq-panel-inner { min-height: 0; overflow: hidden; }
 .srv-faq-a { max-width: 66ch; margin: 0 0 20px; font-size: 14px; line-height: 1.7; }
 .srv-closing { padding: 56px 0 0; border-top: var(--hairline); }

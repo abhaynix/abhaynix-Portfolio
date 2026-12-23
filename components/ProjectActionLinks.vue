@@ -120,11 +120,13 @@ const repoAriaLabel = computed(() =>
   background: var(--color-surface-card);
 }
 
-.pal-link:hover {
-  border-color: var(--color-phosphor-50);
-  background: rgba(96, 170, 255, 0.12);
-  color: var(--color-accent);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .pal-link:hover {
+    border-color: var(--color-phosphor-50);
+    background: rgba(96, 170, 255, 0.12);
+    color: var(--color-accent);
+    transform: translateY(-1px);
+  }
 }
 
 .pal-link:active {
@@ -147,9 +149,11 @@ const repoAriaLabel = computed(() =>
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease-out;
 }
 
-.pal-link:hover .pal-ext {
-  opacity: 1;
-  transform: translate3d(1px, -1px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .pal-link:hover .pal-ext {
+    opacity: 1;
+    transform: translate3d(1px, -1px, 0);
+  }
 }
 
 @media (width <= 720px) {
