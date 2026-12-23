@@ -273,7 +273,7 @@
           <button
             type="button"
             class="sd-item is-plain"
-            :class="{ 'is-active': contactOpen }"
+            :class="{ 'is-active': contactOpen || activeTab === 'contact' }"
             :aria-expanded="contactOpen"
             aria-controls="sd-contact"
             @click="contactOpen = !contactOpen"
@@ -300,7 +300,7 @@ let lastPillRect: PillRect | null = null
 
 const props = defineProps<{
   locale: Locale
-  activeTab?: 'home' | 'works' | 'about' | 'services' | 'notes' | 'none'
+  activeTab?: 'home' | 'works' | 'about' | 'services' | 'notes' | 'contact' | 'none'
   intro?: boolean
 }>()
 

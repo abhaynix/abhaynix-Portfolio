@@ -4,6 +4,8 @@
       <ClientOnly>
         <KisanPoolTopology3D :locale="locale" />
       </ClientOnly>
+      <p class="kp-chip is-top"><b>{{ t.route }}</b> <span>● {{ t.pooled }}</span></p>
+      <p class="kp-chip is-bottom"><b>Kopargaon</b>{{ t.match }}<br>{{ t.split }}</p>
       <span class="kp-note">{{ t.illustrative }}</span>
     </div>
     <div class="kp-side">
@@ -31,13 +33,20 @@ import type { Locale } from '~/data/types'
 
 const props = defineProps<{ locale: Locale }>()
 const t = computed(() => props.locale === 'fr'
-  ? { illustrative: 'Réseau illustratif', live: 'En direct', split: 'Partage des coûts 60/40', payment: 'Paiement', vehicle: 'Véhicule', verified: 'Vérifié (KYC)', trip: 'Trajet', tracked: 'Suivi en direct', payout: 'Versement', onDelivery: 'À la livraison' }
-  : { illustrative: 'Illustrative network', live: 'Live', split: '60/40 cost split', payment: 'Payment', vehicle: 'Vehicle', verified: 'KYC verified', trip: 'Trip', tracked: 'Tracked live', payout: 'Payout', onDelivery: 'On delivery' })
+  ? { illustrative: 'Réseau illustratif', route: 'Trajet partagé', pooled: 'Mutualisé', match: 'Véhicules vérifiés à proximité', live: 'En direct', split: 'Partage des coûts 60/40', payment: 'Paiement', vehicle: 'Véhicule', verified: 'Vérifié (KYC)', trip: 'Trajet', tracked: 'Suivi en direct', payout: 'Versement', onDelivery: 'À la livraison' }
+  : { illustrative: 'Illustrative network', route: 'Shared route', pooled: 'Pooled', match: 'Nearby verified vehicles', live: 'Live', split: '60/40 cost split', payment: 'Payment', vehicle: 'Vehicle', verified: 'KYC verified', trip: 'Trip', tracked: 'Tracked live', payout: 'Payout', onDelivery: 'On delivery' })
 </script>
 
 <style scoped>
 .kp { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .kp-map { position: relative; height: 420px; border-right: 1px solid var(--color-border-glass, #ffffff14); }
+.kp-chip { position: absolute; z-index: 1; left: 14px; margin: 0; padding: 8px 12px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 10px; background: rgb(11 11 11 / 0.86); font-size: 12px; line-height: 1.6; pointer-events: none; }
+.kp-chip b { color: var(--color-text-primary, #fafafa); }
+.kp-chip.is-top { top: 14px; }
+.kp-chip.is-top span { color: var(--color-status-success, #4ade80); }
+.kp-chip.is-bottom { bottom: 30px; }
+.kp-chip.is-bottom b { display: block; }
+@media (max-width: 480px) { .kp-chip.is-bottom { display: none; } }
 .kp-note { position: absolute; bottom: 10px; left: 14px; font: 10px var(--font-geist-mono, monospace); color: var(--color-text-dim, #8f8f8f); }
 .kp-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px 16px; }
 .kp-phone { width: min(100%, 250px); padding: 16px 12px 14px; border: 6px solid #1d1d1d; border-radius: 32px; background: #0d1116; font-size: 11px; }

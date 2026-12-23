@@ -14,7 +14,7 @@
       <SiteFooter :locale="locale" />
     </main>
 
-    <SiteDock :locale="locale" active-tab="none" />
+    <SiteDock :locale="locale" active-tab="contact" />
   </div>
 </template>
 
