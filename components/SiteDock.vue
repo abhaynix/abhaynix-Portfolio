@@ -1415,3 +1415,18 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+
+<style scoped>
+/* Glass shell, phosphor active state. */
+.sd-shell {
+  background: rgba(17, 17, 17, 0.92);
+  border-color: var(--color-border-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  filter: none;
+  box-shadow: 0 12px 32px var(--color-shadow);
+}
+.sd-pill { background: linear-gradient(var(--color-surface-raised-top), var(--color-surface-raised-bottom)); }
+.sd-item.is-active .sd-dot { background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent); }
+.sd-ask:focus-visible { color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-phosphor-22); }
+</style>

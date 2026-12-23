@@ -3,29 +3,15 @@
     <SiteHeader :locale="locale" />
     <main class="page">
       <div class="srv-container">
-
         <div class="srv-layout">
-          <!-- Sticky Left Table of Contents (Desktop XL+) -->
-          <aside class="srv-toc" aria-label="Section index">
-            <div class="srv-toc-label">{{ locale === 'fr' ? 'Sommaire' : 'On this page' }}</div>
-            <ul class="srv-toc-list">
-              <li v-for="item in tocItems" :key="item.id">
-                <a
-                  :href="`#${item.id}`"
-                  class="srv-toc-link"
-                  :class="{ 'is-active': activeSection === item.id }"
-                  @click.prevent="jumpTo(item.id)"
-                >
-                  <span class="srv-toc-rail" aria-hidden="true" />
-                  <span>{{ item.label }}</span>
-                </a>
-              </li>
-            </ul>
-          </aside>
-
           <div class="srv-shell">
             <!-- 1. Overview -->
             <header id="overview" class="srv-hero">
+              <div class="srv-ambient" aria-hidden="true">
+                <ClientOnly>
+                  <ThreeAmbientGrid />
+                </ClientOnly>
+              </div>
               <h1 class="srv-title">
                 {{
                   locale === 'fr'
@@ -41,11 +27,11 @@
                 }}
               </p>
               <div class="srv-hero-actions">
-                <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
+                <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="btn btn-primary" data-magnetic>
                   {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
                 </NuxtLink>
-                <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
-                  {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
+                <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="btn srv-explore" data-magnetic>
+                  {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }} <span aria-hidden="true">→</span>
                 </NuxtLink>
               </div>
             </header>
@@ -57,9 +43,12 @@
               </h2>
               <p v-if="copy.ledes.services" class="srv-lede">{{ copy.ledes.services }}</p>
 
-              <div class="srv-list">
-                <article v-for="service in services" :key="service.num" class="srv-item">
+              <div class="srv-list" data-reveal-stagger>
+                <article v-for="service in services" :key="service.num" class="srv-item glass">
                   <div class="srv-item-head">
+                    <svg class="srv-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path :d="ICONS[service.num]" />
+                    </svg>
                     <h3 class="srv-item-title">{{ service.title }}</h3>
                   </div>
 
@@ -97,7 +86,7 @@
               </h2>
               <p v-if="copy.ledes.work" class="srv-lede">{{ copy.ledes.work }}</p>
 
-              <div class="srv-work-grid">
+              <div class="srv-work-grid" data-reveal-stagger>
                 <article
                   v-for="item in selectedWork"
                   :key="item.slug"
@@ -141,15 +130,16 @@
               </h2>
               <p v-if="copy.ledes.process" class="srv-lede">{{ copy.ledes.process }}</p>
 
-              <ol class="srv-steps">
-                <li v-for="step in processSteps" :key="step.num" class="srv-step">
-                  <span class="srv-step-num">{{ step.num }}</span>
-                  <div class="srv-step-body">
+              <div ref="processRef" class="srv-process">
+                <div class="srv-line" aria-hidden="true"><i ref="lineRef" /></div>
+                <ol class="srv-steps">
+                  <li v-for="step in processSteps" :key="step.num" class="srv-step">
+                    <span class="srv-step-num">{{ step.num }}</span>
                     <h3>{{ step.title }}</h3>
                     <p>{{ step.description }}</p>
-                  </div>
-                </li>
-              </ol>
+                  </li>
+                </ol>
+              </div>
             </section>
 
             <!-- 5. Technology Stack -->
@@ -162,7 +152,9 @@
               <dl class="srv-stack-grid">
                 <div v-for="group in stackGroups" :key="group.label" class="srv-stack-cell">
                   <dt>{{ group.label }}</dt>
-                  <dd>{{ group.items }}</dd>
+                  <dd>
+                    <span v-for="chip in group.items.split(', ')" :key="chip" class="srv-chip">{{ chip }}</span>
+                  </dd>
                 </div>
               </dl>
             </section>
@@ -173,7 +165,7 @@
                 {{ copy.headings.faq }}
               </h2>
 
-              <div class="srv-faq">
+              <div class="srv-faq" data-reveal-stagger>
                 <div
                   v-for="(faq, idx) in copy.faqs"
                   :key="faq.question"
@@ -199,7 +191,7 @@
                         aria-hidden="true"
                       >
                         <path
-                          d="M4 6L8 10L12 6"
+                          d="M8 3V13M3 8H13"
                           stroke="currentColor"
                           stroke-width="1.5"
                           stroke-linecap="round"
@@ -259,28 +251,20 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CASE_STUDIES } from '~/data/home'
 import { SERVICES_COPY } from '~/data/services'
 import type { Locale } from '~/data/types'
-import { createEntranceContext, scrollToTarget } from '~/utils/motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { prefersReducedMotion } from '~/utils/motion'
+import { mountReveals } from '~/utils/reveal'
 
 const props = defineProps<{ locale: Locale }>()
 
 const rootRef = ref<HTMLElement | null>(null)
-const activeSection = ref('overview')
 const openFaqIndex = ref<number | null>(null)
 
 function toggleFaq(idx: number) {
   openFaqIndex.value = openFaqIndex.value === idx ? null : idx
 }
 const copy = computed(() => SERVICES_COPY[props.locale])
-
-const tocItems = computed(() => [
-  { id: 'overview', label: props.locale === 'fr' ? 'Aperçu' : 'Overview' },
-  { id: 'services', label: 'Services' },
-  { id: 'work', label: props.locale === 'fr' ? 'Projets' : 'Selected work' },
-  { id: 'process', label: props.locale === 'fr' ? 'Méthode' : 'Process' },
-  { id: 'stack', label: 'Stack' },
-  { id: 'faq', label: 'FAQ' },
-  { id: 'contact', label: 'Contact' },
-])
 
 const services = computed(() => {
   const isFr = props.locale === 'fr'
@@ -389,71 +373,45 @@ const stackGroups = computed(() => {
   ]
 })
 
-let cleanup = () => {}
-let onTocScrollCleanup = () => {}
-let observer: IntersectionObserver | null = null
-
-function jumpTo(id: string) {
-  activeSection.value = id
-  if (typeof window !== 'undefined') {
-    history.replaceState(null, '', `#${id}`)
-  }
-  scrollToTarget(`#${id}`, { offset: -40 })
+const ICONS: Record<string, string> = {
+  '01': 'M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5M3 17.5l9 5 9-5',
+  '02': 'M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M6 6h12v12H6zM10 10h4v4h-4z',
+  '03': 'M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01',
 }
 
+const processRef = ref<HTMLElement | null>(null)
+const lineRef = ref<HTMLElement | null>(null)
+let cleanup = () => {}
+
 onMounted(() => {
-  cleanup = createEntranceContext(rootRef.value, '.srv-hero, .srv-section, .srv-closing')
-
-  const initialHash = window.location.hash.replace(/^#/, '')
-  if (initialHash && tocItems.value.some((item) => item.id === initialHash)) {
-    activeSection.value = initialHash
+  const unmountReveals = mountReveals(rootRef.value)
+  let ctx: gsap.Context | null = null
+  if (!prefersReducedMotion() && processRef.value && lineRef.value) {
+    gsap.registerPlugin(ScrollTrigger)
+    ctx = gsap.context(() => {
+      gsap.fromTo(lineRef.value, { '--p': 0 }, {
+        '--p': 1,
+        ease: 'none',
+        scrollTrigger: { trigger: processRef.value, start: 'top 85%', end: 'top 40%', scrub: 0.4 },
+      })
+    })
   }
-
-  if (typeof IntersectionObserver !== 'undefined' && rootRef.value) {
-    const sectionIds = tocItems.value.map((item) => item.id)
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el))
-
-    observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (visible?.target.id) {
-          activeSection.value = visible.target.id
-        }
-      },
-      { rootMargin: '-18% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
-    )
-
-    sections.forEach((sec) => observer?.observe(sec))
-
-    const syncEdgeSection = () => {
-      if (window.scrollY <= 40) {
-        activeSection.value = 'overview'
-      } else if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
-        activeSection.value = 'contact'
-      }
-    }
-    window.addEventListener('scroll', syncEdgeSection, { passive: true })
-    onTocScrollCleanup = () => window.removeEventListener('scroll', syncEdgeSection)
+  cleanup = () => {
+    unmountReveals()
+    ctx?.revert()
   }
 })
 
-onBeforeUnmount(() => {
-  cleanup()
-  onTocScrollCleanup()
-  observer?.disconnect()
-  observer = null
-})
+onBeforeUnmount(() => cleanup())
 </script>
 
 <style scoped>
-.srv-toc { display: none; }
-.srv-hero { padding: clamp(40px, 9vw, 96px) 0 56px; }
-.srv-title { max-width: 14ch; margin: 0; font-family: var(--font-display); font-size: clamp(38px, 7vw, 72px); line-height: 1.02; letter-spacing: -0.035em; }
+.srv-hero { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(56px, 9vw, 104px) 0 64px; text-align: center; }
+.srv-hero > :not(.srv-ambient) { position: relative; }
+.srv-ambient { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
+.srv-title { max-width: 18ch; margin: 0; font-family: var(--font-display); font-size: clamp(38px, 7vw, 72px); line-height: 1.02; letter-spacing: -0.035em; }
 .srv-intro, .srv-closing-sub { max-width: 52ch; margin: 20px 0 0; font-size: 18px; }
+.srv-explore { border-color: var(--color-phosphor-50); color: var(--color-accent); }
 .srv-hero-actions, .srv-closing-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .srv-btn-primary, .srv-btn-secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: var(--hairline); border-radius: 999px; color: var(--color-text-primary); font-size: 14px; font-weight: 500; text-decoration: none; transition: transform var(--duration-press) var(--ease-out); }
 .srv-btn-primary { background: var(--color-text-primary); color: var(--color-bg); }
@@ -478,19 +436,28 @@ onBeforeUnmount(() => {
 .srv-work-year, .srv-work-tags { font: 12px var(--font-geist-mono); color: var(--color-text-muted); }
 .srv-work-desc { margin: 10px 0 0; font-size: 14px; }
 .srv-work-actions { position: relative; z-index: 1; }
-.srv-steps { margin: 24px 0 0; padding: 0; list-style: none; }
-.srv-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-top: var(--hairline); }
+.srv-process { margin-top: 32px; }
+.srv-line { height: 2px; background: var(--color-border-glass); }
+.srv-line i { --p: 1; display: block; height: 100%; background: var(--color-accent); box-shadow: 0 0 10px var(--color-accent); transform: scaleX(var(--p)); transform-origin: 0 50%; }
+.srv-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.srv-step { padding-top: 20px; }
 .srv-step-num { font: 12px var(--font-geist-mono); color: var(--color-accent); }
-.srv-step h3 { margin: 0 0 6px; font-size: 16px; }
-.srv-step p { margin: 0; max-width: 62ch; font-size: 14px; }
+.srv-step h3 { margin: 6px 0; font-size: 16px; }
+.srv-step p { margin: 0; font-size: 14px; }
+.srv-icon { flex: none; color: var(--color-accent); }
+.srv-item-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.srv-item-head .srv-item-title { margin: 0; }
+.srv-chip { display: inline-block; margin: 0 6px 6px 0; padding: 3px 10px; border: var(--hairline); border-radius: 999px; font: 12px var(--font-geist-mono); }
+.srv-stack-cell dt { color: var(--color-accent) !important; }
 .srv-stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 24px; margin: 24px 0 0; }
 .srv-stack-cell dt { margin-bottom: 6px; color: var(--color-text-primary); font-weight: 600; font-size: 14px; }
 .srv-stack-cell dd { margin: 0; font-size: 14px; }
-.srv-faq-item { border-bottom: var(--hairline); }
+.srv-faq { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.srv-faq-item { border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); padding: 0 18px; }
 .srv-faq-heading { margin: 0; }
 .srv-faq-trigger { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--color-text-primary); font-size: 16px; text-align: left; cursor: pointer; }
 .srv-faq-chevron { flex: none; transition: transform var(--duration-fast) var(--ease-out); }
-.srv-faq-item.is-open .srv-faq-chevron { transform: rotate(180deg); }
+.srv-faq-item.is-open .srv-faq-chevron { transform: rotate(45deg); }
 .srv-faq-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--duration-exit) var(--ease-out), visibility var(--duration-exit); }
 .srv-faq-item.is-open .srv-faq-panel { grid-template-rows: 1fr; visibility: visible; transition-duration: var(--duration-fast); }
 .srv-faq-panel-inner { min-height: 0; overflow: hidden; }
@@ -499,5 +466,9 @@ onBeforeUnmount(() => {
 .srv-closing-title { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 4vw, 44px); }
 @media (max-width: 860px) {
   .srv-list { grid-template-columns: minmax(0, 1fr); }
+  .srv-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .srv-steps { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
