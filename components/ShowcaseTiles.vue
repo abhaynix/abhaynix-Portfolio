@@ -11,46 +11,22 @@
       </span>
     </div>
 
-    <component
-      :is="gh ? 'a' : 'div'"
-      v-if="!failed"
-      class="sc-tile sc-status"
-      :class="{ 'is-loading': !gh }"
-      :href="gh ? gh.url : undefined"
-      :target="gh ? '_blank' : undefined"
-      :rel="gh ? 'noopener noreferrer' : undefined"
-      :aria-label="gh ? `GitHub, ${gh.repo}: ${gh.message}, ${ago}` : undefined"
-      :aria-hidden="gh ? undefined : true"
-      :aria-busy="!gh"
-    >
-      <span class="sc-tag sc-tag-live">
+    <div v-if="!failed" class="sc-tile sc-status" :aria-busy="!graph">
+      <a class="sc-tag sc-tag-live" href="https://github.com/abhaynix" target="_blank" rel="noopener noreferrer">
         <span class="sc-live" aria-hidden="true" />
-        GitHub · <span class="sc-clock">{{ clock || '--:--' }} IST</span>
-      </span>
-      <span class="sc-cmd">abhaynix@github:~$ git log -1</span>
-      <template v-if="gh">
-        <span class="sc-repo t-reveal">{{ gh.repo }}</span>
-        <span class="sc-msg t-reveal">“{{ gh.message }}”</span>
-        <span class="sc-meta t-reveal">
-          <span>{{ ago }}</span>
-          <span>Pune, IN</span>
-        </span>
-      </template>
-      <template v-else>
-        <span class="t-skel sc-skel" />
-        <span class="t-skel sc-skel is-wide" />
-        <span class="t-skel sc-skel is-short" />
-      </template>
-    </component>
+        GitHub · @abhaynix ↗
+      </a>
+      <ContributionGraph v-if="graph" class="t-reveal" :locale="locale" :total="graph.total" :days="graph.days" />
+      <span v-else class="t-skel sc-skel-graph" aria-hidden="true" />
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import ContributionGraph from '~/components/ContributionGraph.vue'
 import { DOCK_META } from '~/data/dock'
 import type { Locale } from '~/data/types'
-import { formatIndiaTime } from '~/utils/dossier.mjs'
-import { formatAgo } from '~/utils/ghStatus.mjs'
 import { prefersReducedMotion } from '~/utils/motion'
 
 const props = defineProps<{ locale: Locale }>()
@@ -103,20 +79,15 @@ function openAsk(question = dock.value.suggestions[index.value]) {
   window.dispatchEvent(new CustomEvent('portfolio:ask', { detail: { question } }))
 }
 
-// Live status. Client only, so the prerendered page never waits on GitHub. The
-// tiles keep their height while loading and the tile is dropped on any failure.
-const gh = ref<{ repo: string; message: string; at: string; url: string } | null>(null)
+// Contribution graph. Client only, so the prerendered page never waits on GitHub.
+// The tile keeps its height while loading and is dropped on any failure.
+const graph = ref<{ total: number; days: Array<{ date: string; level: number }> } | null>(null)
 const failed = ref(false)
-const nowMs = ref(0)
-const clock = ref('')
-let clockTimer: ReturnType<typeof setInterval> | null = null
 
-const ago = computed(() => (gh.value && nowMs.value ? formatAgo(gh.value.at, nowMs.value, props.locale) : ''))
-
-async function loadStatus() {
+async function loadGraph() {
   try {
-    const data = await $fetch<typeof gh.value>('/api/gh-status')
-    if (data && typeof data.repo === 'string') gh.value = data
+    const data = await $fetch<typeof graph.value>('/api/gh-contributions')
+    if (data && Array.isArray(data.days)) graph.value = data
     else failed.value = true
   } catch {
     failed.value = true
@@ -124,13 +95,7 @@ async function loadStatus() {
 }
 
 onMounted(() => {
-  nowMs.value = Date.now()
-  clock.value = formatIndiaTime()
-  clockTimer = setInterval(() => {
-    nowMs.value = Date.now()
-    clock.value = formatIndiaTime()
-  }, 30000)
-  void loadStatus()
+  void loadGraph()
 
   if (prefersReducedMotion()) return
   if (rootRef.value && 'IntersectionObserver' in window) {
@@ -145,7 +110,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   alive = false
   if (timer) clearTimeout(timer)
-  if (clockTimer) clearInterval(clockTimer)
   observer?.disconnect()
 })
 </script>
@@ -277,10 +241,6 @@ onBeforeUnmount(() => {
   transition: transform var(--duration-fast) var(--ease-smooth-out);
 }
 
-.sc-status {
-  min-height: 176px;
-}
-
 .sc-live {
   position: relative;
   flex: none;
@@ -310,54 +270,6 @@ onBeforeUnmount(() => {
     opacity: 0;
     transform: scale(2.6);
   }
-}
-
-.sc-repo {
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--font-geist-mono);
-  font-size: 13px;
-  color: var(--color-accent);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sc-msg {
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-
-.sc-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  font-family: var(--font-geist-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-dim);
-}
-
-.sc-skel {
-  display: block;
-  height: 12px;
-  width: 58%;
-}
-
-.sc-skel.is-wide {
-  width: 92%;
-}
-
-.sc-skel.is-short {
-  width: 36%;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -410,17 +322,17 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .sc { width: 100%; max-width: none; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sc-ask { grid-column: auto; cursor: default; justify-content: flex-start; }
-.sc.is-solo .sc-ask { grid-column: 1 / -1; }
+.sc-ask { cursor: default; justify-content: flex-start; }
 .sc-prompt { width: 100%; justify-content: flex-start; text-align: left; cursor: pointer; }
 .sc-go { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-left: auto; border-radius: 7px; background: var(--color-accent); color: var(--color-bg); }
 .sc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .sc-chip { min-height: 32px; padding: 0 12px; border: var(--hairline); border-radius: 999px; background: transparent; color: var(--color-text-muted); font-size: 12px; cursor: pointer; }
 .sc-chip:hover { border-color: var(--color-phosphor-50); color: var(--color-text-primary); }
-.sc-clock { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.sc-cmd { font: 12px var(--font-geist-mono); color: var(--color-status-success); }
+a.sc-tag { align-self: flex-start; min-height: 24px; text-decoration: none; }
+.sc-status { grid-column: 1 / -1; }
+.sc-ask, .sc.is-solo .sc-ask { grid-column: 1 / -1; }
+.sc-skel-graph { display: block; height: 150px; }
 @media (width <= 767px) {
   .sc { grid-template-columns: minmax(0, 1fr); }
-  .sc.is-solo .sc-ask { grid-column: auto; }
 }
 </style>
