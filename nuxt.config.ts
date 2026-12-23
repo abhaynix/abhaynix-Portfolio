@@ -49,7 +49,7 @@ export default defineNuxtConfig({
     // Vercel sets VERCEL=1 and needs its own preset; Docker/Dokploy keep node-server.
     preset: process.env.VERCEL ? 'vercel' : 'node-server',
     externals: {
-      inline: [/utils\/ghStatus\.mjs$/],
+      inline: [/utils\/(ghStatus|ghContributions)\.mjs$/],
     },
     compressPublicAssets: {
       gzip: true,
