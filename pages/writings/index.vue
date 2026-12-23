@@ -1,19 +1,9 @@
 <template>
-  <div class="app-root">
-    <SiteHeader locale="en" />
-    <main class="page">
-      <header class="page-head">
-        <p class="mono">FIELD NOTES</p>
-        <h1 class="display">Notes on engineering, AI &amp; production systems.</h1>
-      </header>
-      <WritingsIndex locale="en" />
-      <SiteFooter locale="en" />
-    </main>
-    <SiteDock locale="en" active-tab="notes" />
-  </div>
+  <WritingsRows locale="en" />
 </template>
 
 <script setup lang="ts">
+import WritingsRows from '~/components/field/WritingsRows.vue'
 import { getWritings } from '~/data/writings'
 import { buildBreadcrumbSchema, buildCollectionSchema, buildSeoHead } from '~/utils/seo'
 

@@ -101,6 +101,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     ],
     facts: [
       { label: 'Year', value: '2026' },
+      { label: 'Live site', value: 'interview.exdevx.in' },
       { label: 'Inputs', value: 'Resume PDF and job description' },
       { label: 'AI providers', value: 'Groq and Gemini APIs' },
       { label: 'Frontend', value: 'React' },

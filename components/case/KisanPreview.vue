@@ -1,0 +1,58 @@
+<template>
+  <div class="kp">
+    <div class="kp-map">
+      <ClientOnly>
+        <KisanPoolTopology3D :locale="locale" />
+      </ClientOnly>
+      <span class="kp-note">{{ t.illustrative }}</span>
+    </div>
+    <div class="kp-side">
+      <div class="kp-phone">
+        <p class="kp-app"><b>KisanPool</b><span>● {{ t.live }}</span></p>
+        <div class="kp-card">
+          <p class="kp-card-title">{{ t.split }}</p>
+          <div class="kp-split" aria-hidden="true"><i /><i /></div>
+          <p class="kp-row"><span>60%</span><span>40%</span></p>
+          <p class="kp-row"><span>{{ t.payment }}</span><span>Razorpay</span></p>
+          <p class="kp-row"><span>{{ t.vehicle }}</span><span>{{ t.verified }}</span></p>
+          <p class="kp-row"><span>{{ t.trip }}</span><span>{{ t.tracked }}</span></p>
+          <p class="kp-row"><span>{{ t.payout }}</span><span>{{ t.onDelivery }}</span></p>
+        </div>
+      </div>
+      <p class="kp-badge">BEST SOLUTION · SMART KOPARGAON 2026</p>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import KisanPoolTopology3D from '~/components/three/cases/KisanPoolTopology3D.vue'
+import type { Locale } from '~/data/types'
+
+const props = defineProps<{ locale: Locale }>()
+const t = computed(() => props.locale === 'fr'
+  ? { illustrative: 'Réseau illustratif', live: 'En direct', split: 'Partage des coûts 60/40', payment: 'Paiement', vehicle: 'Véhicule', verified: 'Vérifié (KYC)', trip: 'Trajet', tracked: 'Suivi en direct', payout: 'Versement', onDelivery: 'À la livraison' }
+  : { illustrative: 'Illustrative network', live: 'Live', split: '60/40 cost split', payment: 'Payment', vehicle: 'Vehicle', verified: 'KYC verified', trip: 'Trip', tracked: 'Tracked live', payout: 'Payout', onDelivery: 'On delivery' })
+</script>
+
+<style scoped>
+.kp { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.kp-map { position: relative; height: 420px; border-right: 1px solid var(--color-border-glass, #ffffff14); }
+.kp-note { position: absolute; bottom: 10px; left: 14px; font: 10px var(--font-geist-mono, monospace); color: var(--color-text-dim, #8f8f8f); }
+.kp-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px 16px; }
+.kp-phone { width: min(100%, 250px); padding: 16px 12px 14px; border: 6px solid #1d1d1d; border-radius: 32px; background: #0d1116; font-size: 11px; }
+.kp-app { display: flex; justify-content: space-between; margin: 0 4px 10px; color: var(--color-text-primary, #fafafa); }
+.kp-app span { color: var(--color-status-success, #4ade80); }
+.kp-card { padding: 12px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 14px; background: var(--color-surface-card, #ffffff0d); }
+.kp-card-title { margin: 0 0 10px; color: var(--color-text-primary, #fafafa); font-weight: 600; }
+.kp-split { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 999px; }
+.kp-split i:first-child { flex: 6; background: var(--color-accent, #78beff); }
+.kp-split i:last-child { flex: 4; background: var(--color-status-success, #4ade80); }
+.kp-row { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 0; border-bottom: 1px solid #ffffff0a; }
+.kp-row span:last-child { color: var(--color-text-primary, #fafafa); }
+.kp-badge { margin: 0; padding: 6px 10px; border: 1px solid rgb(74 222 128 / 0.4); border-radius: 8px; color: var(--color-status-success, #4ade80); font: 10px var(--font-geist-mono, monospace); text-align: center; }
+@media (max-width: 800px) {
+  .kp { grid-template-columns: minmax(0, 1fr); }
+  .kp-map { height: 280px; border-right: 0; border-bottom: 1px solid var(--color-border-glass, #ffffff14); }
+}
+</style>

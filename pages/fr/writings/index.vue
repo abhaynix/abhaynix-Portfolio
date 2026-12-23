@@ -1,19 +1,9 @@
 <template>
-  <div class="app-root">
-    <SiteHeader locale="fr" />
-    <main class="page">
-      <header class="page-head">
-        <p class="mono">CARNET DE TERRAIN</p>
-        <h1 class="display">Notes sur l’ingénierie, l’IA et la production.</h1>
-      </header>
-      <WritingsIndex locale="fr" />
-      <SiteFooter locale="fr" />
-    </main>
-    <SiteDock locale="fr" active-tab="notes" />
-  </div>
+  <WritingsRows locale="fr" />
 </template>
 
 <script setup lang="ts">
+import WritingsRows from '~/components/field/WritingsRows.vue'
 import { getWritings } from '~/data/writings'
 import { buildBreadcrumbSchema, buildCollectionSchema, buildSeoHead } from '~/utils/seo'
 
