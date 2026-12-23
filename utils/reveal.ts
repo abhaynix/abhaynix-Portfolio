@@ -1,6 +1,6 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { prefersReducedMotion } from './motion'
+import { MOTION, prefersReducedMotion } from './motion'
 
 /**
  * Scroll reveals and magnetic buttons for one view.
@@ -25,9 +25,9 @@ export function mountReveals(root: HTMLElement | null): () => void {
       gsap.from(targets, {
         autoAlpha: 0,
         y: 24,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: 'power3.out',
+        duration: MOTION.hero,
+        stagger: MOTION.stagger,
+        ease: MOTION.ease,
         clearProps: 'opacity,visibility,transform',
         scrollTrigger: { trigger: targets[0], start: 'top 92%', once: true },
       })

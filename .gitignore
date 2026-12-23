@@ -46,3 +46,6 @@ dist-ssr
 /craft.json
 /feed.json
 /usage.json
+
+# Local agent skill sheets, never committed
+.skills/
