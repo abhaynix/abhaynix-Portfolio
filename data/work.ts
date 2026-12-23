@@ -77,6 +77,7 @@ const FR_CONTENT: Record<string, {
     ],
     facts: [
       { label: 'Année', value: '2026' },
+      { label: 'Site en production', value: 'interview.exdevx.in' },
       { label: 'Entrées', value: 'CV en PDF et fiche de poste' },
       { label: 'Fournisseurs d’IA', value: 'API Groq et Gemini' },
       { label: 'Frontend', value: 'React' },

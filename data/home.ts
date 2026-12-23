@@ -101,6 +101,7 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
     ],
     facts: [
       { label: 'Year', value: '2026' },
+      { label: 'Live site', value: 'interview.exdevx.in' },
       { label: 'Inputs', value: 'Resume PDF and job description' },
       { label: 'AI providers', value: 'Groq and Gemini APIs' },
       { label: 'Frontend', value: 'React' },
@@ -109,7 +110,8 @@ export const CASE_STUDIES: Record<string, WorkCaseStudy> = {
       { label: 'Packaging', value: 'Multi-stage Alpine Docker build' },
     ],
     accent: '#818cf8',
-    url: 'https://github.com/abhaynix',
+    url: 'https://interview.exdevx.in',
+    liveUrl: 'https://interview.exdevx.in',
     repoUrl: 'https://github.com/abhaynix',
     linkLabel: 'github.com/abhaynix',
     artwork: { variant: 'prompt-glow', accent: '#818cf8', secondary: '#38bdf8', title: 'InterviewIQ.AI' },
