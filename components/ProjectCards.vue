@@ -57,6 +57,10 @@ function matches(slug: string) {
 
 // FLIP: record positions before Vue patches the DOM, animate after.
 watch(() => props.filter, async () => {
+  // Drop pending scroll reveals first: a filtered card can move into view while
+  // its old trigger position keeps it hidden.
+  cleanup()
+  cleanup = () => {}
   if (!gridRef.value || prefersReducedMotion()) return
   const { Flip } = await import('gsap/Flip')
   const cards = gridRef.value.querySelectorAll('.pc')
