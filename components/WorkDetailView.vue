@@ -189,7 +189,7 @@ useScrollReveal(rootRef)
 .cs-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--color-border-glass-mid, #ffffff24); border-radius: 10px; color: var(--color-text-primary, #fafafa); font-size: 14px; font-weight: 500; text-decoration: none; transition: transform 0.16s ease-out; }
 .cs-btn.is-primary { border-color: var(--color-accent, #78beff); background: var(--color-accent, #78beff); box-shadow: var(--glow-shadow); color: #07121f; }
 .cs-btn:active { transform: scale(0.97); }
-@media (hover: hover) { .cs-btn:hover { transform: translateY(-1px); } }
+@media (hover: hover) and (pointer: fine) { .cs-btn:hover { transform: translateY(-1px); } }
 .cs-top.is-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; }
 .cs-hero { overflow: hidden; border: 1px solid var(--color-accent, #78beff); border-radius: 16px; background: #0e0e0e; box-shadow: var(--glow-shadow); }
 .cs-hero-vps { height: 420px; }
@@ -227,13 +227,13 @@ useScrollReveal(rootRef)
 .cs-kisanpool::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 560px; background-image: linear-gradient(var(--color-border-glass-faint) 1px, transparent 1px), linear-gradient(90deg, var(--color-border-glass-faint) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 /* Ordered entry. `backwards` fill hands control back to the scroll reveals once done. */
 @media (prefers-reduced-motion: no-preference) {
-  .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--cs-delay, 0ms) backwards; }
-  .cs-eyebrow { --cs-delay: 50ms; }
-  .cs-title { --cs-delay: 100ms; }
-  .cs-alias, .cs-role, .cs-summary { --cs-delay: 140ms; }
-  .cs-pills, .cs-actions { --cs-delay: 180ms; }
-  .cs-hero { --cs-delay: 240ms; }
-  .cs-body { --cs-delay: 300ms; }
+  .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) var(--cs-delay, 0ms) backwards; }
+  .cs-eyebrow { --cs-delay: 40ms; }
+  .cs-title { --cs-delay: 80ms; }
+  .cs-alias, .cs-role, .cs-summary { --cs-delay: 120ms; }
+  .cs-pills, .cs-actions { --cs-delay: 160ms; }
+  .cs-hero { --cs-delay: 200ms; }
+  .cs-body { --cs-delay: 240ms; }
 }
 @keyframes cs-enter { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 860px) {

@@ -9,7 +9,7 @@ let idleInitHandle: number | null = null
 let initCanceled = false
 
 /** Shared GSAP timing: snappy ease-out, no overshoot. Durations are in seconds. */
-export const MOTION = { ease: 'power3.out', micro: 0.16, overlay: 0.36, hero: 0.55, stagger: 0.05 } as const
+export const MOTION = { ease: 'power3.out', micro: 0.16, overlay: 0.36, hero: 0.45, stagger: 0.05 } as const
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined') return true

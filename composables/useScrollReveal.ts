@@ -46,11 +46,11 @@ export function useScrollReveal(root: Ref<HTMLElement | null>) {
       .filter((node) => node.getBoundingClientRect().top > window.innerHeight * 0.92)
 
     if (below.length) {
-      gsap.set(below, { opacity: 0, y: 22 })
+      gsap.set(below, { opacity: 0, y: 12 })
       ScrollTrigger.batch(below, {
         start: 'top 92%',
         once: true,
-        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }),
+        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', stagger: 0.08 }),
       })
     }
 

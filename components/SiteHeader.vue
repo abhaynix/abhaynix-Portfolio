@@ -15,7 +15,7 @@
       >{{ link.label }}</NuxtLink>
     </nav>
     <div class="hd-right">
-      <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="hd-status t-beam">
+      <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="hd-status">
         <span class="hd-dot" aria-hidden="true" />
         {{ locale === 'fr' ? 'Disponible' : 'Open for work' }}
       </NuxtLink>

@@ -24,7 +24,7 @@ export function mountReveals(root: HTMLElement | null): () => void {
       if (!targets.length) continue
       gsap.from(targets, {
         autoAlpha: 0,
-        y: 24,
+        y: 12,
         duration: MOTION.hero,
         stagger: MOTION.stagger,
         ease: MOTION.ease,
