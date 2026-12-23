@@ -219,6 +219,17 @@ useScrollReveal(rootRef)
 .cs-rel-actions { position: relative; z-index: 1; }
 .cs-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 16px; }
 .cs-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary, #fafafa); font-size: 14px; }
+/* Ordered entry. `backwards` fill hands control back to the scroll reveals once done. */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--cs-delay, 0ms) backwards; }
+  .cs-eyebrow { --cs-delay: 50ms; }
+  .cs-title { --cs-delay: 100ms; }
+  .cs-alias, .cs-role, .cs-summary { --cs-delay: 140ms; }
+  .cs-pills, .cs-actions { --cs-delay: 180ms; }
+  .cs-hero { --cs-delay: 240ms; }
+  .cs-body { --cs-delay: 300ms; }
+}
+@keyframes cs-enter { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 860px) {
   .cs-top.is-split, .cs-body { grid-template-columns: minmax(0, 1fr); }
   .cs-facts { position: static; }
