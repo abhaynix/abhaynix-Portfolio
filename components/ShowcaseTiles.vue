@@ -1,24 +1,15 @@
 <template>
   <section ref="rootRef" class="sc" :class="{ 'is-solo': failed }" :aria-label="copy.region">
-    <button
-      type="button"
-      class="sc-tile sc-ask t-beam t-press"
-      :aria-label="copy.askLabel"
-      @click="openAsk"
-    >
+    <div class="sc-tile sc-ask">
       <span class="sc-tag">{{ dock.assistantLabel }}</span>
-      <span class="sc-prompt" aria-hidden="true">
-        <span class="sc-prompt-text">{{ typed }}</span><span class="sc-caret" />
+      <button type="button" class="sc-prompt t-press" :aria-label="copy.askLabel" @click="openAsk()">
+        <span class="sc-prompt-text" aria-hidden="true">{{ typed }}</span><span class="sc-caret" aria-hidden="true" />
+        <span class="sc-go" aria-hidden="true">→</span>
+      </button>
+      <span class="sc-chips">
+        <button v-for="q in dock.suggestions.slice(0, 3)" :key="q" type="button" class="sc-chip" @click="openAsk(q)">{{ q }}</button>
       </span>
-      <span class="sc-foot">
-        <span class="sc-line">{{ dock.askGreeting }}</span>
-        <span class="sc-try">{{ copy.try }}
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </span>
-      </span>
-    </button>
+    </div>
 
     <component
       :is="gh ? 'a' : 'div'"
@@ -34,14 +25,15 @@
     >
       <span class="sc-tag sc-tag-live">
         <span class="sc-live" aria-hidden="true" />
-        ~/abhaynix $ gh status
+        GitHub · <span class="sc-clock">{{ clock || '--:--' }} IST</span>
       </span>
+      <span class="sc-cmd">abhaynix@github:~$ git log -1</span>
       <template v-if="gh">
         <span class="sc-repo t-reveal">{{ gh.repo }}</span>
         <span class="sc-msg t-reveal">“{{ gh.message }}”</span>
         <span class="sc-meta t-reveal">
           <span>{{ ago }}</span>
-          <span>{{ clock }} IST</span>
+          <span>Pune, IN</span>
         </span>
       </template>
       <template v-else>
@@ -107,10 +99,8 @@ async function loop() {
   }
 }
 
-function openAsk() {
-  window.dispatchEvent(new CustomEvent('portfolio:ask', {
-    detail: { question: dock.value.suggestions[index.value] },
-  }))
+function openAsk(question = dock.value.suggestions[index.value]) {
+  window.dispatchEvent(new CustomEvent('portfolio:ask', { detail: { question } }))
 }
 
 // Live status. Client only, so the prerendered page never waits on GitHub. The
@@ -419,5 +409,18 @@ onBeforeUnmount(() => {
 </style>
 
 <style scoped>
-.sc { width: 100%; max-width: none; margin: 0; padding: 0; }
+.sc { width: 100%; max-width: none; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sc-ask { grid-column: auto; cursor: default; justify-content: flex-start; }
+.sc.is-solo .sc-ask { grid-column: 1 / -1; }
+.sc-prompt { width: 100%; justify-content: flex-start; text-align: left; cursor: pointer; }
+.sc-go { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-left: auto; border-radius: 7px; background: var(--color-accent); color: var(--color-bg); }
+.sc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-chip { min-height: 32px; padding: 0 12px; border: var(--hairline); border-radius: 999px; background: transparent; color: var(--color-text-muted); font-size: 12px; cursor: pointer; }
+.sc-chip:hover { border-color: var(--color-phosphor-50); color: var(--color-text-primary); }
+.sc-clock { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.sc-cmd { font: 12px var(--font-geist-mono); color: var(--color-status-success); }
+@media (width <= 767px) {
+  .sc { grid-template-columns: minmax(0, 1fr); }
+  .sc.is-solo .sc-ask { grid-column: auto; }
+}
 </style>

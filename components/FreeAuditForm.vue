@@ -3,9 +3,18 @@
     <div class="faf-grid">
       <!-- Left column: copy -->
       <div class="faf-copy">
-        <p class="faf-eyebrow">{{ copy.eyebrow }}</p>
+        <p class="eyebrow">{{ copy.eyebrow }} · {{ locale === 'fr' ? 'Audit gratuit' : 'Free audit' }}</p>
         <h1 id="faf-heading" class="faf-heading">{{ copy.heading }}</h1>
         <p class="faf-subtext">{{ copy.subtext }}</p>
+        <p class="faf-badge"><span aria-hidden="true">⚡</span> {{ copy.helper }}</p>
+        <h2 class="faf-details-title">{{ locale === 'fr' ? 'Coordonnées' : 'Contact details' }}</h2>
+        <ul class="faf-details">
+          <li><span>Email</span><a :href="`mailto:${contact.emailValue}`">{{ contact.emailValue }}</a></li>
+          <li><span>{{ contact.phoneLabel }}</span><a :href="`tel:${contact.phoneValue.replace(/\s+/g, '')}`">{{ contact.phoneValue }}</a></li>
+          <li><span>GitHub</span><a :href="contact.githubUrl" target="_blank" rel="noopener noreferrer">{{ contact.githubValue }}</a></li>
+          <li><span>LinkedIn</span><a :href="contact.linkedinUrl" target="_blank" rel="noopener noreferrer">{{ contact.linkedinValue }}</a></li>
+          <li><span>{{ locale === 'fr' ? 'Lieu' : 'Location' }}</span>Pune, IN · UTC+5:30</li>
+        </ul>
       </div>
 
       <!-- Right column: compact form card -->
@@ -26,6 +35,7 @@
         </div>
 
         <form v-else class="faf-form" novalidate @submit.prevent="handleSubmit">
+          <h2 class="faf-card-title">{{ locale === 'fr' ? 'Demander un audit gratuit' : 'Request a free audit' }}</h2>
           <input
             v-model="botcheck"
             type="checkbox"
@@ -85,6 +95,28 @@
           </div>
 
           <div class="faf-field">
+            <label :for="`${uid}-url`" class="faf-label">
+              {{ copy.urlLabel }}
+            </label>
+            <input
+              :id="`${uid}-url`"
+              v-model="form.url"
+              type="url"
+              name="url"
+              inputmode="url"
+              class="faf-input"
+              :class="{ 'is-invalid': Boolean(visibleErrors.url) }"
+              :placeholder="copy.urlPlaceholder"
+              :aria-invalid="Boolean(visibleErrors.url)"
+              :aria-describedby="visibleErrors.url ? `${uid}-url-err` : undefined"
+              @blur="onUrlBlur"
+            />
+            <p v-if="visibleErrors.url" :id="`${uid}-url-err`" class="faf-error" role="alert">
+              {{ visibleErrors.url }}
+            </p>
+          </div>
+
+          <div class="faf-field">
             <label :for="`${uid}-message`" class="faf-label">
               {{ copy.messageLabel }}
               <span class="faf-req" aria-hidden="true">*</span>
@@ -108,38 +140,16 @@
             </p>
           </div>
 
-          <div class="faf-field">
-            <label :for="`${uid}-url`" class="faf-label">
-              {{ copy.urlLabel }}
-            </label>
-            <input
-              :id="`${uid}-url`"
-              v-model="form.url"
-              type="url"
-              name="url"
-              inputmode="url"
-              class="faf-input"
-              :class="{ 'is-invalid': Boolean(visibleErrors.url) }"
-              :placeholder="copy.urlPlaceholder"
-              :aria-invalid="Boolean(visibleErrors.url)"
-              :aria-describedby="visibleErrors.url ? `${uid}-url-err` : undefined"
-              @blur="onUrlBlur"
-            />
-            <p v-if="visibleErrors.url" :id="`${uid}-url-err`" class="faf-error" role="alert">
-              {{ visibleErrors.url }}
-            </p>
-          </div>
-
           <p v-if="submitError" class="faf-error faf-submit-error" role="alert">
             {{ submitError }}
             <a :href="errorMailtoHref" class="faf-error-link">{{ props.recipient }}</a>.
           </p>
 
           <div class="faf-actions">
-            <button type="submit" class="faf-btn-primary" :disabled="isSubmitting">
-              {{ isSubmitting ? copy.submitting : copy.submit }}
+            <button type="submit" class="faf-btn-primary faf-send" :disabled="isSubmitting">
+              {{ isSubmitting ? copy.submitting : copy.submit }} <span aria-hidden="true">→</span>
             </button>
-            <p class="faf-helper">{{ copy.helper }}</p>
+            
           </div>
         </form>
       </div>
@@ -150,6 +160,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId } from 'vue'
 import { AUDIT_RECIPIENT } from '~/data/audit'
+import { DOCK_META } from '~/data/dock'
 import type { Locale } from '~/data/types'
 import { createAuditEmailHref } from '~/utils/auditEmail.mjs'
 
@@ -174,6 +185,7 @@ const props = withDefaults(
 )
 
 const uid = useId()
+const contact = computed(() => DOCK_META[props.locale])
 
 const copy = computed(() => {
   if (props.locale === 'fr') {
@@ -423,10 +435,9 @@ function resetForm() {
 
 <style scoped>
 .faf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; padding-top: clamp(40px, 8vw, 88px); align-items: start; }
-.faf-eyebrow { margin: 0 0 16px; font: 12px var(--font-geist-mono); color: var(--color-accent); }
 .faf-heading { margin: 0; font-family: var(--font-display); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.03em; }
 .faf-subtext { margin: 20px 0 0; font-size: 17px; line-height: 1.65; }
-.faf-card { min-width: 0; padding: clamp(20px, 4vw, 32px); border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); }
+.faf-card { min-width: 0; padding: clamp(20px, 4vw, 32px); border: var(--hairline); border-top: 2px solid var(--color-accent); border-radius: var(--radius); background: var(--color-surface-card); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -8px 32px var(--color-phosphor-16); }
 .faf-form { display: flex; flex-direction: column; gap: 16px; }
 .faf-botcheck { position: absolute; left: -9999px; }
 .faf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -439,7 +450,15 @@ function resetForm() {
 .is-invalid { border-color: var(--color-status-error); }
 .faf-error { margin: 0; color: var(--color-status-error); font-size: 13px; }
 .faf-submit, .faf-btn-primary, .faf-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: var(--hairline); border-radius: 999px; font-weight: 500; cursor: pointer; text-decoration: none; transition: transform var(--duration-press) var(--ease-out); }
-.faf-submit, .faf-btn-primary { background: var(--color-text-primary); color: var(--color-bg); }
+.faf-submit, .faf-btn-primary { background: linear-gradient(#fafafa, #d9ecff); border-color: var(--color-phosphor-55); box-shadow: var(--glow-shadow); color: var(--color-bg); }
+.faf-send { width: 100%; gap: 8px; }
+.faf-card-title { margin: 0; font-size: 20px; }
+.faf-badge { display: inline-flex; gap: 8px; margin: 24px 0 0; padding: 8px 16px; border: 1px solid var(--color-phosphor-50); border-radius: 999px; background: var(--color-phosphor-16); color: var(--color-text-primary); font-size: 13px; }
+.faf-details-title { margin: 32px 0 8px; font: 12px var(--font-geist-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
+.faf-details { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.faf-details li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 32px; color: var(--color-text-primary); }
+.faf-details span { color: var(--color-text-muted); }
+.faf-details a { text-underline-offset: 3px; }
 .faf-btn-ghost { background: none; color: var(--color-text-primary); }
 .faf-actions { display: flex; flex-direction: column; gap: 10px; }
 .faf-helper { margin: 0; color: var(--color-text-muted); font-size: 13px; }
