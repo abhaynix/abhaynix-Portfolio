@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { gsap } from 'gsap'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Locale } from '~/data/types'
 import { getAllLocalizedProjects } from '~/data/work'
@@ -63,10 +64,21 @@ watch(() => props.filter, async () => {
   cleanup = () => {}
   if (!gridRef.value || prefersReducedMotion()) return
   const { Flip } = await import('gsap/Flip')
-  const cards = gridRef.value.querySelectorAll('.pc')
+  const grid = gridRef.value
+  const cards = grid.querySelectorAll('.pc')
+  Flip.killFlipsOf(cards)
   const state = Flip.getState(cards)
+  // Cards go absolute while they move; holding the height keeps the footer still.
+  grid.style.minHeight = `${grid.offsetHeight}px`
   await nextTick()
-  Flip.from(state, { duration: 0.45, ease: 'power2.inOut', absolute: true })
+  Flip.from(state, {
+    duration: 0.36,
+    ease: 'power3.out',
+    absolute: true,
+    onEnter: (entering) => gsap.fromTo(entering, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.3, clearProps: 'opacity,transform' }),
+    onLeave: (leaving) => gsap.fromTo(leaving, { opacity: 1 }, { opacity: 0, scale: 0.96, duration: 0.15 }),
+    onComplete: () => { grid.style.minHeight = '' },
+  })
 }, { flush: 'pre' })
 
 function tilt(e: PointerEvent) {

@@ -108,7 +108,7 @@ const repoAriaLabel = computed(() =>
     border-color 0.18s ease-out,
     background-color 0.18s ease-out,
     color 0.18s ease-out,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.2s var(--ease-smooth-out);
 }
 
 .pal-wrap.is-icon .pal-link {
@@ -146,7 +146,7 @@ const repoAriaLabel = computed(() =>
 
 .pal-ext {
   opacity: 0.7;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease-out;
+  transition: transform 0.2s var(--ease-smooth-out), opacity 0.18s ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {

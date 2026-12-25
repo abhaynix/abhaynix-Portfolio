@@ -19,13 +19,13 @@
               <li v-for="tech in study.techStack" :key="tech">{{ tech }}</li>
             </ul>
             <div class="cs-actions">
-              <a v-if="study.liveUrl" class="cs-btn is-primary" :href="study.liveUrl" target="_blank" rel="noopener noreferrer">
+              <a v-if="study.liveUrl" class="btn btn-accent" :href="study.liveUrl" target="_blank" rel="noopener noreferrer">
                 {{ fr ? 'En ligne' : 'Live' }} {{ host(study.liveUrl) }} <span aria-hidden="true">↗</span>
               </a>
-              <a v-if="study.repoUrl" class="cs-btn" :class="{ 'is-primary': !study.liveUrl }" :href="study.repoUrl" target="_blank" rel="noopener noreferrer">
+              <a v-if="study.repoUrl" class="btn" :class="{ 'btn-accent': !study.liveUrl }" :href="study.repoUrl" target="_blank" rel="noopener noreferrer">
                 GitHub <span aria-hidden="true">↗</span>
               </a>
-              <NuxtLink :to="`${fr ? '/fr' : '/'}?work=${study.slug}`" class="cs-btn">{{ fr ? 'Aperçu rapide' : 'Quick view' }}</NuxtLink>
+              <NuxtLink :to="`${fr ? '/fr' : '/'}?work=${study.slug}`" class="btn">{{ fr ? 'Aperçu rapide' : 'Quick view' }}</NuxtLink>
             </div>
           </header>
 
@@ -186,10 +186,6 @@ useScrollReveal(rootRef)
 .cs-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .cs-pills li { padding: 4px 12px; border: 1px solid var(--color-phosphor-outline, #78beff26); border-radius: 999px; background: #78beff0d; color: var(--color-accent, #78beff); font-size: 12.5px; }
 .cs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.cs-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--color-border-glass-mid, #ffffff24); border-radius: 10px; color: var(--color-text-primary, #fafafa); font-size: 14px; font-weight: 500; text-decoration: none; transition: transform 0.16s ease-out; }
-.cs-btn.is-primary { border-color: var(--color-accent, #78beff); background: var(--color-accent, #78beff); box-shadow: var(--glow-shadow); color: #07121f; }
-.cs-btn:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .cs-btn:hover { transform: translateY(-1px); } }
 .cs-top.is-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; }
 .cs-hero { overflow: hidden; border: 1px solid var(--color-accent, #78beff); border-radius: 16px; background: #0e0e0e; box-shadow: var(--glow-shadow); }
 .cs-hero-vps { height: 420px; }
@@ -209,7 +205,7 @@ useScrollReveal(rootRef)
 .cs-facts dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-border-glass, #ffffff14); }
 .cs-facts dt { color: var(--color-text-dim, #8f8f8f); }
 .cs-facts dd { margin: 0; text-align: right; color: var(--color-text-primary, #fafafa); overflow-wrap: anywhere; }
-.cs-facts a { color: var(--color-accent, #78beff); }
+.cs-facts a { display: inline-block; padding-block: 4px; color: var(--color-accent, #78beff); }
 .cs-winner { display: inline-block; padding: 4px 8px; border: 1px solid rgb(74 222 128 / 0.4); border-radius: 6px; color: var(--color-status-success, #4ade80); }
 .cs-related { padding-top: 40px; border-top: var(--hairline); }
 .cs-related > h2 { margin: 0 0 16px; font-size: 15px; }
@@ -227,7 +223,7 @@ useScrollReveal(rootRef)
 .cs-kisanpool::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 560px; background-image: linear-gradient(var(--color-border-glass-faint) 1px, transparent 1px), linear-gradient(90deg, var(--color-border-glass-faint) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 /* Ordered entry. `backwards` fill hands control back to the scroll reveals once done. */
 @media (prefers-reduced-motion: no-preference) {
-  .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) var(--cs-delay, 0ms) backwards; }
+  .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.3s var(--ease-smooth-out) var(--cs-delay, 0ms) backwards; }
   .cs-eyebrow { --cs-delay: 40ms; }
   .cs-title { --cs-delay: 80ms; }
   .cs-alias, .cs-role, .cs-summary { --cs-delay: 120ms; }

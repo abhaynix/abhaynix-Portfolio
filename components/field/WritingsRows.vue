@@ -56,7 +56,7 @@ useGsapContext(root, ({ gsap }) => {
 .wn-tag { padding: 2px 10px; border: 1px solid var(--color-phosphor-outline, #78beff26); border-radius: 999px; color: var(--color-accent, #78beff); }
 .wn-title { margin: 14px 0 8px; color: var(--color-text-primary, #fafafa); font: 600 clamp(21px, 3vw, 30px)/1.2 var(--font-display); letter-spacing: -0.02em; transition: color 0.16s ease; }
 .wn-text { display: block; max-width: 72ch; font-size: 15px; line-height: 1.65; }
-.wn-arrow { position: absolute; top: 50%; right: 8px; color: var(--color-accent, #78beff); font-size: 22px; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.wn-arrow { position: absolute; top: 50%; right: 8px; color: var(--color-accent, #78beff); font-size: 22px; transition: transform 0.24s var(--ease-smooth-out); }
 @media (hover: hover) and (pointer: fine) { .wn-row:hover .wn-arrow { transform: translateX(6px); } }
 .wn-row:focus-visible .wn-arrow { transform: translateX(6px); }
 .wn-row:hover .wn-title { color: var(--color-accent, #78beff); }

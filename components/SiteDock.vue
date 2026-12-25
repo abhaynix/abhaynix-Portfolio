@@ -558,7 +558,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   align-items: flex-end;
   padding: 0 12px;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out;
+  transition: transform 0.56s var(--ease-smooth-out), opacity 0.4s ease-out;
   position: fixed;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   left: 0;
@@ -641,7 +641,7 @@ onBeforeUnmount(() => {
   padding: 0 18px;
   font-size: 13px;
   font-weight: 500;
-  transition: color 0.22s ease-out, border-color 0.22s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.22s ease-out, border-color 0.22s ease-out, transform 0.24s var(--ease-smooth-out);
   display: flex;
   position: relative;
 }
@@ -678,7 +678,7 @@ onBeforeUnmount(() => {
 
 .sd-ask-icon {
   opacity: 0.85;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease-out;
+  transition: transform 0.24s var(--ease-smooth-out), opacity 0.2s ease-out;
 }
 
 .sd-ask-halo {
@@ -862,7 +862,7 @@ onBeforeUnmount(() => {
   color: var(--color-text-dim);
   flex: none;
   margin-right: 4px;
-  transition: color 0.15s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.15s ease-out, transform 0.24s var(--ease-smooth-out);
 }
 
 .sd-link.is-audit {
@@ -958,7 +958,7 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  transition: color 0.2s ease-out, background 0.15s ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.2s ease-out, background 0.15s ease-out, transform 0.18s var(--ease-smooth-out);
   display: flex;
 }
 
@@ -996,7 +996,7 @@ onBeforeUnmount(() => {
   flex: none;
   width: 5px;
   height: 5px;
-  transition: background 0.2s ease-out, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background 0.2s ease-out, transform 0.24s var(--ease-smooth-out);
 }
 
 .sd-item.is-active .sd-dot {
@@ -1118,7 +1118,7 @@ onBeforeUnmount(() => {
   padding: 0 12px;
   font-size: 12.5px;
   font-weight: 500;
-  transition: color 0.18s ease-out, border-color 0.2s ease-out, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.18s ease-out, border-color 0.2s ease-out, transform 0.22s var(--ease-smooth-out);
 }
 
 @media (hover: hover) {

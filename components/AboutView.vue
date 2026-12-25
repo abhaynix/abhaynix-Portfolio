@@ -368,7 +368,11 @@ onBeforeUnmount(() => {
 .ab-stack-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: var(--hairline); font-size: 14px; }
 .ab-stack-row dt { color: var(--color-text-muted); }
 .ab-stack-row dd { margin: 0; color: var(--color-text-secondary); }
-.ab-inline-link { color: var(--color-text-primary); text-underline-offset: 3px; }
+.ab-inline-link {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--color-text-primary); text-underline-offset: 3px;
+}
 .ab-map-box { position: relative; overflow: hidden; border: var(--hairline); border-radius: var(--radius); aspect-ratio: 720 / 410; }
 .ab-map-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ab-map-pin { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--color-bg); border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 6px var(--color-phosphor-22); }

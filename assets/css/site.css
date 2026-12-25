@@ -108,7 +108,19 @@ body {
   transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-quick) ease;
 }
 
-.btn:active {
+.btn-accent {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-shadow);
+  color: var(--color-bg);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn:active:not(:disabled) {
   transform: scale(var(--scale-press));
 }
 
@@ -120,10 +132,13 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover {
+  .btn:hover:not(:disabled) {
     background: var(--color-border-glass);
   }
-  .btn-primary:hover {
+  .btn-accent:hover:not(:disabled) {
+    background: #9ccfff;
+  }
+  .btn-primary:hover:not(:disabled) {
     background: linear-gradient(#ffffff, #bfe0ff);
     box-shadow: 0 0 26px rgba(120, 190, 255, 0.4), 0 0 2px rgba(120, 190, 255, 0.8);
   }
@@ -154,9 +169,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-page-enter-active,
-  .t-page-leave-active {
-    transition: none;
+  .t-page-enter-from {
+    transform: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
   }
 }
 

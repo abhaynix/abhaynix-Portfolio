@@ -259,7 +259,7 @@ function splitParagraphLinks(text: string, links?: { text: string; url: string }
 .wra-toc-title { margin: 0 0 12px; font: 11px var(--font-geist-mono); letter-spacing: 0.12em; color: var(--color-text-dim, #8f8f8f); }
 .wra-toc-track { position: relative; border-left: 2px solid var(--color-border-glass, #ffffff14); }
 .wra-toc ul { margin: 0; padding: 0; list-style: none; }
-.wra-toc-bar { position: absolute; top: 0; left: -2px; width: 2px; height: 100px; background: var(--color-accent, #78beff); box-shadow: var(--glow-shadow); transform: scaleY(0); transform-origin: top; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.wra-toc-bar { position: absolute; top: 0; left: -2px; width: 2px; height: 100px; background: var(--color-accent, #78beff); box-shadow: var(--glow-shadow); transform: scaleY(0); transform-origin: top; transition: transform 0.32s var(--ease-smooth-out); }
 .wra-toc-item { display: block; padding: 7px 14px; color: var(--color-text-muted, #9a9a9a); font-size: 13px; text-decoration: none; transition: color 0.16s ease; }
 .wra-toc-item.is-active { color: var(--color-accent, #78beff); }
 .wra-eyebrow { margin: 0 0 12px; color: var(--color-accent, #78beff); font: 12px var(--font-geist-mono); letter-spacing: 0.14em; }
