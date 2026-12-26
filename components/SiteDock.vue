@@ -463,6 +463,12 @@ function onDocClick(e: MouseEvent) {
 }
 
 function onKeyDown(e: KeyboardEvent) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    if (askOpen.value) closeAsk()
+    else openAsk()
+    return
+  }
   if (e.key === 'Escape') {
     contactOpen.value = false
     askOpen.value = false

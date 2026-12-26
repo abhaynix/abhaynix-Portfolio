@@ -38,15 +38,15 @@
   --geist-features: "ss04" 1, "kern" 1, "liga" 1, "calt" 1;
 
   --phosphor: 120 190 255;
-  --color-bg: #0b0b0b;
-  --color-surface: #111111;
-  --color-surface-card: #ffffff0d;
+  --color-bg: #000000;
+  --color-surface: #0b0b0b;
+  --color-surface-card: #0b0b0b;
   --color-surface-input: #0e0e0e;
   --color-border-subtle: #1a1b18;
-  --color-text-primary: #fafafa;
+  --color-text-primary: #f5f5f7;
   --color-text-secondary: #e6e6e6;
   --color-text-soft: #d3d3d3;
-  --color-text-body: #a3a3a3;
+  --color-text-body: #a1a1aa;
   --color-text-muted: #9a9a9a;
   --color-text-dim: #8f8f8f;
   --color-text-placeholder: #8f8f8f;
@@ -88,7 +88,7 @@
   --color-surface-raised-top: #1d1d1d;
   --color-surface-raised-bottom: #161616;
   --color-surface-testimonial: #111111;
-  --color-surface-modal: #111111;
+  --color-surface-modal: #111113;
   --color-surface-close: #161616;
   --color-backdrop-modal: #050505d1;
   --color-text-assistant: #a4a5a1;
@@ -100,6 +100,13 @@
   --color-shadow-deep: #0009;
   --color-shadow-strong: #0000008c;
   --color-shadow-light: #00000040;
+
+  --color-surface-2: #111113;
+  --color-bg-glass: rgba(11, 11, 11, 0.72);
+  --color-border-accent: rgba(120, 190, 255, 0.34);
+  --color-accent-glow: rgba(70, 150, 255, 0.14);
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --glass-filter: blur(18px) saturate(140%);
 
   --neutral-50: #f9faf9;
   --neutral-100: #f4f5f4;

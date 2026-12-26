@@ -9,6 +9,8 @@
       <NuxtLink :to="`${base}/audit`">Audit</NuxtLink>
       <a href="https://github.com/abhaynix" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://www.linkedin.com/in/abhay-jadhav-56a623309" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="/sitemap.xml">{{ locale === 'fr' ? 'Plan du site' : 'Sitemap' }}</a>
+      <NuxtLink :to="otherLocalePath" :lang="locale === 'fr' ? 'en' : 'fr'">{{ locale === 'fr' ? 'English' : 'Français' }}</NuxtLink>
     </nav>
     <p class="mono">Pune, IN · 18.52° N, 73.86° E · UTC+5:30</p>
   </footer>
@@ -20,6 +22,12 @@ import type { Locale } from '~/data/types'
 
 const props = defineProps<{ locale: Locale }>()
 const base = computed(() => (props.locale === 'fr' ? '/fr' : ''))
+const route = useRoute()
+const otherLocalePath = computed(() => {
+  const en = route.path.replace(/^\/fr(?=\/|$)/, '') || '/'
+  if (props.locale === 'fr') return en
+  return en === '/' ? '/fr' : `/fr${en}`
+})
 </script>
 
 <style scoped>
