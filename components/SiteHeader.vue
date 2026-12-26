@@ -15,11 +15,15 @@
       >{{ link.label }}</NuxtLink>
     </nav>
     <div class="hd-right">
-      <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="hd-status">
+      <NuxtLink
+        :to="locale === 'fr' ? '/fr/audit' : '/audit'"
+        class="hd-status"
+        :aria-label="locale === 'fr' ? 'Disponible — demander un audit' : 'Open for work — request an audit'"
+      >
         <span class="hd-dot" aria-hidden="true" />
-        {{ locale === 'fr' ? 'Disponible' : 'Open for work' }}
+        <span class="hd-status-text">{{ locale === 'fr' ? 'Disponible' : 'Open for work' }}</span>
       </NuxtLink>
-      <nav class="hd-langs" aria-label="Language">
+      <nav class="hd-langs" :aria-label="locale === 'fr' ? 'Langue' : 'Language'">
         <NuxtLink :to="enPath" :class="{ 'is-active': locale === 'en' }" lang="en">EN</NuxtLink>
         <NuxtLink :to="frPath" :class="{ 'is-active': locale === 'fr' }" lang="fr">FR</NuxtLink>
       </nav>
@@ -36,14 +40,20 @@
         aria-controls="hd-menu"
         :aria-expanded="menuOpen"
         aria-label="Menu"
-        @click="menuOpen = !menuOpen"
+        @click="toggleMenu"
       >
         <span class="hd-bars" aria-hidden="true" />
       </button>
     </div>
     </div>
     <Transition name="hd-drop">
-      <nav v-show="menuOpen" id="hd-menu" class="hd-menu" :aria-label="locale === 'fr' ? 'Toutes les pages' : 'All pages'">
+      <nav
+        v-show="menuOpen"
+        id="hd-menu"
+        ref="menuRef"
+        class="hd-menu"
+        :aria-label="locale === 'fr' ? 'Toutes les pages' : 'All pages'"
+      >
         <NuxtLink
           v-for="link in links"
           :key="link.path"
@@ -53,13 +63,21 @@
           :aria-current="link.current ? 'page' : undefined"
           @click="closeMenu()"
         >{{ link.label }}</NuxtLink>
+        <NuxtLink
+          :to="locale === 'fr' ? '/fr/audit' : '/audit'"
+          class="hd-menu-status"
+          @click="closeMenu()"
+        >
+          <span class="hd-dot" aria-hidden="true" />
+          <span>{{ locale === 'fr' ? 'Disponible' : 'Open for work' }}</span>
+        </NuxtLink>
       </nav>
     </Transition>
   </header>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Locale } from '~/data/types'
 
 const props = defineProps<{ locale: Locale }>()
@@ -84,11 +102,27 @@ const links = computed(() => NAV.map((item) => ({
 
 const headerRef = ref<HTMLElement | null>(null)
 const toggleRef = ref<HTMLButtonElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
 const menuOpen = ref(false)
 
+async function toggleMenu() {
+  if (menuOpen.value) {
+    closeMenu(true)
+    return
+  }
+  menuOpen.value = true
+  await nextTick()
+  menuRef.value?.querySelector<HTMLElement>('.hd-menu-link')?.focus({ preventScroll: true })
+}
+
 function closeMenu(restoreFocus = false) {
-  if (restoreFocus && menuOpen.value) toggleRef.value?.focus()
+  const wasOpen = menuOpen.value
   menuOpen.value = false
+  if (restoreFocus && wasOpen) {
+    void nextTick(() => {
+      toggleRef.value?.focus({ preventScroll: true })
+    })
+  }
 }
 
 function onOutsidePress(e: PointerEvent) {
@@ -104,7 +138,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
 .hd {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-header);
   border-bottom: var(--hairline);
   background: var(--color-bg-glass);
   -webkit-backdrop-filter: var(--glass-filter);
@@ -117,9 +151,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+  min-height: 60px;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 8px var(--gutter);
+  padding: 0 var(--gutter);
 }
 
 .hd-brand {
@@ -161,11 +196,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   content: "";
   position: absolute;
   right: 12px;
-  bottom: -9px;
+  bottom: 0;
   left: 12px;
   height: 2px;
+  border-radius: 2px 2px 0 0;
   background: var(--color-accent);
   transform: scaleX(0);
+  transform-origin: center;
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
@@ -183,24 +220,38 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
 .hd-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .hd-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  min-height: 34px;
   padding: 0 12px;
   border-radius: 999px;
   border: var(--hairline);
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 12px;
   white-space: nowrap;
   text-decoration: none;
+  transition:
+    border-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hd-status:hover {
+    border-color: var(--color-border-hover);
+    color: var(--color-text-primary);
+  }
 }
 
 .hd-dot {
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -213,21 +264,40 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
 }
 
 .hd-langs {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--color-surface);
   font: 12px var(--font-geist-mono);
 }
 
 .hd-langs a {
   display: grid;
   place-items: center;
-  min-width: 36px;
-  min-height: 44px;
+  min-width: 34px;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 999px;
   color: var(--color-text-muted);
   text-decoration: none;
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hd-langs a:not(.is-active):hover {
+    color: var(--color-text-secondary);
+  }
 }
 
 .hd-langs a.is-active {
+  background: var(--color-surface-raised-top);
   color: var(--color-text-primary);
+  box-shadow: inset 0 1px var(--color-inset-highlight);
 }
 
 .hd-icon {
@@ -238,6 +308,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   border: var(--hairline);
   border-radius: 8px;
   color: var(--color-text-secondary);
+  transition:
+    border-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -257,7 +330,17 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   background: transparent;
   color: var(--color-text-primary);
   cursor: pointer;
-  transition: transform var(--duration-press) var(--ease-out);
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hd-toggle:hover {
+    border-color: var(--color-border-hover);
+    background: var(--color-border-glass-faint);
+  }
 }
 
 .hd-toggle:active { transform: scale(var(--scale-press)); }
@@ -280,13 +363,24 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   top: calc(100% + 8px);
   right: var(--gutter);
   display: grid;
-  min-width: 208px;
+  min-width: 216px;
   padding: 6px;
   border: var(--hairline);
   border-radius: var(--radius);
-  background: var(--color-surface);
-  box-shadow: 0 18px 48px var(--color-shadow-strong);
+  background: var(--color-bg-glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--bevel), 0 18px 48px var(--color-shadow-strong);
   transform-origin: 100% 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hd,
+  .hd-menu {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-surface);
+  }
 }
 
 .hd-menu-link {
@@ -298,9 +392,39 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   color: var(--color-text-secondary);
   font-size: 15px;
   text-decoration: none;
+  transition:
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hd-menu-link:not(.is-current):hover {
+    background: var(--color-border-glass-faint);
+    color: var(--color-text-primary);
+  }
 }
 
 .hd-menu-link.is-current { background: var(--color-phosphor-16); color: var(--color-accent); }
+
+.hd-menu-status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border-top: var(--hairline);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hd-menu-status:hover {
+    color: var(--color-text-primary);
+  }
+}
 
 /* Grows from the toggle; leaves faster than it arrives. */
 .hd-drop-enter-active { transition: opacity var(--duration-fast) var(--ease-smooth-out), transform var(--duration-fast) var(--ease-smooth-out); }
@@ -317,25 +441,59 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   .hd-menu { display: none; }
 }
 
+@media (max-width: 620px) {
+  .hd-handle,
+  .hd-icon {
+    display: none;
+  }
+}
+
 @media (max-width: 440px) {
   .hd-right { gap: 8px; }
   .hd-status { padding: 0 9px; font-size: 11px; }
   .hd-brand { font-size: 14px; }
 }
 
+@media (max-width: 419px) {
+  .hd-right { gap: 6px; }
+  .hd-status {
+    justify-content: center;
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+  .hd-status-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .hd-langs a {
+    min-width: 30px;
+    min-height: 34px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .hd-menu-status {
+    display: flex;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hd-dot {
+    animation: none;
+  }
   .hd-bars,
   .hd-bars::before,
+  .hd-link::after,
   .hd-toggle { transition: none; }
   .hd-toggle:active,
   .hd-drop-enter-from,
   .hd-drop-leave-to { transform: none; }
-}
-
-@media (max-width: 620px) {
-  .hd-handle,
-  .hd-icon {
-    display: none;
-  }
 }
 </style>
