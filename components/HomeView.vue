@@ -9,22 +9,32 @@
 
     <main class="page nh-page" :class="{ 'is-receding': Boolean(activeStudy || focusedTile) }">
       <section class="nh-hero" :inert="Boolean(activeStudy || focusedTile)">
-        <div class="nh-stage" aria-hidden="true">
-          <ClientOnly>
-            <ThreeOrbitalGlobe />
-          </ClientOnly>
-        </div>
-        <div class="nh-copy" :style="copyDepthStyle">
+        <div class="nh-copy surface" :style="copyDepthStyle">
           <p class="eyebrow nh-role nh-reveal">{{ meta.role }}</p>
           <h1 class="nh-identity">
             <span ref="nameRef" class="nh-name nh-reveal" @mouseenter="toggleDisplayName">{{ displayName }}</span>
           </h1>
+          <p class="nh-founder nh-reveal">
+            {{ locale === 'fr' ? 'Fondateur d’' : 'Founder of ' }}<a href="https://exdevx.in" target="_blank" rel="noopener noreferrer">ExDevX</a>
+          </p>
           <p class="nh-intro nh-reveal">{{ meta.intro }}</p>
           <div class="nh-actions nh-reveal">
             <a href="#works" class="btn btn-primary nh-cta" data-magnetic @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
-            <NuxtLink :to="`${base}/audit`" class="btn nh-audit" data-magnetic><span aria-hidden="true">&lt;/&gt;</span> {{ meta.auditCta }}</NuxtLink>
+            <button type="button" class="btn nh-ask" data-magnetic aria-keyshortcuts="Meta+K Control+K" @click.stop="askAi">{{ locale === 'fr' ? 'Demander à l’IA' : 'Ask AI' }}</button>
+            <NuxtLink :to="`${base}/audit`" class="nh-audit">{{ meta.auditCta }}</NuxtLink>
           </div>
           <p class="nh-availability nh-reveal mono">{{ meta.availability }}</p>
+        </div>
+        <div class="nh-globe surface">
+          <div class="nh-stage" aria-hidden="true">
+            <ClientOnly>
+              <ThreeOrbitalGlobe />
+            </ClientOnly>
+          </div>
+          <p class="nh-coords mono">
+            <span>18.5204° N, 73.8567° E</span>
+            <span>IST {{ istTime }}</span>
+          </p>
         </div>
       </section>
 
@@ -43,11 +53,26 @@
         <ShowcaseTiles :locale="locale" />
       </section>
 
-      <section class="nh-section nh-showcase" :inert="Boolean(activeStudy || focusedTile)" aria-labelledby="nh-notes">
-        <div class="nh-head" data-reveal>
-          <h2 id="nh-notes">{{ locale === 'fr' ? 'Carnet de terrain' : 'Field notes' }}</h2>
+      <section class="nh-section nh-showcase nh-row" :inert="Boolean(activeStudy || focusedTile)">
+        <div class="nh-tile surface" data-reveal>
+          <h2>{{ locale === 'fr' ? 'Stack technique' : 'Core stack' }}</h2>
+          <dl class="nh-stack">
+            <div v-for="group in stackGroups" :key="group.label">
+              <dt class="mono">{{ group.label }}</dt>
+              <dd>{{ group.items }}</dd>
+            </div>
+          </dl>
         </div>
-        <WritingsIndex :locale="locale" heading="h3" />
+        <div class="nh-tile surface" data-reveal>
+          <h2 id="nh-notes">{{ locale === 'fr' ? 'Carnet de terrain' : 'Field notes' }}</h2>
+          <WritingsIndex :locale="locale" heading="h3" />
+        </div>
+        <div class="nh-tile nh-contact surface" data-reveal>
+          <h2>Contact</h2>
+          <a class="nh-mail" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+          <button type="button" class="btn" @click="copyEmail">{{ copyLabel }}</button>
+          <span class="sr-only" role="status">{{ copyState === 'idle' ? '' : copyLabel }}</span>
+        </div>
       </section>
 
       <section class="nh-section nh-mosaic" :inert="Boolean(activeStudy || focusedTile)" aria-labelledby="nh-art">
@@ -228,6 +253,7 @@ import {
 import { bindPointerSpotlight, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
 import { mountReveals } from '~/utils/reveal'
 import { morphTextScramble, playTextScramble } from '~/utils/textScramble'
+import { copyText } from '~/utils/clipboard.mjs'
 
 const props = defineProps<{
   locale: Locale
@@ -369,6 +395,42 @@ async function toggleDisplayName() {
   stopNameMorph = morphTextScramble(el, fromText, toText)
 }
 
+const EMAIL = 'abhayyy.dev@gmail.com'
+const stackGroups = computed(() => [
+  { label: 'Frontend', items: 'React, Next.js, TypeScript, React Native (Expo)' },
+  { label: 'Backend', items: 'Node.js, Express, FastAPI, REST APIs' },
+  { label: props.locale === 'fr' ? 'Données' : 'Data', items: 'PostgreSQL, MongoDB, Cloud Firestore' },
+  { label: 'DevOps', items: 'Docker, Linux, Traefik, Caddy, GitHub Actions' },
+])
+
+const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
+const copyLabel = computed(() => {
+  const fr = props.locale === 'fr'
+  if (copyState.value === 'copied') return fr ? 'Copié' : 'Copied'
+  if (copyState.value === 'failed') return fr ? 'Échec de la copie' : 'Copy failed'
+  return fr ? 'Copier l’e-mail' : 'Copy email'
+})
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+async function copyEmail() {
+  const ok = await copyText(navigator.clipboard, EMAIL)
+  copyState.value = ok ? 'copied' : 'failed'
+  clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { copyState.value = 'idle' }, 1800)
+}
+
+function askAi() {
+  window.dispatchEvent(new CustomEvent('portfolio:ask', { detail: {} }))
+}
+
+// Filled after mount, so server and client markup match.
+const istTime = ref('--:--:--')
+let clockTimer: ReturnType<typeof setInterval> | undefined
+function tickClock() {
+  istTime.value = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).format(new Date())
+}
+
 function scrollToMosaic() {
   scrollToTarget('#works')
 }
@@ -466,6 +528,8 @@ watch([activeStudy, focusedTile], ([study, tile]) => {
 
 onMounted(() => {
   startIntro()
+  tickClock()
+  clockTimer = setInterval(tickClock, 1000)
 
   window.addEventListener('keydown', onKey)
 
@@ -588,6 +652,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearInterval(clockTimer)
+  clearTimeout(copyTimer)
   for (const id of introTimers) clearTimeout(id)
   introTimers.length = 0
   for (const anim of introAnimations) anim.cancel()
@@ -607,21 +673,31 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .app-root { overflow-x: clip; }
-.nh-hero { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: clamp(580px, calc(100svh - 60px), 820px); padding: 48px 0; text-align: center; }
-.nh-stage { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
-.nh-copy { text-shadow: 0 0 18px var(--color-bg), 0 0 6px var(--color-bg); }
-.nh-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 640px; pointer-events: none; }
-.nh-copy :is(a, button, .nh-name) { pointer-events: auto; }
-@media (max-width: 620px) {
-  .nh-copy::before { content: ""; position: absolute; z-index: -1; inset: -32px -16px; background: radial-gradient(closest-side, rgb(11 11 11 / 0.82), rgb(11 11 11 / 0.6) 60%, transparent); }
-}
+.nh-hero { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; padding: 24px 0 48px; }
+.nh-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; padding: clamp(24px, 5vw, 64px); }
+.nh-globe { position: relative; min-height: 420px; overflow: hidden; }
+.nh-stage { position: absolute; inset: 0; pointer-events: none; }
+.nh-coords { position: absolute; right: 16px; bottom: 12px; left: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; font-size: 11px; letter-spacing: 0.08em; }
 .nh-identity { margin: 0; font-weight: inherit; }
-.nh-name { display: block; min-height: 1.04em; font-family: var(--font-public-sans); font-size: clamp(44px, 8vw, 84px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); }
-.nh-intro { max-width: 46ch; margin: 20px 0 0; font-size: 17px; line-height: 1.65; text-wrap: pretty; }
-.nh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-.nh-cta, .nh-audit { text-shadow: none; }
-.nh-audit { background: rgba(11, 11, 11, 0.7); }
-.nh-availability { margin: 20px 0 0; max-width: 40ch; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-wrap: balance; }
+.nh-name { display: block; min-height: 1.04em; font-family: var(--font-display); font-size: clamp(42px, 6.5vw, 76px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: var(--color-text-primary); }
+.nh-founder { margin: 12px 0 0; color: var(--color-text-primary); }
+.nh-founder a { color: var(--color-accent); text-underline-offset: 4px; }
+.nh-intro { max-width: 52ch; margin: 16px 0 0; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.nh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+.nh-audit { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; text-underline-offset: 4px; }
+.nh-availability { margin: 24px 0 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.nh-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.nh-tile { grid-column: span 4; min-width: 0; padding: 24px; }
+.nh-tile h2 { margin: 0 0 16px; font-family: var(--font-display); font-size: 22px; letter-spacing: -0.02em; }
+.nh-stack { display: grid; gap: 14px; margin: 0; font-size: 14px; }
+.nh-stack dd { margin: 4px 0 0; }
+.nh-contact { display: flex; flex-direction: column; align-items: flex-start; }
+.nh-mail { margin-bottom: 16px; color: var(--color-text-primary); overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .nh-hero { grid-template-columns: minmax(0, 1fr); }
+  .nh-globe { min-height: 300px; }
+  .nh-tile { grid-column: 1 / -1; }
+}
 .nh-head h2 .mono { margin-left: 10px; font-weight: 400; letter-spacing: 0.08em; }
 .nh-section { padding: 48px 0; border-top: var(--hairline); scroll-margin-top: 16px; }
 .nh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
@@ -640,6 +716,7 @@ onBeforeUnmount(() => {
 }
 .nh-mosaic-cell > button.image-card:focus-visible,
 .nh-cta:focus-visible,
+.nh-ask:focus-visible,
 .nh-client:focus-visible,
 .nh-lb-close:focus-visible,
 .nh-lb-ext:focus-visible {
@@ -947,10 +1024,9 @@ onBeforeUnmount(() => {
   .nh-lb-head { flex-direction: column-reverse; align-items: stretch; }
   .nh-lb-head-actions { justify-content: flex-end; flex-wrap: wrap; }
 }
-/* Field notes (shared component) and artwork tiles. */
-.nh-section :deep(.wi) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-.nh-section :deep(.wi li) { border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); }
-.nh-section :deep(.wi-row) { height: 100%; padding: 20px; }
+/* Field notes (shared component) inside its tile. */
+.nh-tile :deep(.wi-row) { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; }
+.nh-tile :deep(.wi-title) { font-size: 17px; }
 .image-card { border-radius: var(--radius); transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .image-card:hover { border-color: var(--color-phosphor-50); box-shadow: 0 0 28px var(--color-phosphor-16); }

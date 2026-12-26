@@ -106,9 +106,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   top: 0;
   z-index: 40;
   border-bottom: var(--hairline);
-  background: rgba(11, 11, 11, 0.78);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--color-bg-glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .hd-inner {
@@ -205,6 +205,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   height: 6px;
   border-radius: 50%;
   background: var(--color-status-success);
+  animation: hd-pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes hd-pulse {
+  50% { opacity: 0.35; }
 }
 
 .hd-langs {
@@ -314,7 +319,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
 
 @media (max-width: 440px) {
   .hd-right { gap: 8px; }
-  .hd-status { display: none; }
+  .hd-status { padding: 0 9px; font-size: 11px; }
+  .hd-brand { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

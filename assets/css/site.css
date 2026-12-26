@@ -1,9 +1,9 @@
 /* Shared layout, type and UI-state rules for every page. */
 :root {
-  --page-max: 1120px;
+  --page-max: 1200px;
   --gutter: clamp(16px, 4vw, 32px);
-  --radius: 14px;
-  --radius-sm: 8px;
+  --radius: 20px;
+  --radius-sm: 12px;
   --hairline: 1px solid var(--color-border-glass);
   --dock-clearance: calc(112px + env(safe-area-inset-bottom));
 }
@@ -148,6 +148,7 @@ body {
   border: var(--hairline);
   border-radius: var(--radius);
   background: var(--color-surface-card);
+  box-shadow: var(--bevel);
 }
 
 /* Page transition: enter slower than exit, opacity and transform only. */

@@ -44,12 +44,12 @@ test('neutral and primary color scales match the design system', () => {
 
 test('surface, text and glass tokens match the design system', () => {
   const expected = {
-    'color-bg': '#0b0b0b',
-    'color-surface': '#111111',
-    'color-surface-card': '#ffffff0d',
+    'color-bg': '#000000',
+    'color-surface': '#0b0b0b',
+    'color-surface-card': '#0b0b0b',
     'color-accent': '#78beff',
     'color-star': '#f9f7f3',
-    'color-text-primary': '#fafafa',
+    'color-text-primary': '#f5f5f7',
     'color-text-muted': '#9a9a9a',
     'color-surface-dock-top': '#181818',
     'color-surface-dock-bottom': '#111111',
