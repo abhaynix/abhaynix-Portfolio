@@ -4,16 +4,6 @@
     <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="hd-brand">
       Abhay Jadhav<span class="hd-handle">@abhaynix</span>
     </NuxtLink>
-    <nav class="hd-nav" :aria-label="locale === 'fr' ? 'Navigation principale' : 'Primary'">
-      <NuxtLink
-        v-for="link in links"
-        :key="link.path"
-        :to="link.to"
-        class="hd-link"
-        :class="{ 'is-current': link.current }"
-        :aria-current="link.current ? 'page' : undefined"
-      >{{ link.label }}</NuxtLink>
-    </nav>
     <div class="hd-right">
       <NuxtLink
         :to="locale === 'fr' ? '/fr/audit' : '/audit'"
@@ -173,48 +163,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
 .hd-handle {
   color: var(--color-text-muted);
   font: 400 12px var(--font-geist-mono);
-}
-
-.hd-nav {
-  display: flex;
-  align-self: stretch;
-  gap: 4px;
-}
-
-.hd-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  text-decoration: none;
-  transition: color var(--duration-quick) var(--ease-out);
-}
-
-.hd-link::after {
-  content: "";
-  position: absolute;
-  right: 12px;
-  bottom: 0;
-  left: 12px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hd-link:hover { color: var(--color-text-primary); }
-}
-.hd-link.is-current { color: var(--color-accent); }
-.hd-link.is-current::after { transform: scaleX(1); }
-
-/* The dock carries navigation on narrow screens. */
-@media (max-width: 1040px) {
-  .hd-nav { display: none; }
 }
 
 .hd-right {
@@ -490,7 +438,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   }
   .hd-bars,
   .hd-bars::before,
-  .hd-link::after,
   .hd-toggle { transition: none; }
   .hd-toggle:active,
   .hd-drop-enter-from,
