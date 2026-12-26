@@ -12,7 +12,6 @@ import {
 } from '../utils/introTimeline.mjs'
 
 const home = readFileSync(new URL('../components/HomeView.vue', import.meta.url), 'utf8')
-const intro = readFileSync(new URL('../components/LunarIntro.vue', import.meta.url), 'utf8')
 const moon = readFileSync(new URL('../components/LunarMoon.vue', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../app.vue', import.meta.url), 'utf8')
 
@@ -44,14 +43,9 @@ test('scramble schedule follows reveal order and only targets text blocks', () =
   assert.ok(INTRO_TIMING.fillMs < 2000)
 })
 
-test('opening animation wires session guard, reduced motion and handoff', () => {
-  assert.match(app, /lunar-intro-seen/)
-  assert.match(app, /prefers-reduced-motion/)
-  assert.match(home, /INTRO_STORAGE_KEY/)
-  assert.match(home, /prefersReducedMotion/)
-  assert.match(home, /LunarIntro/)
-  assert.match(intro, /fillRect/)
-  assert.match(intro, /prefers-reduced-motion/)
+test('home paints its hero without a splash overlay in front of it', () => {
+  assert.doesNotMatch(app, /lunar-intro/)
+  assert.doesNotMatch(home, /LunarIntro/)
 })
 
 test('moon is a Canvas2D dot field with drag, offscreen pause and cleanup', () => {

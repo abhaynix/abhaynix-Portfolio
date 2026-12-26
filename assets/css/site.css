@@ -177,28 +177,6 @@ body {
   }
 }
 
-/* Intro gate (see app.vue): hero stays hidden until LunarIntro hands off.
-   The failsafe animation reveals everything if scripts never run. */
-html.lunar-intro .nh-stage,
-html.lunar-intro .nh-reveal,
-html.lunar-intro .nh-showcase {
-  opacity: 0;
-  animation: t-intro-failsafe 1ms 6s forwards;
-}
-
-@keyframes t-intro-failsafe {
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.lunar-intro .nh-stage,
-  html.lunar-intro .nh-reveal,
-  html.lunar-intro .nh-showcase {
-    opacity: 1;
-    animation: none;
-  }
-}
-
 .eyebrow {
   margin: 0 0 14px;
   font: 12px var(--font-geist-mono);
