@@ -1,10 +1,19 @@
 <!-- A small faux product surface per project: a few real strings, one motion. -->
 <template>
   <div class="pv" aria-hidden="true">
-    <div class="pv-bar"><i /><i /><i /><span>{{ view.title }}</span></div>
+    <div class="pv-bar">
+      <span class="pv-dots"><i /><i /><i /></span>
+      <span class="pv-title">{{ view.title }}</span>
+      <span class="pv-status" :class="`is-${view.tone}`">
+        <span class="pv-status-dot" />
+        {{ view.status }}
+      </span>
+    </div>
     <ul class="pv-rows">
-      <li v-for="(row, i) in view.rows" :key="row" :style="{ '--i': i }">
-        <span class="pv-mark" />{{ row }}
+      <li v-for="row in view.rows" :key="row.label" :class="{ 'is-focal': row.focal }">
+        <span class="pv-mark" />
+        <span class="pv-label">{{ row.label }}</span>
+        <span class="pv-val">{{ row.value }}</span>
       </li>
     </ul>
   </div>
@@ -12,18 +21,133 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { Locale } from '~/data/types'
 
-const props = defineProps<{ slug: string }>()
+const props = withDefaults(defineProps<{ slug: string; locale?: Locale }>(), { locale: 'en' })
 
-const VIEWS: Record<string, { title: string; rows: string[] }> = {
-  ssnlc: { title: 'ssnlc.in/admin', rows: ['Admissions inquiry', 'Announcements', 'Important links'] },
-  interviewiq: { title: 'InterviewIQ.AI', rows: ['resume.pdf', 'Job description', 'Interview questions'] },
-  kisanpool: { title: 'KisanPool', rows: ['Produce pickup', 'Verified vehicle', 'Shared trip'] },
-  photostudio: { title: 'Photo Studio', rows: ['Upload', 'Cloudflare R2', 'Cloud Firestore'] },
-  'vps-infra': { title: '~/vps', rows: ['docker compose up -d', 'traefik: routes', 'TLS: Let’s Encrypt'] },
+interface PreviewRow {
+  label: string
+  value: string
+  focal?: boolean
 }
 
-const view = computed(() => VIEWS[props.slug] ?? { title: props.slug, rows: [] })
+interface PreviewSpec {
+  title: string
+  status: string
+  tone: 'live' | 'accent'
+  rows: PreviewRow[]
+}
+
+const VIEWS_EN: Record<string, PreviewSpec> = {
+  ssnlc: {
+    title: 'ssnlc.in/admin',
+    status: 'LIVE',
+    tone: 'live',
+    rows: [
+      { label: 'Admissions inquiry', value: 'Active', focal: true },
+      { label: 'Announcements', value: 'JWT' },
+      { label: 'API proxy', value: '/api' },
+    ],
+  },
+  interviewiq: {
+    title: 'InterviewIQ.AI',
+    status: 'AI',
+    tone: 'accent',
+    rows: [
+      { label: 'resume.pdf', value: 'Parsed', focal: true },
+      { label: 'Job spec', value: 'Matched' },
+      { label: 'Pipeline', value: 'Groq · Gemini' },
+    ],
+  },
+  kisanpool: {
+    title: 'KisanPool',
+    status: 'RT',
+    tone: 'live',
+    rows: [
+      { label: 'Produce pickup', value: '60 / 40', focal: true },
+      { label: 'Vehicle', value: 'KYC' },
+      { label: 'Live trip', value: 'Socket.io' },
+    ],
+  },
+  photostudio: {
+    title: 'Photo Studio',
+    status: 'CDN',
+    tone: 'accent',
+    rows: [
+      { label: 'Object store', value: 'R2' },
+      { label: 'Index', value: 'Firestore', focal: true },
+      { label: 'Delivery', value: 'Cached' },
+    ],
+  },
+  'vps-infra': {
+    title: '~/vps',
+    status: 'TLS',
+    tone: 'live',
+    rows: [
+      { label: 'docker compose', value: 'up -d' },
+      { label: 'traefik', value: 'routes', focal: true },
+      { label: 'Let’s Encrypt', value: 'Auto' },
+    ],
+  },
+}
+
+const VIEWS_FR: Record<string, PreviewSpec> = {
+  ssnlc: {
+    title: 'ssnlc.in/admin',
+    status: 'EN LIGNE',
+    tone: 'live',
+    rows: [
+      { label: 'Admissions', value: 'Actif', focal: true },
+      { label: 'Annonces', value: 'JWT' },
+      { label: 'Proxy API', value: '/api' },
+    ],
+  },
+  interviewiq: {
+    title: 'InterviewIQ.AI',
+    status: 'IA',
+    tone: 'accent',
+    rows: [
+      { label: 'resume.pdf', value: 'Analysé', focal: true },
+      { label: 'Poste', value: 'Ciblé' },
+      { label: 'Pipeline', value: 'Groq · Gemini' },
+    ],
+  },
+  kisanpool: {
+    title: 'KisanPool',
+    status: 'TR',
+    tone: 'live',
+    rows: [
+      { label: 'Collecte agricole', value: '60 / 40', focal: true },
+      { label: 'Véhicule', value: 'KYC' },
+      { label: 'Trajet live', value: 'Socket.io' },
+    ],
+  },
+  photostudio: {
+    title: 'Photo Studio',
+    status: 'CDN',
+    tone: 'accent',
+    rows: [
+      { label: 'Stockage objet', value: 'R2' },
+      { label: 'Index', value: 'Firestore', focal: true },
+      { label: 'Diffusion', value: 'Cache' },
+    ],
+  },
+  'vps-infra': {
+    title: '~/vps',
+    status: 'TLS',
+    tone: 'live',
+    rows: [
+      { label: 'docker compose', value: 'up -d' },
+      { label: 'traefik', value: 'routes', focal: true },
+      { label: 'Let’s Encrypt', value: 'Auto' },
+    ],
+  },
+}
+
+const view = computed<PreviewSpec>(() => {
+  const dict = props.locale === 'fr' ? VIEWS_FR : VIEWS_EN
+  return dict[props.slug] ?? { title: props.slug, status: 'OK', tone: 'accent', rows: [] }
+})
 </script>
 
 <style scoped>
@@ -33,67 +157,140 @@ const view = computed(() => VIEWS[props.slug] ?? { title: props.slug, rows: [] }
   border: var(--hairline);
   border-radius: 10px 10px 0 0;
   border-bottom: 0;
-  background: var(--color-bg);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--bevel);
   font: 12px var(--font-geist-mono);
 }
 
 .pv-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
   padding: 10px 12px;
   border-bottom: var(--hairline);
+  background: var(--color-surface);
   color: var(--color-text-muted);
 }
 
-.pv-bar i {
-  width: 7px;
-  height: 7px;
+.pv-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.pv-dots i {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--color-border-glass-mid);
 }
 
-.pv-bar span {
-  margin-left: 6px;
+.pv-title {
+  min-width: 0;
+  flex: 1;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--color-text-soft);
+}
+
+.pv-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-border-glass-faint);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-soft);
+}
+
+.pv-status.is-live {
+  border-color: var(--color-status-success-border);
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success);
+}
+
+.pv-status.is-accent {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-glow);
+  color: var(--color-accent);
+}
+
+.pv-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .pv-rows {
   margin: 0;
-  padding: 8px 12px 16px;
+  padding: 8px 12px 14px;
   list-style: none;
 }
 
 .pv-rows li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  color: var(--color-text-soft);
-  white-space: nowrap;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 6px;
+  border-radius: 6px;
+  color: var(--color-text-body);
+}
+
+.pv-rows li.is-focal {
+  background: var(--color-border-glass-faint);
+  color: var(--color-text-primary);
 }
 
 .pv-mark {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 2px;
-  background: var(--color-accent);
-  opacity: 0.3;
-  animation: pv-step 6s var(--ease-out) calc(var(--i) * 1.2s) infinite;
+  background: var(--color-border-glass-mid);
 }
 
-@keyframes pv-step {
-  0%, 30%, 100% { opacity: 0.3; transform: scale(1); }
-  8%, 20% { opacity: 1; transform: scale(1.25); }
+.pv-rows li.is-focal .pv-mark {
+  background: var(--color-accent);
+  animation: pv-beat 3.6s var(--ease-in-out) infinite;
+}
+
+.pv-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pv-val {
+  flex: none;
+  font-size: 11px;
+  color: var(--color-text-dim);
+}
+
+.pv-rows li.is-focal .pv-val {
+  color: var(--color-accent);
+}
+
+@keyframes pv-beat {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pv-mark {
+  .pv-rows li.is-focal .pv-mark {
     animation: none;
-    opacity: 0.8;
+    opacity: 1;
+    transform: none;
   }
 }
 </style>

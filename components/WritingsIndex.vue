@@ -34,11 +34,22 @@ const list = computed(() => Object.values(getWritings(props.locale)))
 
 .wi-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   gap: 16px;
-  padding: 24px 0;
+  padding: 20px 0;
+  border-radius: var(--radius-sm);
   color: inherit;
   text-decoration: none;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.wi-row:active {
+  transform: scale(0.99);
+}
+
+.wi-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 .wi-body {
@@ -52,7 +63,8 @@ const list = computed(() => Object.values(getWritings(props.locale)))
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  transition: color var(--duration-quick) ease;
+  color: var(--color-text-primary);
+  transition: color var(--duration-quick) var(--ease-out);
 }
 
 .wi-text {
@@ -60,11 +72,32 @@ const list = computed(() => Object.values(getWritings(props.locale)))
   margin-top: 8px;
   overflow: hidden;
   font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-body);
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.wi-row:hover .wi-title {
-  color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .wi-row:hover .wi-title {
+    color: var(--color-accent);
+  }
+}
+
+@media (max-width: 480px) {
+  .wi-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wi-row {
+    transition: none;
+  }
+  .wi-row:active {
+    transform: none;
+  }
 }
 </style>

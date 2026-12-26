@@ -1,22 +1,29 @@
 <template>
-  <section ref="rootRef" class="sc" :class="{ 'is-solo': failed }" :aria-label="copy.region">
+  <section ref="rootRef" class="sc" :aria-label="copy.region">
     <div class="sc-tile sc-ask">
       <span class="sc-tag">{{ dock.assistantLabel }}</span>
       <button type="button" class="sc-prompt t-press" :aria-label="copy.askLabel" @click="openAsk()">
         <span class="sc-prompt-text" aria-hidden="true">{{ typed }}</span><span class="sc-caret" aria-hidden="true" />
         <span class="sc-go" aria-hidden="true">→</span>
       </button>
-      <span class="sc-chips">
+      <div class="sc-chips">
         <button v-for="q in dock.suggestions.slice(0, 3)" :key="q" type="button" class="sc-chip" @click="openAsk(q)">{{ q }}</button>
-      </span>
+      </div>
     </div>
 
-    <div v-if="!failed" class="sc-tile sc-status" :aria-busy="!graph">
+    <div class="sc-tile sc-status" :aria-busy="!graph && !failed">
       <a class="sc-tag sc-tag-live" href="https://github.com/abhaynix" target="_blank" rel="noopener noreferrer">
-        <span class="sc-live" aria-hidden="true" />
+        <span class="sc-live" :class="{ 'is-offline': failed }" aria-hidden="true" />
         GitHub · @abhaynix ↗
       </a>
       <ContributionGraph v-if="graph" class="t-reveal" :locale="locale" :total="graph.total" :days="graph.days" />
+      <div v-else-if="failed" class="sc-fallback" role="status">
+        <p class="sc-fallback-text">{{ copy.graphError }}</p>
+        <div class="sc-fallback-actions">
+          <button type="button" class="btn btn-sm btn-ghost" @click="loadGraph">{{ copy.retry }}</button>
+          <a class="btn btn-sm btn-ghost" href="https://github.com/abhaynix" target="_blank" rel="noopener noreferrer">{{ copy.visitGithub }}</a>
+        </div>
+      </div>
       <span v-else class="t-skel sc-skel-graph" aria-hidden="true" />
     </div>
   </section>
@@ -33,8 +40,20 @@ const props = defineProps<{ locale: Locale }>()
 
 const dock = computed(() => DOCK_META[props.locale])
 const copy = computed(() => (props.locale === 'fr'
-  ? { region: 'Aperçus en direct', askLabel: 'Essayer l’assistant du portfolio', try: 'Essayer' }
-  : { region: 'Live previews', askLabel: 'Try the portfolio assistant', try: 'Try it' }))
+  ? {
+      region: 'Aperçus en direct',
+      askLabel: 'Essayer l’assistant du portfolio',
+      graphError: 'Le graphique des contributions est temporairement indisponible.',
+      retry: 'Réessayer',
+      visitGithub: 'Profil GitHub ↗',
+    }
+  : {
+      region: 'Live previews',
+      askLabel: 'Try the portfolio assistant',
+      graphError: 'Live contribution activity is temporarily unavailable.',
+      retry: 'Retry',
+      visitGithub: 'GitHub profile ↗',
+    }))
 
 const rootRef = ref<HTMLElement | null>(null)
 
@@ -80,11 +99,12 @@ function openAsk(question = dock.value.suggestions[index.value]) {
 }
 
 // Contribution graph. Client only, so the prerendered page never waits on GitHub.
-// The tile keeps its height while loading and is dropped on any failure.
 const graph = ref<{ total: number; days: Array<{ date: string; level: number }> } | null>(null)
 const failed = ref(false)
 
 async function loadGraph() {
+  failed.value = false
+  graph.value = null
   try {
     const data = await $fetch<typeof graph.value>('/api/gh-contributions')
     if (data && Array.isArray(data.days)) graph.value = data
@@ -117,9 +137,11 @@ onBeforeUnmount(() => {
 <style scoped>
 .sc {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  padding: 0 24px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .sc-tile {
@@ -138,21 +160,11 @@ onBeforeUnmount(() => {
   color: var(--color-text-secondary);
   font: inherit;
   text-align: left;
-  text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-.sc-ask {
-  grid-column: span 2;
-  cursor: pointer;
-  justify-content: space-between;
-}
-
-.sc-ask::before {
-  opacity: 0.55;
-}
-
-.sc.is-solo .sc-ask {
+.sc-ask,
+.sc-status {
   grid-column: 1 / -1;
 }
 
@@ -170,20 +182,36 @@ onBeforeUnmount(() => {
   text-overflow: ellipsis;
 }
 
+.sc-tag-live {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 2px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
+}
+
+.sc-tag-live:active {
+  transform: scale(var(--scale-press));
+}
+
 .sc-prompt {
   display: flex;
   align-items: center;
+  width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--color-border-faint);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--color-surface-input);
   font-family: var(--font-public-sans);
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
 }
 
 .sc-prompt-text {
@@ -208,37 +236,41 @@ onBeforeUnmount(() => {
   }
 }
 
-.sc-foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.sc-line {
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--color-text-muted);
-}
-
-.sc-try {
+.sc-go {
+  display: grid;
+  place-items: center;
   flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 7px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.sc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-primary);
+  min-height: 36px;
+  padding: 0 14px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 
-.sc-try svg {
-  transition: transform var(--duration-fast) var(--ease-smooth-out);
+.sc-chip:active {
+  transform: scale(var(--scale-press));
 }
 
 .sc-live {
@@ -250,6 +282,10 @@ onBeforeUnmount(() => {
   background: var(--color-status-success);
 }
 
+.sc-live.is-offline {
+  background: var(--color-text-dim);
+}
+
 .sc-live::after {
   content: "";
   position: absolute;
@@ -258,6 +294,10 @@ onBeforeUnmount(() => {
   background: inherit;
   opacity: 0.5;
   animation: sc-pulse 2.4s var(--ease-out) infinite;
+}
+
+.sc-live.is-offline::after {
+  display: none;
 }
 
 @keyframes sc-pulse {
@@ -272,41 +312,66 @@ onBeforeUnmount(() => {
   }
 }
 
+.sc-skel-graph {
+  display: block;
+  height: 150px;
+}
+
+.sc-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-height: 120px;
+  padding: 16px;
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.sc-fallback-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.sc-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sc-tile:hover {
     border-color: var(--color-border-hover);
   }
-  .sc-ask:hover .sc-try svg {
-    transform: translateX(3px);
+  .sc-tag-live:hover {
+    color: var(--color-accent);
+  }
+  .sc-chip:hover {
+    border-color: var(--color-phosphor-50);
+    color: var(--color-text-primary);
   }
 }
 
-.sc-tile:focus-visible {
-  outline: 1.5px solid rgb(var(--phosphor));
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgb(var(--phosphor) / 0.12);
+@media (pointer: coarse) {
+  .sc-chip,
+  .sc-tag-live {
+    min-height: 44px;
+  }
 }
 
-@media (width <= 1199px) {
-  .sc {
-    gap: 16px;
-  }
+.sc-prompt:focus-visible,
+.sc-chip:focus-visible,
+.sc-tag-live:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 @media (width <= 767px) {
   .sc {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 0 16px 16px;
-  }
-  .sc-ask,
-  .sc.is-solo .sc-ask {
-    grid-column: auto;
-  }
-  .sc-foot {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
   }
 }
 
@@ -317,22 +382,9 @@ onBeforeUnmount(() => {
   .sc-live::after {
     display: none;
   }
-}
-</style>
-
-<style scoped>
-.sc { width: 100%; max-width: none; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sc-ask { cursor: default; justify-content: flex-start; }
-.sc-prompt { width: 100%; justify-content: flex-start; text-align: left; cursor: pointer; }
-.sc-go { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-left: auto; border-radius: 7px; background: var(--color-accent); color: var(--color-bg); }
-.sc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sc-chip { min-height: 32px; padding: 0 12px; border: var(--hairline); border-radius: 999px; background: transparent; color: var(--color-text-muted); font-size: 12px; cursor: pointer; }
-.sc-chip:hover { border-color: var(--color-phosphor-50); color: var(--color-text-primary); }
-a.sc-tag { align-self: flex-start; min-height: 24px; text-decoration: none; }
-.sc-status { grid-column: 1 / -1; }
-.sc-ask, .sc.is-solo .sc-ask { grid-column: 1 / -1; }
-.sc-skel-graph { display: block; height: 150px; }
-@media (width <= 767px) {
-  .sc { grid-template-columns: minmax(0, 1fr); }
+  .sc-chip:active,
+  .sc-tag-live:active {
+    transform: none;
+  }
 }
 </style>

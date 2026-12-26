@@ -12,7 +12,14 @@
         <div class="nh-copy surface" :style="copyDepthStyle">
           <p class="eyebrow nh-role nh-reveal">{{ meta.role }}</p>
           <h1 class="nh-identity">
-            <span ref="nameRef" class="nh-name nh-reveal" @mouseenter="toggleDisplayName">{{ displayName }}</span>
+            <button
+              ref="nameRef"
+              type="button"
+              class="nh-name nh-reveal nh-name-btn"
+              :aria-pressed="altMode"
+              :aria-label="locale === 'fr' ? `${displayName} — basculer entre le nom et le pseudonyme` : `${displayName} — toggle between name and handle`"
+              @click="toggleDisplayName"
+            >{{ displayName }}</button>
           </h1>
           <p class="nh-founder nh-reveal">
             {{ locale === 'fr' ? 'Fondateur d’' : 'Founder of ' }}<a href="https://exdevx.in" target="_blank" rel="noopener noreferrer">ExDevX</a>
@@ -21,7 +28,7 @@
           <div class="nh-actions nh-reveal">
             <a href="#works" class="btn btn-primary nh-cta" data-magnetic @click.prevent="scrollToMosaic">{{ meta.bookCall }}</a>
             <button type="button" class="btn nh-ask" data-magnetic aria-keyshortcuts="Meta+K Control+K" @click.stop="askAi">{{ locale === 'fr' ? 'Demander à l’IA' : 'Ask AI' }}</button>
-            <NuxtLink :to="`${base}/audit`" class="nh-audit">{{ meta.auditCta }}</NuxtLink>
+            <NuxtLink :to="`${base}/audit`" class="btn btn-ghost nh-audit">{{ meta.auditCta }}</NuxtLink>
           </div>
           <p class="nh-availability nh-reveal mono">{{ meta.availability }}</p>
         </div>
@@ -145,7 +152,11 @@
                 class="nh-lb-close"
                 :aria-label="locale === 'fr' ? 'Fermer' : 'Close'"
                 @click="closeWork"
-              >×</button>
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -225,16 +236,20 @@
             <button
               type="button"
               class="nh-lb-close"
-              aria-label="Close"
+              :aria-label="locale === 'fr' ? 'Fermer' : 'Close'"
               @click="focusedTile = null"
-            >×</button>
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
           </figcaption>
         </figure>
       </div>
       </Transition>
     </main>
 
-    <SiteDock :locale="locale" active-tab="home" :intro="dockIntro" />
+    <SiteDock :locale="locale" active-tab="home" :intro="dockIntro" :inert="Boolean(activeStudy || focusedTile)" />
   </div>
 </template>
 
@@ -250,7 +265,7 @@ import {
   INTRO_TIMING,
   REVEAL_SELECTORS,
 } from '~/utils/introTimeline.mjs'
-import { bindPointerSpotlight, pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
+import { pauseSmoothScroll, prefersReducedMotion, resumeSmoothScroll, scrollToTarget } from '~/utils/motion'
 import { mountReveals } from '~/utils/reveal'
 import { morphTextScramble, playTextScramble } from '~/utils/textScramble'
 import { copyText } from '~/utils/clipboard.mjs'
@@ -327,8 +342,8 @@ function onIntroRevealed() {
         introAnimations.push(
           target.animate(
             [
-              { opacity: 0, transform: 'translateY(12px)', filter: 'blur(6px)' },
-              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'translate3d(0, 12px, 0)' },
+              { opacity: 1, transform: 'none' },
             ],
             {
               duration: INTRO_TIMING.revealDurationMs,
@@ -500,6 +515,16 @@ function onKey(e: KeyboardEvent) {
     }
     return
   }
+  if (activeStudy.value && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const target = e.target as HTMLElement | null
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+    const neighbor = e.key === 'ArrowLeft' ? prevStudy.value : nextStudy.value
+    if (neighbor) {
+      e.preventDefault()
+      openWork(neighbor.slug)
+    }
+    return
+  }
   if (e.key === 'Escape') {
     if (focusedTile.value) focusedTile.value = null
     if (activeStudy.value) closeWork()
@@ -546,14 +571,14 @@ onMounted(() => {
     const updateScrollDepth = () => {
       scrollRaf = 0
       if (!heroVisible && window.scrollY > heroEl.offsetHeight) {
-        copyY.value = -26
-        copyOp.value = 0.35
+        copyY.value = -14
+        copyOp.value = 0.72
         return
       }
       const h = heroEl.offsetHeight || 1
       const p = Math.min(1, Math.max(0, window.scrollY / h))
-      copyY.value = -26 * p
-      copyOp.value = 1 - 0.65 * p
+      copyY.value = -14 * p
+      copyOp.value = 1 - 0.28 * p
     }
     const onScroll = () => {
       if (heroVisible && !scrollRaf) {
@@ -638,14 +663,6 @@ onMounted(() => {
     }
   }
 
-  // 4. Subtle phosphor cursor spotlight on project showcase cards
-  cleanups.push(
-    bindPointerSpotlight(
-      root,
-      '.nh-mosaic-cell > .image-card',
-    ),
-  )
-
   cleanupHomeEffects = () => {
     for (const fn of cleanups) fn()
   }
@@ -679,12 +696,12 @@ onBeforeUnmount(() => {
 .nh-stage { position: absolute; inset: 0; pointer-events: none; }
 .nh-coords { position: absolute; right: 16px; bottom: 12px; left: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; font-size: 11px; letter-spacing: 0.08em; }
 .nh-identity { margin: 0; font-weight: inherit; }
-.nh-name { display: block; min-height: 1.04em; font-family: var(--font-display); font-size: clamp(42px, 6.5vw, 76px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: var(--color-text-primary); }
+.nh-name { display: block; min-height: 1.04em; font-family: var(--font-display); font-size: clamp(34px, 6.5vw, 76px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: var(--color-text-primary); }
+.nh-name-btn { appearance: none; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: left; cursor: pointer; }
 .nh-founder { margin: 12px 0 0; color: var(--color-text-primary); }
 .nh-founder a { color: var(--color-accent); text-underline-offset: 4px; }
 .nh-intro { max-width: 52ch; margin: 16px 0 0; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
 .nh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
-.nh-audit { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; text-underline-offset: 4px; }
 .nh-availability { margin: 24px 0 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .nh-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .nh-tile { grid-column: span 4; min-width: 0; padding: 24px; }
@@ -707,7 +724,10 @@ onBeforeUnmount(() => {
 .nh-mosaic-cell { break-inside: avoid; margin-bottom: 16px; }
 .nh-mosaic-cell.is-pending-reveal { opacity: 0; transform: translateY(12px); }
 .nh-mosaic-cell.is-revealed { transition: opacity var(--duration-enter) var(--ease-out), transform var(--duration-enter) var(--ease-out); }
-.image-card { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-card); cursor: zoom-in; transition: transform var(--duration-press) var(--ease-out); }
+.image-card { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); cursor: zoom-in; transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .image-card:hover { border-color: var(--color-phosphor-50); box-shadow: 0 0 28px var(--color-phosphor-16); }
+}
 .image-card:active { transform: scale(var(--scale-press)); }
 .image-card img { display: block; width: 100%; height: auto; background: var(--color-border-glass-faint); }
 .nh-caption { display: block; padding: 12px 14px; overflow: hidden; color: var(--color-text-muted); font-size: 14px; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
@@ -715,11 +735,10 @@ onBeforeUnmount(() => {
   .nh-gallery { columns: 1; }
 }
 .nh-mosaic-cell > button.image-card:focus-visible,
+.nh-name-btn:focus-visible,
 .nh-cta:focus-visible,
 .nh-ask:focus-visible,
-.nh-client:focus-visible,
-.nh-lb-close:focus-visible,
-.nh-lb-ext:focus-visible {
+.nh-lb-close:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
@@ -732,29 +751,23 @@ onBeforeUnmount(() => {
   }
   .nh-mosaic-cell,
   .nh-cta,
-  .nh-cta-icon,
-  .nh-secondary,
-  .image-card,
-  .image-card::after,
-  .image-card-img,
-  .site-testimonial,
-  .site-testimonial::after,
-  .site-testimonial-bg,
-  .entry,
-  .entry::after,
-  .entry-kind,
-  .media-hover-stack,
-  .media-hover-links {
-    transition: border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.2s ease-out !important;
-    transform: none !important;
+  .image-card {
+    transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+    transform: none;
+  }
+  .image-card:active,
+  .nh-lb-close:active,
+  .nh-lb-visit:active,
+  .nh-lb-nav-btn:active {
+    transform: none;
   }
   .nh-mosaic-cell.is-pending-reveal {
-    opacity: 1 !important;
+    opacity: 1;
   }
 }
 /* CASE STUDY MODAL & LIGHTBOX */
 .nh-lb {
-  z-index: 60;
+  z-index: var(--z-modal);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   background: var(--color-backdrop-modal);
@@ -808,7 +821,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  box-shadow: 0 28px 72px var(--color-shadow-modal), inset 0 1px 0 rgba(120, 190, 255, 0.08);
+  box-shadow: 0 28px 72px var(--color-shadow-modal), inset 0 1px 0 rgb(var(--phosphor) / 0.08);
 }
 .nh-lb-head {
   display: flex;
@@ -846,17 +859,22 @@ onBeforeUnmount(() => {
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--color-phosphor-30);
-  background: rgba(96, 170, 255, 0.07);
+  background: rgb(var(--phosphor) / 0.08);
   color: var(--color-accent);
   font-family: var(--font-geist-mono);
   font-size: 11.5px;
   text-decoration: none;
-  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, color 0.2s ease-out;
+  transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
-.nh-lb-visit:hover {
-  border-color: var(--color-phosphor-50);
-  background: rgba(96, 170, 255, 0.14);
-  color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .nh-lb-visit:hover {
+    border-color: var(--color-phosphor-50);
+    background: var(--color-phosphor-16);
+    color: var(--color-text-primary);
+  }
+}
+.nh-lb-visit:active {
+  transform: scale(var(--scale-press));
 }
 .nh-lb-visit:focus-visible,
 .nh-lb-close:focus-visible,
@@ -865,17 +883,18 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 .nh-lb-close {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--color-border-glass-strong);
   background: var(--color-surface-close);
   color: var(--color-text-primary);
-  font-size: 20px;
-  line-height: 1;
   cursor: pointer;
-  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, transform 0.22s var(--ease-smooth-out);
+  transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .nh-lb-close:hover {
@@ -885,15 +904,15 @@ onBeforeUnmount(() => {
   }
 }
 .nh-lb-close:active {
-  transform: scale(0.95);
+  transform: scale(var(--scale-press));
 }
 .nh-lb-preview {
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--color-border-glass);
-  background: #0d0e11;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px var(--color-shadow-panel);
 }
 .nh-lb-media {
   width: 100%;
@@ -911,8 +930,8 @@ onBeforeUnmount(() => {
   max-width: 100%;
   max-height: 80vh;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 7.434px;
-  box-shadow: 0 28px 72px var(--color-shadow-modal), 0 8px 24px rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 28px 72px var(--color-shadow-modal), 0 8px 24px var(--color-shadow-panel);
   display: block;
 }
 .nh-lb-legend {
@@ -940,9 +959,9 @@ onBeforeUnmount(() => {
 }
 .nh-lb-col {
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-soft);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-border-glass-subtle);
 }
 .nh-lb-col h3 {
   margin: 0 0 10px;
@@ -969,7 +988,7 @@ onBeforeUnmount(() => {
 }
 .nh-lb-nav-btn {
   appearance: none;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-border-glass-subtle);
   border: 1px solid var(--color-border-subtle);
   border-radius: 10px;
   padding: 11px 14px;
@@ -981,15 +1000,20 @@ onBeforeUnmount(() => {
   cursor: pointer;
   color: inherit;
   text-align: left;
-  transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
+  transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 .nh-lb-nav-btn.is-next {
   align-items: flex-end;
   text-align: right;
 }
-.nh-lb-nav-btn:hover {
-  border-color: var(--color-phosphor-30);
-  background: rgba(96, 170, 255, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  .nh-lb-nav-btn:hover {
+    border-color: var(--color-phosphor-30);
+    background: rgb(var(--phosphor) / 0.06);
+  }
+}
+.nh-lb-nav-btn:active {
+  transform: scale(var(--scale-press));
 }
 .nh-lb-nav-dir {
   font-size: 13px;
@@ -1027,8 +1051,4 @@ onBeforeUnmount(() => {
 /* Field notes (shared component) inside its tile. */
 .nh-tile :deep(.wi-row) { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; }
 .nh-tile :deep(.wi-title) { font-size: 17px; }
-.image-card { border-radius: var(--radius); transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out); }
-@media (hover: hover) and (pointer: fine) {
-  .image-card:hover { border-color: var(--color-phosphor-50); box-shadow: 0 0 28px var(--color-phosphor-16); }
-}
 </style>
