@@ -6,7 +6,12 @@
         <p class="eyebrow">{{ copy.eyebrow }} · {{ locale === 'fr' ? 'Audit gratuit' : 'Free audit' }}</p>
         <h1 id="faf-heading" class="faf-heading">{{ copy.heading }}</h1>
         <p class="faf-subtext">{{ copy.subtext }}</p>
-        <p class="faf-badge"><span aria-hidden="true">⚡</span> {{ copy.helper }}</p>
+        <p class="faf-badge">
+          <svg class="faf-badge-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M9.2 1.8L3.6 9h4.2l-1 5.2L12.4 7H8.2l1-5.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+          <span>{{ copy.helper }}</span>
+        </p>
         <h2 class="faf-details-title">{{ locale === 'fr' ? 'Coordonnées' : 'Contact details' }}</h2>
         <ul class="faf-details">
           <li><span>Email</span><a :href="`mailto:${contact.emailValue}`">{{ contact.emailValue }}</a></li>
@@ -25,16 +30,20 @@
           <p class="faf-success-desc">{{ copy.successDesc }}</p>
 
           <div class="faf-success-actions">
-            <a v-if="mailtoFallbackHref" :href="mailtoFallbackHref" class="btn btn-primary">
-              {{ copy.openEmail }}
-            </a>
             <button type="button" class="btn" @click="resetForm">
               {{ copy.reset }}
             </button>
           </div>
         </div>
 
-        <form v-else class="faf-form" novalidate @submit.prevent="handleSubmit">
+        <form
+          v-else
+          class="faf-form"
+          :class="{ 't-shake': isShaking }"
+          novalidate
+          @submit.prevent="handleSubmit"
+          @animationend="isShaking = false"
+        >
           <h2 class="faf-card-title">{{ locale === 'fr' ? 'Demander un audit gratuit' : 'Request a free audit' }}</h2>
           <input
             v-model="botcheck"
@@ -65,7 +74,7 @@
               required
               @blur="onBlur('name')"
             />
-            <p v-if="visibleErrors.name" :id="`${uid}-name-err`" class="faf-error" role="alert">
+            <p v-if="visibleErrors.name" :id="`${uid}-name-err`" class="faf-error t-reveal" role="alert">
               {{ visibleErrors.name }}
             </p>
           </div>
@@ -89,7 +98,7 @@
               required
               @blur="onBlur('email')"
             />
-            <p v-if="visibleErrors.email" :id="`${uid}-email-err`" class="faf-error" role="alert">
+            <p v-if="visibleErrors.email" :id="`${uid}-email-err`" class="faf-error t-reveal" role="alert">
               {{ visibleErrors.email }}
             </p>
           </div>
@@ -111,7 +120,7 @@
               :aria-describedby="visibleErrors.url ? `${uid}-url-err` : undefined"
               @blur="onUrlBlur"
             />
-            <p v-if="visibleErrors.url" :id="`${uid}-url-err`" class="faf-error" role="alert">
+            <p v-if="visibleErrors.url" :id="`${uid}-url-err`" class="faf-error t-reveal" role="alert">
               {{ visibleErrors.url }}
             </p>
           </div>
@@ -135,21 +144,42 @@
               required
               @blur="onBlur('message')"
             />
-            <p v-if="visibleErrors.message" :id="`${uid}-message-err`" class="faf-error" role="alert">
+            <p v-if="visibleErrors.message" :id="`${uid}-message-err`" class="faf-error t-reveal" role="alert">
               {{ visibleErrors.message }}
             </p>
           </div>
 
-          <p v-if="submitError" class="faf-error faf-submit-error" role="alert">
-            {{ submitError }}
-            <a :href="errorMailtoHref" class="faf-error-link">{{ props.recipient }}</a>.
-          </p>
+          <div v-if="submitError" class="faf-submit-error t-reveal" role="alert">
+            <p class="faf-error">
+              {{ submitError }}
+              <a :href="errorMailtoHref" class="faf-error-link">{{ props.recipient }}</a>.
+            </p>
+            <div class="faf-error-actions">
+              <button type="button" class="btn btn-sm btn-ghost faf-copy-draft" @click="copyDraft">
+                <Transition name="t-copy-swap" mode="out-in">
+                  <svg v-if="draftCopied" key="check" width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <svg v-else key="copy" width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.3" />
+                    <path d="M9.5 4.5V3.4C9.5 2.63 8.87 2 8.1 2H3.4C2.63 2 2 2.63 2 3.4V8.1C2 8.87 2.63 9.5 3.4 9.5H4.5" stroke="currentColor" stroke-width="1.3" />
+                  </svg>
+                </Transition>
+                <span>{{ draftCopied ? copy.draftCopied : copy.copyDraft }}</span>
+              </button>
+              <span v-if="draftCopyFailed" class="faf-error-note">{{ copy.draftCopyFailed }}</span>
+            </div>
+          </div>
 
           <div class="faf-actions">
             <button type="submit" class="btn btn-primary faf-send" :disabled="isSubmitting">
-              {{ isSubmitting ? copy.submitting : copy.submit }} <span aria-hidden="true">→</span>
+              <svg v-if="isSubmitting" class="t-spin" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" />
+                <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>{{ isSubmitting ? copy.submitting : copy.submit }}</span>
+              <span v-if="!isSubmitting" aria-hidden="true">→</span>
             </button>
-            
           </div>
         </form>
       </div>
@@ -158,11 +188,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, useId } from 'vue'
 import { AUDIT_RECIPIENT } from '~/data/audit'
 import { DOCK_META } from '~/data/dock'
 import type { Locale } from '~/data/types'
 import { createAuditEmailHref } from '~/utils/auditEmail.mjs'
+import { copyText } from '~/utils/clipboard.mjs'
 
 export interface ConnectFormPayload {
   name: string
@@ -207,7 +238,6 @@ const copy = computed(() => {
       helper: 'Réponse directe sous 24 heures. Aucun spam.',
       successTitle: 'Message envoyé',
       successDesc: 'Message envoyé. Je vous répondrai très bientôt.',
-      openEmail: 'Ouvrir dans la messagerie',
       reset: 'Envoyer un autre message',
       errName: 'Veuillez indiquer votre nom.',
       errEmailRequired: 'Veuillez indiquer votre adresse email.',
@@ -215,6 +245,9 @@ const copy = computed(() => {
       errMessage: 'Veuillez saisir un court message.',
       errUrlInvalid: 'Veuillez saisir une URL valide (ex. https://yourapp.com).',
       errSubmit: 'Une erreur est survenue lors de l’envoi. Veuillez réessayer ou écrire à ',
+      copyDraft: 'Copier le brouillon',
+      draftCopied: 'Brouillon copié',
+      draftCopyFailed: 'Impossible d’accéder au presse-papiers.',
     }
   }
 
@@ -236,7 +269,6 @@ const copy = computed(() => {
     helper: 'Direct reply within 24 hours. No spam.',
     successTitle: 'Message sent',
     successDesc: 'Message sent. I’ll get back to you soon.',
-    openEmail: 'Open in email app',
     reset: 'Send another message',
     errName: 'Please enter your name.',
     errEmailRequired: 'Please enter your email address.',
@@ -244,6 +276,9 @@ const copy = computed(() => {
     errMessage: 'Please enter a short message.',
     errUrlInvalid: 'Please enter a valid URL (e.g. https://yourapp.com).',
     errSubmit: 'Something went wrong while submitting. Please try again or email ',
+    copyDraft: 'Copy draft',
+    draftCopied: 'Draft copied',
+    draftCopyFailed: 'Could not access clipboard.',
   }
 })
 
@@ -263,11 +298,17 @@ const touched = reactive({
 
 const botcheck = ref(false)
 const submitAttempted = ref(false)
+const isShaking = ref(false)
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
 const submitError = ref('')
 const errorMailtoHref = ref(`mailto:${AUDIT_RECIPIENT}`)
-const mailtoFallbackHref = ref('')
+const errorDraftText = ref('')
+const draftCopied = ref(false)
+const draftCopyFailed = ref(false)
+
+let shakeTimer: ReturnType<typeof setTimeout> | null = null
+let draftCopyTimer: ReturnType<typeof setTimeout> | null = null
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -345,12 +386,22 @@ function clearFormFields() {
 async function handleSubmit() {
   submitAttempted.value = true
   submitError.value = ''
+  draftCopied.value = false
+  draftCopyFailed.value = false
 
   if (form.url.trim()) {
     form.url = normalizeUrl(form.url)
   }
 
   if (errors.value.name || errors.value.email || errors.value.message || errors.value.url) {
+    isShaking.value = false
+    await nextTick()
+    isShaking.value = true
+    if (shakeTimer) clearTimeout(shakeTimer)
+    shakeTimer = setTimeout(() => {
+      isShaking.value = false
+      shakeTimer = null
+    }, 420)
     return
   }
 
@@ -375,7 +426,6 @@ async function handleSubmit() {
   try {
     if (props.onSubmit) {
       await props.onSubmit(payload)
-      mailtoFallbackHref.value = ''
     } else {
       const accessKey = import.meta.env.VITE_WEB3FORMS_KEY
       if (!accessKey) {
@@ -409,13 +459,13 @@ async function handleSubmit() {
       if (!response.ok || data?.success !== true) {
         throw new Error(data?.message || 'Web3Forms submission failed')
       }
-
-      mailtoFallbackHref.value = ''
     }
 
     clearFormFields()
+    errorDraftText.value = ''
     isSubmitted.value = true
   } catch {
+    errorDraftText.value = `${subject}\n\n${fallbackBody}`
     errorMailtoHref.value =
       createAuditEmailHref(props.recipient, subject, fallbackBody) || `mailto:${props.recipient}`
     submitError.value = copy.value.errSubmit
@@ -424,47 +474,269 @@ async function handleSubmit() {
   }
 }
 
+async function copyDraft() {
+  if (!errorDraftText.value) return
+  if (draftCopyTimer) {
+    clearTimeout(draftCopyTimer)
+    draftCopyTimer = null
+  }
+  draftCopyFailed.value = false
+  draftCopied.value = await copyText(navigator.clipboard, errorDraftText.value)
+  draftCopyFailed.value = !draftCopied.value
+  if (draftCopied.value) {
+    draftCopyTimer = setTimeout(() => {
+      draftCopied.value = false
+      draftCopyTimer = null
+    }, 1800)
+  }
+}
+
 function resetForm() {
   clearFormFields()
   isSubmitted.value = false
   submitError.value = ''
+  errorDraftText.value = ''
+  draftCopied.value = false
+  draftCopyFailed.value = false
   errorMailtoHref.value = `mailto:${props.recipient}`
-  mailtoFallbackHref.value = ''
 }
+
+onBeforeUnmount(() => {
+  if (shakeTimer) clearTimeout(shakeTimer)
+  if (draftCopyTimer) clearTimeout(draftCopyTimer)
+})
 </script>
 
 <style scoped>
-.faf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; padding-top: clamp(40px, 8vw, 88px); align-items: start; }
-.faf-heading { margin: 0; font-family: var(--font-display); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.03em; }
-.faf-subtext { margin: 20px 0 0; font-size: 17px; line-height: 1.65; }
-.faf-card { min-width: 0; padding: clamp(20px, 4vw, 32px); border: var(--hairline); border-top: 2px solid var(--color-accent); border-radius: var(--radius); background: var(--color-surface-card); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -8px 32px var(--color-phosphor-16); }
-.faf-form { display: flex; flex-direction: column; gap: 16px; }
-.faf-botcheck { position: absolute; left: -9999px; }
-.faf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.faf-label { display: flex; justify-content: space-between; gap: 8px; color: var(--color-text-secondary); font-size: 13px; }
-.faf-req { color: var(--color-accent); margin-right: auto; }
-.faf-optional { color: var(--color-text-muted); }
-.faf-input, .faf-textarea, .faf-select { width: 100%; min-height: 44px; padding: 10px 14px; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-input); color: var(--color-text-primary); font: inherit; font-size: 16px; }
-.faf-textarea { min-height: 112px; resize: vertical; }
-.faf-input:focus-visible, .faf-textarea:focus-visible, .faf-select:focus-visible { outline-offset: 0; }
-.is-invalid { border-color: var(--color-status-error); }
-.faf-error { margin: 0; color: var(--color-status-error); font-size: 13px; }
-.faf-send { width: 100%; gap: 8px; }
-.faf-card-title { margin: 0; font-size: 20px; }
-.faf-badge { display: inline-flex; gap: 8px; margin: 24px 0 0; padding: 8px 16px; border: 1px solid var(--color-phosphor-50); border-radius: 999px; background: var(--color-phosphor-16); color: var(--color-text-primary); font-size: 13px; }
-.faf-details-title { margin: 32px 0 8px; font: 12px var(--font-geist-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
-.faf-details { margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.faf-details li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 32px; color: var(--color-text-primary); }
-.faf-details span { color: var(--color-text-muted); }
-.faf-details a { text-underline-offset: 3px; }
-.faf-actions { display: flex; flex-direction: column; gap: 10px; }
-.faf-helper { margin: 0; color: var(--color-text-muted); font-size: 13px; }
-.faf-error-link { color: inherit; }
-.faf-success { text-align: center; }
-.faf-success-icon { font-size: 28px; color: var(--color-status-success); }
-.faf-success-desc { overflow-wrap: anywhere; }
-.faf-success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.faf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 48px;
+  padding-top: clamp(40px, 8vw, 88px);
+  align-items: start;
+}
+
+.faf-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.faf-subtext {
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.faf-card {
+  min-width: 0;
+  padding: clamp(20px, 4vw, 32px);
+  border: var(--hairline);
+  border-top: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface-card);
+  box-shadow: var(--bevel), 0 -8px 32px var(--color-phosphor-16);
+}
+
+.faf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.faf-botcheck {
+  position: absolute;
+  left: -9999px;
+}
+
+.faf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.faf-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.faf-req {
+  color: var(--color-accent);
+  margin-right: auto;
+}
+
+.faf-input,
+.faf-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-input);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color var(--duration-quick) var(--ease-out);
+}
+
+.faf-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.faf-input:focus-visible,
+.faf-textarea:focus-visible {
+  outline-offset: 0;
+}
+
+.is-invalid {
+  border-color: var(--color-status-error);
+}
+
+.faf-error {
+  margin: 0;
+  color: var(--color-status-error);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.faf-submit-error {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-status-error-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-status-error-bg);
+}
+
+.faf-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.faf-error-note {
+  color: var(--color-status-error);
+  font-size: 12px;
+}
+
+.faf-send {
+  width: 100%;
+  gap: 8px;
+}
+
+.faf-card-title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.faf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 8px 16px;
+  border: 1px solid var(--color-phosphor-50);
+  border-radius: 999px;
+  background: var(--color-phosphor-16);
+  color: var(--color-text-primary);
+  font-size: 13px;
+}
+
+.faf-badge-icon {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.faf-details-title {
+  margin: 32px 0 8px;
+  font: 12px var(--font-geist-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.faf-details {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.faf-details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  color: var(--color-text-primary);
+}
+
+.faf-details span {
+  color: var(--color-text-muted);
+}
+
+.faf-details a {
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 3px;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faf-details a:hover {
+    color: var(--color-accent);
+  }
+}
+
+.faf-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faf-error-link {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.faf-success {
+  text-align: center;
+}
+
+.faf-success-icon {
+  font-size: 28px;
+  color: var(--color-status-success);
+}
+
+.faf-success-desc {
+  overflow-wrap: anywhere;
+}
+
+.faf-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (max-width: 860px), (pointer: coarse) {
+  .faf-details a {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 860px) {
-  .faf-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .faf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
 }
 </style>

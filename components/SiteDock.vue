@@ -13,7 +13,17 @@
       @submit.prevent="submitQuestion"
     >
       <div ref="chatRef" class="sd-chat" data-lenis-prevent aria-live="polite" :aria-busy="isThinking">
-        <div class="sd-chat-tag">{{ meta.assistantLabel }}</div>
+        <div class="sd-chat-head">
+          <div class="sd-chat-tag">{{ meta.assistantLabel }}</div>
+          <button
+            v-if="messages.length > 0 && !isThinking"
+            type="button"
+            class="sd-clear"
+            @click="clearChat"
+          >
+            {{ locale === 'fr' ? 'Effacer' : 'Clear' }}
+          </button>
+        </div>
         <p class="sd-turn is-assistant">
           {{ meta.askGreeting }}
         </p>
@@ -33,7 +43,8 @@
         <template v-for="(msg, idx) in messages" :key="idx">
           <div
             class="sd-turn"
-            :class="msg.role === 'user' ? 'is-user' : 'is-assistant'"
+            :class="[msg.role === 'user' ? 'is-user' : 'is-assistant', { 'is-error': msg.isError }]"
+            :role="msg.isError ? 'alert' : undefined"
           >
             <div v-if="msg.role === 'user'">{{ msg.text }}</div>
             <div v-else class="sd-answer">
@@ -70,8 +81,8 @@
         <button
           type="button"
           class="sd-round"
-          aria-label="Close"
-          @click="closeAsk"
+          :aria-label="locale === 'fr' ? 'Fermer' : 'Close'"
+          @click="closeAsk(true)"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
@@ -94,7 +105,7 @@
         <button
           type="submit"
           class="sd-round sd-send"
-          aria-label="Send"
+          :aria-label="locale === 'fr' ? 'Envoyer' : 'Send'"
           :disabled="!draft.trim() || isThinking"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -107,6 +118,7 @@
     <!-- Main Dock Row -->
     <div v-else key="row" class="sd-row">
       <button
+        ref="askBtnRef"
         type="button"
         class="sd-shell sd-ask"
         :aria-label="meta.ask"
@@ -114,10 +126,6 @@
         @click="openAsk"
         @pointermove="onAskPointerMove"
       >
-        <span
-          class="sd-ask-halo"
-          aria-hidden="true"
-        />
         <span class="sd-ask-inner">
           <svg
             class="sd-ask-icon"
@@ -131,8 +139,8 @@
               d="M8 2C4.686 2 2 4.686 2 8V13.2C2 13.75 2.62 14.08 3.08 13.77L4.8 12.6L6.3 13.73C6.71 14.04 7.29 14.04 7.7 13.73L8 13.5L8.3 13.73C8.71 14.04 9.29 14.04 9.7 13.73L11.2 12.6L12.92 13.77C13.38 14.08 14 13.75 14 13.2V8C14 4.686 11.314 2 8 2Z"
               fill="currentColor"
             />
-            <rect x="5.5" y="6.5" width="1.6" height="2.4" rx="0.8" fill="#141416" />
-            <rect x="8.9" y="6.5" width="1.6" height="2.4" rx="0.8" fill="#141416" />
+            <rect x="5.5" y="6.5" width="1.6" height="2.4" rx="0.8" fill="var(--color-surface-dock-bottom)" />
+            <rect x="8.9" y="6.5" width="1.6" height="2.4" rx="0.8" fill="var(--color-surface-dock-bottom)" />
           </svg>
           {{ meta.ask }}
         </span>
@@ -145,6 +153,7 @@
       >
         <div
           id="sd-contact"
+          ref="contactDrawerRef"
           class="sd-drawer"
           :inert="!contactOpen"
         >
@@ -162,7 +171,16 @@
                     :class="{ 'is-done': copied }"
                     @click="copyEmail"
                   >
-                    {{ copied ? meta.copied : meta.copy }}
+                    <Transition name="t-copy-swap" mode="out-in">
+                      <svg v-if="copied" key="check" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <svg v-else key="copy" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.3" />
+                        <path d="M9.5 4.5V3.4C9.5 2.63 8.87 2 8.1 2H3.4C2.63 2 2 2.63 2 3.4V8.1C2 8.87 2.63 9.5 3.4 9.5H4.5" stroke="currentColor" stroke-width="1.3" />
+                      </svg>
+                    </Transition>
+                    <span>{{ copied ? meta.copied : meta.copy }}</span>
                   </button>
                   <span v-if="copyFailed" class="sd-copy-error" role="status">{{ meta.copyFailed }}</span>
                 </div>
@@ -271,6 +289,7 @@
           </NuxtLink>
 
           <button
+            ref="contactBtnRef"
             type="button"
             class="sd-item is-plain"
             :class="{ 'is-active': contactOpen || activeTab === 'contact' }"
@@ -296,7 +315,11 @@ import { formatAnswer } from '~/utils/format-answer.mjs'
 import { prefersReducedMotion } from '~/utils/motion'
 
 type PillRect = { left: number; width: number }
+type ChatMessage = { role: 'user' | 'assistant'; text: string; isError?: boolean }
+
 let lastPillRect: PillRect | null = null
+let pillSyncSeq = 0
+let copyTimer: ReturnType<typeof setTimeout> | null = null
 
 const props = defineProps<{
   locale: Locale
@@ -308,6 +331,9 @@ const meta = computed(() => DOCK_META[props.locale])
 
 const dockRef = ref<HTMLElement | null>(null)
 const barRef = ref<HTMLElement | null>(null)
+const askBtnRef = ref<HTMLButtonElement | null>(null)
+const contactBtnRef = ref<HTMLButtonElement | null>(null)
+const contactDrawerRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
 const chatRef = ref<HTMLElement | null>(null)
 const pillVisible = ref(false)
@@ -322,7 +348,7 @@ const isThinking = ref(false)
 const mx = ref(40)
 const my = ref(22)
 
-const messages = ref<Array<{ role: 'user' | 'assistant'; text: string }>>([])
+const messages = ref<ChatMessage[]>([])
 
 function onAskPointerMove(e: PointerEvent) {
   const el = e.currentTarget as HTMLElement | null
@@ -332,27 +358,34 @@ function onAskPointerMove(e: PointerEvent) {
   my.value = e.clientY - rect.top
 }
 
+let pendingAskFocusReturn = false
+
 function openAsk() {
   contactOpen.value = false
+  pendingAskFocusReturn = false
   askOpen.value = true
 }
 
-// Focus the field as soon as the panel is inserted, and place the pill once the
-// row is back (the row is only mounted after the panel has left).
 function onSwapEnter() {
-  if (!askOpen.value) return
-  void nextTick(() => {
-    inputRef.value?.focus({ preventScroll: true })
-    if (pendingQuestion) {
-      draft.value = pendingQuestion
-      pendingQuestion = ''
-      void submitQuestion()
-    }
-  })
+  if (askOpen.value) {
+    void nextTick(() => {
+      inputRef.value?.focus({ preventScroll: true })
+      if (pendingQuestion) {
+        draft.value = pendingQuestion
+        pendingQuestion = ''
+        void submitQuestion()
+      }
+    })
+    return
+  }
+  if (pendingAskFocusReturn) {
+    pendingAskFocusReturn = false
+    void nextTick(() => {
+      askBtnRef.value?.focus({ preventScroll: true })
+    })
+  }
 }
 
-// Other parts of the page can open the chat with a question:
-// window.dispatchEvent(new CustomEvent('portfolio:ask', { detail: { question } })).
 let pendingQuestion = ''
 
 function onAskRequest(e: Event) {
@@ -372,51 +405,33 @@ function onSwapAfterEnter() {
   if (!askOpen.value) void syncPill(false)
 }
 
-function closeAsk() {
+function closeAsk(restoreFocus = true) {
+  if (!askOpen.value) return
+  pendingAskFocusReturn = restoreFocus
   askOpen.value = false
+}
+
+function clearChat() {
+  messages.value = []
+  void nextTick(() => {
+    inputRef.value?.focus({ preventScroll: true })
+  })
 }
 
 function askSuggestion(q: string) {
   draft.value = q
-  submitQuestion()
+  void submitQuestion()
 }
 
-// Card resize: the chat grows and shrinks as turns arrive. Height is measured
-// before and after the DOM update and tweened with transform-free CSS height.
-let chatHeightBefore = 0
-let chatResizeTimer: ReturnType<typeof setTimeout> | null = null
-
-function endChatResize(el: HTMLElement) {
-  el.style.height = ''
-  el.classList.remove('is-resizing')
-  if (chatResizeTimer) {
-    clearTimeout(chatResizeTimer)
-    chatResizeTimer = null
-  }
-  el.scrollTo({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-}
-
-watch([() => messages.value.length, isThinking], () => {
-  chatHeightBefore = chatRef.value?.offsetHeight ?? 0
-}, { flush: 'pre' })
-
-watch([() => messages.value.length, isThinking], () => {
-  const el = chatRef.value
-  if (!el) return
-  const from = chatHeightBefore
-  el.style.height = 'auto'
-  const to = el.offsetHeight
-  if (!from || from === to || prefersReducedMotion()) {
-    endChatResize(el)
-    return
-  }
-  el.classList.add('is-resizing')
-  el.style.height = `${from}px`
-  void el.offsetHeight
-  el.style.height = `${to}px`
-  if (chatResizeTimer) clearTimeout(chatResizeTimer)
-  chatResizeTimer = setTimeout(() => endChatResize(el), 260)
-}, { flush: 'post' })
+watch(
+  [() => messages.value.length, isThinking],
+  () => {
+    const el = chatRef.value
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  },
+  { flush: 'post' },
+)
 
 async function submitQuestion() {
   const text = draft.value.trim()
@@ -425,7 +440,7 @@ async function submitQuestion() {
   draft.value = ''
   isThinking.value = true
   try {
-    const history = messages.value.slice(-10)
+    const history = messages.value.filter((msg) => !msg.isError).slice(-10)
     if (history[0]?.role === 'assistant') history.shift()
     const { reply } = await $fetch<{ reply: string }>('/api/chat', {
       method: 'POST',
@@ -438,6 +453,7 @@ async function submitQuestion() {
   } catch (error: any) {
     messages.value.push({
       role: 'assistant',
+      isError: true,
       text: error?.data?.statusMessage || (props.locale === 'fr'
         ? 'Je ne peux pas répondre pour le moment. Réessayez dans un instant.'
         : 'I can’t answer right now. Please try again in a moment.'),
@@ -448,11 +464,19 @@ async function submitQuestion() {
 }
 
 async function copyEmail() {
+  if (copyTimer) {
+    clearTimeout(copyTimer)
+    copyTimer = null
+  }
+  copyFailed.value = false
   copied.value = await copyText(navigator.clipboard, meta.value.emailValue)
   copyFailed.value = !copied.value
-  setTimeout(() => {
-    copied.value = false
-  }, 1800)
+  if (copied.value) {
+    copyTimer = setTimeout(() => {
+      copied.value = false
+      copyTimer = null
+    }, 1800)
+  }
 }
 
 function onDocClick(e: MouseEvent) {
@@ -463,21 +487,39 @@ function onDocClick(e: MouseEvent) {
 }
 
 function onKeyDown(e: KeyboardEvent) {
+  if (dockRef.value?.closest('[inert]')) return
+  const openModal = document.querySelector('[aria-modal="true"]')
+  if (openModal && !dockRef.value?.contains(openModal)) return
+
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
-    if (askOpen.value) closeAsk()
+    if (askOpen.value) closeAsk(true)
     else openAsk()
     return
   }
   if (e.key === 'Escape') {
-    contactOpen.value = false
-    askOpen.value = false
+    if (contactOpen.value) {
+      const hadFocusInside = Boolean(contactDrawerRef.value?.contains(document.activeElement))
+      if (hadFocusInside) {
+        contactBtnRef.value?.focus({ preventScroll: true })
+      }
+      contactOpen.value = false
+      void nextTick(() => {
+        if (hadFocusInside || document.activeElement === contactBtnRef.value) {
+          contactBtnRef.value?.focus({ preventScroll: true })
+        }
+      })
+    }
+    if (askOpen.value) {
+      closeAsk(true)
+    }
   }
 }
 
 async function syncPill(animateFromPrevious: boolean) {
   const bar = barRef.value
   if (!bar) return
+  const seq = ++pillSyncSeq
   const activeEl = (
     contactOpen.value
       ? bar.querySelector<HTMLElement>('.sd-item.is-plain.is-active')
@@ -496,24 +538,29 @@ async function syncPill(animateFromPrevious: boolean) {
   }
   const reduced = prefersReducedMotion()
 
-  if (animateFromPrevious && lastPillRect && !reduced) {
+  if (animateFromPrevious && lastPillRect && !reduced && nextRect.width > 0) {
+    const dx = lastPillRect.left - nextRect.left
+    const sx = lastPillRect.width / nextRect.width
     pillReady.value = false
     pillVisible.value = true
     pillStyle.value = {
-      width: `${lastPillRect.width}px`,
-      transform: `translate3d(${lastPillRect.left}px, 0, 0)`,
+      left: `${nextRect.left}px`,
+      width: `${nextRect.width}px`,
+      transform: `translate3d(${dx}px, 0, 0) scaleX(${sx})`,
     }
     await nextTick()
+    if (seq !== pillSyncSeq) return
     void bar.offsetWidth
     pillReady.value = true
   } else {
+    pillReady.value = false
     pillVisible.value = true
-    pillReady.value = !reduced
   }
 
   pillStyle.value = {
+    left: `${nextRect.left}px`,
     width: `${nextRect.width}px`,
-    transform: `translate3d(${nextRect.left}px, 0, 0)`,
+    transform: 'translate3d(0, 0, 0) scaleX(1)',
   }
   lastPillRect = nextRect
 }
@@ -546,7 +593,10 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (chatResizeTimer) clearTimeout(chatResizeTimer)
+  if (copyTimer) {
+    clearTimeout(copyTimer)
+    copyTimer = null
+  }
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKeyDown)
   window.removeEventListener('portfolio:ask', onAskRequest)
@@ -557,14 +607,13 @@ onBeforeUnmount(() => {
 <style scoped>
 .sd {
   --phosphor: 120 190 255;
-  --morph: cubic-bezier(0.32, 0.72, 0, 1);
-  z-index: 50;
+  z-index: var(--z-dock);
   pointer-events: none;
   display: flex;
   justify-content: center;
   align-items: flex-end;
   padding: 0 12px;
-  transition: transform 0.56s var(--ease-smooth-out), opacity 0.4s ease-out;
+  transition: transform 0.56s var(--ease-smooth-out), opacity 0.4s var(--ease-out);
   position: fixed;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   left: 0;
@@ -573,18 +622,12 @@ onBeforeUnmount(() => {
 
 .sd.is-intro {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translate3d(0, 24px, 0);
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sd.is-intro {
-    transform: none;
-  }
-}
-
 .sd::before {
-  content: '';
+  content: "";
   position: fixed;
   inset: auto 0 0 0;
   height: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -613,22 +656,23 @@ onBeforeUnmount(() => {
 }
 
 .sd-shell {
-  --sd-drop: drop-shadow(0 1px 1px var(--color-shadow-soft)) drop-shadow(0 12px 16px var(--color-shadow));
-  filter: var(--sd-drop);
-  background: linear-gradient(var(--color-surface-dock-top), var(--color-surface-dock-bottom));
-  border: 1px solid var(--color-shadow-deep);
+  background: color-mix(in srgb, var(--color-surface-dock-bottom) 92%, transparent);
+  border: var(--hairline);
   border-radius: 27px;
   padding: 4px;
-  box-shadow: inset 0 1px var(--color-border-glass), inset 0 0 0 1px var(--color-border-glass-subtle);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--bevel), 0 12px 32px var(--color-shadow);
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .sd-shell {
-    background: #141414;
-    border-color: var(--color-border-subtle);
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .sd::before {
-    background: linear-gradient(to top, var(--color-bg) 0%, rgba(11, 11, 11, 0.85) 60%, transparent 100%);
+    background: linear-gradient(to top, var(--color-bg) 0%, color-mix(in srgb, var(--color-surface) 85%, transparent) 60%, transparent 100%);
   }
 }
 
@@ -647,7 +691,7 @@ onBeforeUnmount(() => {
   padding: 0 18px;
   font-size: 13px;
   font-weight: 500;
-  transition: color 0.22s ease-out, border-color 0.22s ease-out, transform 0.24s var(--ease-smooth-out);
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
   display: flex;
   position: relative;
 }
@@ -660,7 +704,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background: radial-gradient(88px circle at var(--sd-mx, 50%) var(--sd-my, 50%), var(--color-phosphor-16), transparent 72%);
-  transition: opacity 0.24s ease-out;
+  transition: opacity var(--duration-enter) var(--ease-out);
 }
 
 .sd-ask::after {
@@ -669,7 +713,7 @@ onBeforeUnmount(() => {
   opacity: 0;
   pointer-events: none;
   border: 1px solid var(--color-phosphor-50);
-  transition: opacity 0.22s ease-out;
+  transition: opacity var(--duration-fast) var(--ease-out);
   position: absolute;
   inset: -1px;
   box-shadow: inset 0 0 0 1px var(--color-phosphor-outline);
@@ -684,32 +728,7 @@ onBeforeUnmount(() => {
 
 .sd-ask-icon {
   opacity: 0.85;
-  transition: transform 0.24s var(--ease-smooth-out), opacity 0.2s ease-out;
-}
-
-.sd-ask-halo {
-  --rim: 14px;
-  border-radius: inherit;
-  filter: none;
-  -webkit-mask: linear-gradient(to right, var(--color-black), transparent var(--rim), transparent calc(100% - var(--rim)), var(--color-black)),
-    linear-gradient(to bottom, var(--color-black), transparent var(--rim), transparent calc(100% - var(--rim)), var(--color-black));
-  mask: linear-gradient(to right, var(--color-black), transparent var(--rim), transparent calc(100% - var(--rim)), var(--color-black)),
-    linear-gradient(to bottom, var(--color-black), transparent var(--rim), transparent calc(100% - var(--rim)), var(--color-black));
-  opacity: 0;
-  background: radial-gradient(circle, var(--color-halo-dot-soft) 0 0.8px, transparent 1px) 0 0 / 3px 3px;
-  transition: opacity 0.24s ease-out;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.sd-ask-halo::after {
-  content: "";
-  -webkit-mask: radial-gradient(60px circle at var(--sd-mx, 50%) var(--sd-my, 50%), var(--color-black), transparent);
-  mask: radial-gradient(60px circle at var(--sd-mx, 50%) var(--sd-my, 50%), var(--color-black), transparent);
-  background: radial-gradient(circle, var(--color-halo-dot) 0 0.8px, transparent 1px) 0 0 / 3px 3px;
-  position: absolute;
-  inset: 0;
+  transition: transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -722,22 +741,20 @@ onBeforeUnmount(() => {
     transform: scale(1.05);
   }
   .sd-ask:hover::before,
-  .sd-ask:hover .sd-ask-halo,
   .sd-ask:hover::after {
     opacity: 1;
   }
 }
 
 .sd-ask:active {
-  transform: scale(0.98);
+  transform: scale(var(--scale-press));
 }
 
 .sd-ask:focus-visible {
-  color: rgb(var(--phosphor));
+  color: var(--color-accent);
 }
 
 .sd-ask:focus-visible::before,
-.sd-ask:focus-visible .sd-ask-halo,
 .sd-ask:focus-visible::after {
   opacity: 1;
 }
@@ -758,6 +775,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 2px;
   display: flex;
+  min-width: 0;
 }
 
 .sd-pill {
@@ -768,6 +786,7 @@ onBeforeUnmount(() => {
   z-index: 0;
   border-radius: 999px;
   pointer-events: none;
+  transform-origin: left center;
   background: linear-gradient(var(--color-surface-raised-top), var(--color-surface-raised-bottom));
   box-shadow: inset 0 1px var(--color-inset-highlight), 0 0 0 1px var(--color-shadow), 0 1px 2px var(--color-shadow-soft);
 }
@@ -777,14 +796,12 @@ onBeforeUnmount(() => {
 }
 
 .sd-pill.is-animated {
-  transition:
-    transform 0.26s var(--ease-smooth-out),
-    width 0.26s var(--ease-smooth-out);
+  transition: transform 0.26s var(--ease-smooth-out);
 }
 
 .sd-drawer {
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.26s var(--ease-smooth-out);
+  transition: grid-template-rows var(--duration-drawer) var(--ease-smooth-out);
   display: grid;
 }
 
@@ -804,9 +821,9 @@ onBeforeUnmount(() => {
   margin: 0 0 4px;
   padding: 4px 0 8px;
   list-style: none;
-  transition: opacity 0.18s var(--ease-out), transform 0.24s var(--ease-smooth-out);
+  transition: opacity 0.18s var(--ease-out), transform var(--duration-enter) var(--ease-smooth-out);
   display: grid;
-  transform: translateY(6px);
+  transform: translate3d(0, 6px, 0);
 }
 
 .sd-nav.is-open .sd-links {
@@ -823,17 +840,17 @@ onBeforeUnmount(() => {
   min-height: 48px;
   padding: 2px 6px 2px 14px;
   text-decoration: none;
-  transition: background 0.15s ease-out;
+  transition: background-color var(--duration-quick) var(--ease-out);
   display: flex;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   a.sd-link:hover {
     background: var(--color-border-glass-faint);
   }
   a.sd-link:hover .sd-link-icon {
     color: var(--color-accent);
-    transform: translate(2px, -2px);
+    transform: translate3d(2px, -2px, 0);
   }
 }
 
@@ -868,7 +885,7 @@ onBeforeUnmount(() => {
   color: var(--color-text-dim);
   flex: none;
   margin-right: 4px;
-  transition: color 0.15s ease-out, transform 0.24s var(--ease-smooth-out);
+  transition: color var(--duration-quick) var(--ease-out), transform var(--duration-enter) var(--ease-smooth-out);
 }
 
 .sd-link.is-audit {
@@ -886,8 +903,7 @@ onBeforeUnmount(() => {
 
 .sd-copy,
 .sd-item.is-active,
-.sd-suggestion,
-.sd-turn.is-user {
+.sd-suggestion {
   background: linear-gradient(var(--color-surface-raised-top), var(--color-surface-raised-bottom));
   box-shadow: inset 0 1px var(--color-inset-highlight), 0 0 0 1px var(--color-shadow), 0 1px 2px var(--color-shadow-soft);
 }
@@ -903,10 +919,11 @@ onBeforeUnmount(() => {
   flex: none;
   justify-content: center;
   align-items: center;
-  padding: 0 8px;
+  gap: 6px;
+  padding: 0 10px;
   font-size: 11px;
   line-height: 1;
-  transition: color 0.15s ease-out;
+  transition: color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
   display: inline-flex;
 }
 
@@ -923,27 +940,26 @@ onBeforeUnmount(() => {
   line-height: 1.3;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   a.sd-link-value:hover {
     text-underline-offset: 3px;
     text-decoration: underline var(--color-highlight-muted);
   }
   .sd-copy:hover {
     color: var(--color-text-primary);
-    border-color: var(--color-phosphor-40);
     transform: translateY(-1px);
   }
 }
 
 .sd-copy:active,
 .sd-suggestion:active,
-.sd-round:not(:disabled):active {
-  transform: scale(0.97);
+.sd-round:not(:disabled):active,
+.sd-clear:active {
+  transform: scale(var(--scale-press));
 }
 
 .sd-copy.is-done {
-  color: rgb(var(--phosphor));
-  filter: none;
+  color: var(--color-accent);
 }
 
 .sd-item {
@@ -964,12 +980,12 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  transition: color 0.2s ease-out, background 0.15s ease-out, transform 0.18s var(--ease-smooth-out);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
   display: flex;
 }
 
 .sd-item:active {
-  transform: scale(0.97);
+  transform: scale(var(--scale-press));
 }
 
 .sd-bar.has-pill .sd-item.is-active {
@@ -981,7 +997,7 @@ onBeforeUnmount(() => {
   padding: 0 16px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .sd-item:not(.is-active):hover {
     color: var(--color-text-secondary);
     background: var(--color-border-glass-faint);
@@ -1002,12 +1018,12 @@ onBeforeUnmount(() => {
   flex: none;
   width: 5px;
   height: 5px;
-  transition: background 0.2s ease-out, transform 0.24s var(--ease-smooth-out);
+  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-enter) var(--ease-smooth-out);
 }
 
 .sd-item.is-active .sd-dot {
   background: var(--color-accent);
-  filter: none;
+  box-shadow: 0 0 8px var(--color-accent);
 }
 
 /* Thinking: two skeleton lines with reserved height, so the answer replaces
@@ -1055,18 +1071,18 @@ onBeforeUnmount(() => {
 
 .sd-swap-enter-from {
   opacity: 0;
-  transform: translateY(12px) scale(var(--scale-enter));
+  transform: translate3d(0, 12px, 0) scale(var(--scale-enter));
 }
 
 .sd-swap-leave-to {
   opacity: 0;
-  transform: translateY(6px) scale(0.98);
+  transform: translate3d(0, 6px, 0) scale(0.98);
 }
 
 @keyframes sd-turn-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -1088,24 +1104,47 @@ onBeforeUnmount(() => {
   scrollbar-width: thin;
   scrollbar-color: var(--color-highlight-soft) transparent;
   border-bottom: 1px solid var(--color-border-faint);
-  gap: 16px;
+  gap: 14px;
   max-height: min(52dvh, 440px);
   margin-bottom: 4px;
   padding: 16px;
   overflow-y: auto;
   overflow-x: hidden;
-  transition: height var(--duration-fast) var(--ease-smooth-out);
   flex-direction: column;
   display: flex;
 }
 
-.sd-chat-tag {
-  color: rgb(var(--phosphor) / 0.75);
-  filter: none;
+.sd-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.sd-chat.is-resizing {
-  overflow-y: hidden;
+.sd-chat-tag {
+  color: rgb(var(--phosphor) / 0.75);
+}
+
+.sd-clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-glass);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-geist-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sd-clear:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-border-hover);
+  }
 }
 
 .sd-suggestions {
@@ -1124,10 +1163,10 @@ onBeforeUnmount(() => {
   padding: 0 12px;
   font-size: 12.5px;
   font-weight: 500;
-  transition: color 0.18s ease-out, border-color 0.2s ease-out, transform 0.22s var(--ease-smooth-out);
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .sd-suggestion:hover {
     color: var(--color-text-primary);
     border-color: var(--color-phosphor-30);
@@ -1143,10 +1182,11 @@ onBeforeUnmount(() => {
   line-height: 1.55;
   min-width: 0;
   overflow-wrap: anywhere;
-  animation: sd-turn-in 0.24s ease-out;
+  animation: sd-turn-in var(--duration-enter) var(--ease-out);
 }
 
 .sd-turn.is-user {
+  background: var(--color-border-glass);
   color: var(--color-text-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1158,6 +1198,14 @@ onBeforeUnmount(() => {
 
 .sd-turn.is-assistant {
   color: var(--color-text-assistant);
+}
+
+.sd-turn.is-error {
+  padding: 10px 12px;
+  border: 1px solid var(--color-status-error-border);
+  border-radius: 14px;
+  background: var(--color-status-error-bg);
+  color: var(--color-status-error);
 }
 
 .sd-answer p {
@@ -1197,7 +1245,7 @@ onBeforeUnmount(() => {
   outline: none;
   flex: 1;
   padding: 0 8px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -1223,16 +1271,11 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   padding: 0;
-  transition: color 0.15s ease-out, background 0.15s ease-out, opacity 0.15s ease-out, transform var(--duration-press) var(--ease-out);
+  transition: color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), opacity var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out);
   display: flex;
 }
 
-.sd-round:not(:disabled):active,
-.sd-suggestion:active {
-  transform: scale(var(--scale-press));
-}
-
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .sd-round:not(:disabled):hover {
     color: var(--color-text-primary);
     background: var(--color-border-inset);
@@ -1240,38 +1283,40 @@ onBeforeUnmount(() => {
 }
 
 .sd-send {
-  color: rgb(var(--phosphor));
-  background: linear-gradient(var(--color-surface-raised-top), var(--color-surface-raised-bottom));
-  box-shadow: inset 0 1px var(--color-inset-highlight), 0 0 0 1px var(--color-shadow);
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+  box-shadow: none;
 }
 
 .sd-send:disabled {
-  color: var(--color-text-placeholder);
+  background: var(--color-border-glass);
+  color: var(--color-text-muted);
   cursor: default;
 }
 
 .sd-ask:focus-visible,
 .sd-copy:focus-visible,
+.sd-clear:focus-visible,
 .sd-item:focus-visible,
 .sd-link-value:focus-visible,
 .sd-link:focus-visible,
 .sd-round:focus-visible,
 .sd-suggestion:focus-visible {
-  outline: 1.5px solid rgb(var(--phosphor));
+  outline: 1.5px solid var(--color-accent);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgb(var(--phosphor) / 0.14);
+  box-shadow: 0 0 0 3px var(--color-phosphor-22);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sd.is-intro {
+    transform: none;
+  }
   .sd-pill {
     transition: none !important;
   }
   .sd-prompt,
   .sd-turn {
     animation: none;
-  }
-  .sd-chat {
-    transition: none;
   }
   .sd-swap-enter-from,
   .sd-swap-leave-to {
@@ -1283,7 +1328,11 @@ onBeforeUnmount(() => {
   .sd-ask-icon,
   .sd-link-icon,
   .sd-dot,
-  .sd-suggestion {
+  .sd-suggestion,
+  .sd-copy,
+  .sd-clear,
+  .sd-item,
+  .sd-round {
     transition: none;
     transform: none !important;
   }
@@ -1299,8 +1348,8 @@ onBeforeUnmount(() => {
   }
   .sd-ask {
     justify-content: center;
-    width: 54px;
-    height: 54px;
+    width: 48px;
+    height: 52px;
     padding: 0;
     font-size: 0;
   }
@@ -1310,13 +1359,14 @@ onBeforeUnmount(() => {
   .sd-bar {
     gap: 0;
   }
-  .sd-item {
-    gap: 5px;
-    font-size: 12.5px;
-    padding: 0 11px 0 9px;
-  }
+  .sd-item,
   .sd-item.is-plain {
-    padding: 0 12px;
+    gap: 0;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .sd-item .sd-dot {
+    display: none;
   }
   .sd-link {
     gap: 8px;
@@ -1328,22 +1378,9 @@ onBeforeUnmount(() => {
   .sd-link-value {
     font-size: 12.5px;
   }
-  .sd-input {
-    font-size: 16px;
-  }
 }
 
 @media (width <= 375px) {
-  .sd-dot {
-    display: none;
-  }
-  .sd-item,
-  .sd-item.is-plain {
-    padding: 0 10px;
-  }
-}
-
-@media (width <= 360px) {
   .sd {
     padding: 0 6px;
   }
@@ -1354,85 +1391,25 @@ onBeforeUnmount(() => {
     padding: 3px;
   }
   .sd-ask {
-    width: 46px;
-    height: 48px;
+    width: 44px;
+    height: 50px;
   }
   .sd-item,
   .sd-item.is-plain {
-    font-size: 11.5px;
+    font-size: 11px;
     padding: 0 8px;
   }
 }
-</style>
 
-<style scoped>
-/* Flat console surfaces: one hairline, no gloss, no halo. */
-.sd-shell {
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  border: var(--hairline);
-  box-shadow: 0 12px 32px var(--color-shadow);
-  filter: none;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.sd-ask-halo {
-  display: none;
-}
-
-.sd-send {
-  background: var(--color-text-primary);
-  color: var(--color-bg);
-  box-shadow: none;
-}
-
-.sd-send:disabled {
-  background: var(--color-border-glass);
-  color: var(--color-text-muted);
-}
-
-.sd-turn.is-user {
-  background: var(--color-border-glass);
-}
-
-.sd-input {
-  font-size: 16px;
-}
-
-@media (width <= 480px) {
-  .sd-item {
-    gap: 0;
-    padding: 0 8px;
-    font-size: 12px;
-  }
-  .sd-item .sd-dot {
-    display: none;
-  }
+@media (width <= 340px) {
   .sd-ask {
-    width: 46px;
+    width: 42px;
+    height: 50px;
+  }
+  .sd-item,
+  .sd-item.is-plain {
+    font-size: 10.5px;
+    padding: 0 6.5px;
   }
 }
-
-@media (prefers-reduced-transparency: reduce) {
-  .sd-shell {
-    background: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-</style>
-
-<style scoped>
-/* Glass shell, phosphor active state. */
-.sd-shell {
-  background: rgba(17, 17, 17, 0.92);
-  border-color: var(--color-border-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  filter: none;
-  box-shadow: 0 12px 32px var(--color-shadow);
-}
-.sd-pill { background: linear-gradient(var(--color-surface-raised-top), var(--color-surface-raised-bottom)); }
-.sd-item.is-active .sd-dot { background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent); }
-.sd-ask:focus-visible { color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-phosphor-22); }
 </style>

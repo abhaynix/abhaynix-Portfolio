@@ -3,19 +3,20 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import SceneFrame from './SceneFrame.vue'
 import type { SceneContext, SceneLabel } from '~/composables/useThreeScene'
 import type { Locale } from '~/data/types'
 import { sceneKit } from '~/utils/sceneKit'
 
 const props = defineProps<{ locale: Locale }>()
-const fr = props.locale === 'fr'
+const fr = computed(() => props.locale === 'fr')
 
-const description = fr
+const description = computed(() => fr.value
   ? 'Réseau 3D illustratif : des fermes voisines reliées à Kopargaon par des trajets partagés.'
-  : 'Illustrative 3D network: nearby farms connected to Kopargaon by shared routes.'
+  : 'Illustrative 3D network: nearby farms connected to Kopargaon by shared routes.')
 
-const labels: SceneLabel[] = [{ text: 'Kopargaon', position: [0, 0.85, 0], tone: 'strong' }]
+const labels = computed<SceneLabel[]>(() => [{ text: 'Kopargaon', position: [0, 0.85, 0], tone: 'strong' }])
 
 function build(ctx: SceneContext) {
   const { THREE, colors } = ctx

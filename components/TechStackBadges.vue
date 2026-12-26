@@ -1,5 +1,9 @@
 <template>
-  <ul class="ts-list" :class="{ 'is-compact': compact }" :aria-label="ariaLabel">
+  <ul
+    class="ts-list"
+    :class="{ 'is-compact': compact, 'is-accent': variant === 'accent' }"
+    :aria-label="ariaLabel"
+  >
     <li
       v-for="tech in stack"
       :key="tech"
@@ -16,10 +20,12 @@ withDefaults(
     stack: string[]
     compact?: boolean
     ariaLabel?: string
+    variant?: 'default' | 'accent'
   }>(),
   {
     compact: false,
     ariaLabel: 'Technology stack',
+    variant: 'default',
   },
 )
 </script>
@@ -58,6 +64,12 @@ withDefaults(
   padding: 3px 8px;
   font-size: 11.5px;
   gap: 5px;
+}
+
+.ts-list.is-accent .ts-badge {
+  border-color: var(--color-border-accent);
+  background: var(--color-phosphor-16);
+  color: var(--color-accent);
 }
 
 </style>

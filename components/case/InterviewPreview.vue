@@ -54,23 +54,31 @@ const t = computed(() => props.locale === 'fr'
 </script>
 
 <style scoped>
-.ip-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--color-border-glass, #ffffff14); background: #151515; }
-.ip-bar i { width: 9px; height: 9px; border-radius: 50%; background: #ffffff2e; }
-.ip-bar span { margin-left: 8px; font: 11px var(--font-geist-mono, monospace); }
+.ip-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: var(--hairline); background: var(--color-surface-raised-bottom); }
+.ip-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-border-glass-mid); }
+.ip-bar span { margin-left: 8px; color: var(--color-text-secondary); font: 11px var(--font-geist-mono); }
 .ip-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; padding: 16px; }
-.ip-card { min-width: 0; padding: 16px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 12px; background: var(--color-surface-card, #ffffff0d); font-size: 12px; }
-.ip-card h3 { margin: 0 0 10px; color: var(--color-text-primary, #fafafa); font-size: 13px; }
-.ip-card p { margin: 0 0 10px; }
-.ip-mono { font: 11px var(--font-geist-mono, monospace); }
+.ip-card { min-width: 0; padding: 16px; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-card); box-shadow: var(--bevel); font-size: 12px; color: var(--color-text-body); }
+.ip-card h3 { margin: 0 0 10px; color: var(--color-text-primary); font-size: 13px; }
+.ip-card p { margin: 0 0 10px; line-height: 1.5; }
+.ip-mono { color: var(--color-text-muted); font: 11px/1.4 var(--font-geist-mono); }
 .ip-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ip-chips li { padding: 2px 9px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 999px; }
-.ip-session { text-align: center; }
-.ip-wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 72px; margin-bottom: 10px; }
-.ip-wave i { flex: 1; max-width: 4px; height: 100%; border-radius: 2px; background: var(--color-accent, #78beff); transform: scaleY(var(--h)); animation: ip-wave 1.3s ease-in-out calc(var(--i) * -0.11s) infinite alternate; }
+.ip-chips li { padding: 2px 9px; border: var(--hairline); border-radius: 999px; background: var(--color-surface-input); color: var(--color-text-soft); font-size: 11px; }
+.ip-session { text-align: center; border-color: var(--color-border-accent); background: linear-gradient(180deg, rgb(var(--phosphor) / 0.06), var(--color-surface-card)); }
+.ip-wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 72px; margin-bottom: 12px; }
+.ip-wave i { flex: 1; max-width: 4px; height: 100%; border-radius: 2px; background: var(--color-accent); transform: scaleY(var(--h)); animation: ip-wave 1.3s ease-in-out calc(var(--i) * -0.11s) infinite alternate; }
 @keyframes ip-wave { from { transform: scaleY(calc(var(--h) * 0.3)); } to { transform: scaleY(var(--h)); } }
-.ip-q b { color: var(--color-accent, #78beff); }
-.ip-scores { margin: 0; padding: 0; list-style: none; }
-.ip-scores li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px solid #ffffff0a; }
-@media (max-width: 800px) { .ip-grid { grid-template-columns: minmax(0, 1fr); } .ip-session { order: -1; } }
-@media (prefers-reduced-motion: reduce) { .ip-wave i { animation: none !important; } }
+.ip-q { color: var(--color-text-primary); }
+.ip-q b { color: var(--color-accent); }
+.ip-scores { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.ip-scores li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--color-border-glass-faint); color: var(--color-text-secondary); }
+.ip-scores li span { color: var(--color-text-muted); }
+@media (max-width: 800px) {
+  .ip-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 10px; }
+  .ip-session { order: -1; }
+  .ip-wave { height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ip-wave i { animation: none; transform: scaleY(var(--h)); }
+}
 </style>

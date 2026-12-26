@@ -29,5 +29,5 @@ defineProps<{
 <style scoped>
 .au-content { position: relative; }
 .au-content > :not(.au-ambient) { position: relative; }
-.au-ambient { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
+.au-ambient { position: absolute; inset-block: 0; inset-inline: 0; width: 100%; overflow: hidden; pointer-events: none; }
 </style>

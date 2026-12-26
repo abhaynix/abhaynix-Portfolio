@@ -25,20 +25,21 @@ export interface StageHandlers {
 export function createStage(
   host: HTMLElement,
   setup: (ctx: StageContext) => StageHandlers,
-  options: { fov?: number; z?: number } = {},
+  options: { fov?: number; z?: number; onFallback?: () => void } = {},
 ): () => void {
   let disposed = false
   let teardown = () => {}
 
   void (async () => {
-    const THREE = await import('three')
-    if (disposed) return
-
+    let THREE: typeof THREE_NS
     let renderer: THREE_NS.WebGLRenderer
     try {
+      THREE = await import('three')
+      if (disposed) return
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' })
     } catch {
-      return // No WebGL: the CSS placeholder stays visible.
+      if (!disposed) options.onFallback?.()
+      return // No WebGL: the CSS placeholder or fallback stays visible.
     }
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches

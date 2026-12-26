@@ -3,25 +3,26 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import SceneFrame from './SceneFrame.vue'
 import type { SceneContext, SceneLabel } from '~/composables/useThreeScene'
 import type { Locale } from '~/data/types'
 import { sceneKit } from '~/utils/sceneKit'
 
 const props = defineProps<{ locale: Locale }>()
-const fr = props.locale === 'fr'
+const fr = computed(() => props.locale === 'fr')
 
-const description = fr
+const description = computed(() => fr.value
   ? 'Schéma 3D : Traefik et Caddy routent le trafic HTTPS vers des conteneurs Docker, avec des certificats Let’s Encrypt et des déploiements GitHub Actions.'
-  : '3D diagram: Traefik and Caddy route HTTPS traffic to Docker containers, with Let’s Encrypt certificates and GitHub Actions deployments.'
+  : '3D diagram: Traefik and Caddy route HTTPS traffic to Docker containers, with Let’s Encrypt certificates and GitHub Actions deployments.')
 
-const labels: SceneLabel[] = [
+const labels = computed<SceneLabel[]>(() => [
   { text: 'TRAEFIK / CADDY', position: [-1.2, -0.85, 0], tone: 'strong' },
-  { text: fr ? 'CONTENEURS' : 'CONTAINERS', position: [1.9, -2.05, 0] },
+  { text: fr.value ? 'CONTENEURS' : 'CONTAINERS', position: [1.9, -2.05, 0] },
   { text: 'TLS', position: [-1.2, 2.35, 0], tone: 'success' },
   { text: 'CI/CD', position: [1.9, 2.55, 0] },
   { text: 'HTTPS', position: [-3.3, -0.65, 0] },
-]
+])
 
 function build(ctx: SceneContext) {
   const { THREE, colors } = ctx

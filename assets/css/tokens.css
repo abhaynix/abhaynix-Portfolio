@@ -137,14 +137,26 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 120ms;
   --duration-press: 140ms;
   --duration-quick: 150ms;
   --duration-fast: 220ms;
   --duration-enter: 240ms;
   --duration-exit: 150ms;
+  --duration-drawer: 260ms;
+  --distance-page: 8px;
   --scale-enter: 0.96;
   --scale-press: 0.97;
   --pulse-dur: 1400ms;
+  --z-header: 40;
+  --z-dock: 50;
+  --z-modal: 60;
+
+  --color-surface-elevated: #141416;
+  --color-status-success-bg: rgb(74 222 128 / 0.1);
+  --color-status-success-border: rgb(74 222 128 / 0.4);
+  --color-status-error-bg: rgb(255 155 155 / 0.1);
+  --color-status-error-border: rgb(255 155 155 / 0.4);
 }
 
 *,
@@ -380,11 +392,11 @@ button {
 @keyframes t-reveal {
   from {
     opacity: 0;
-    filter: blur(2px);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    filter: blur(0);
+    transform: none;
   }
 }
 
@@ -456,7 +468,10 @@ button {
     scroll-behavior: auto !important;
   }
   .t-skel::after,
-  .t-beam::before {
+  .t-beam::before,
+  .t-reveal,
+  .t-shake,
+  .t-spin {
     animation: none !important;
   }
   .t-skel::after {
@@ -464,6 +479,18 @@ button {
   }
   .t-beam::before {
     --t-beam-angle: 140deg;
+  }
+  .t-reveal,
+  .t-shake {
+    opacity: 1;
+    transform: none;
+  }
+  .t-press,
+  .t-collapse {
+    transition: none;
+  }
+  .t-press:active {
+    transform: none;
   }
 }
 

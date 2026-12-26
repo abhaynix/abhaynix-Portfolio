@@ -1,5 +1,11 @@
 <template>
-  <div ref="host" class="og" />
+  <div ref="host" class="og" aria-hidden="true">
+    <div v-if="fallback" class="og-fallback">
+      <span class="og-ring" />
+      <span class="og-core" />
+      <span class="og-marker" />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -8,6 +14,7 @@ import { LAND_DOTS } from '~/utils/globeLand'
 import { createStage } from '~/utils/threeStage'
 
 const host = ref<HTMLElement | null>(null)
+const fallback = ref(false)
 let dispose = () => {}
 
 onMounted(() => {
@@ -80,12 +87,53 @@ onMounted(() => {
         camera.position.z = w / h < 0.9 ? 10.5 : 7.4
       },
     }
-  }, { fov: 40, z: 7.4 })
+  }, { fov: 40, z: 7.4, onFallback: () => { fallback.value = true } })
 })
 
-onBeforeUnmount(() => dispose())
+onBeforeUnmount(() => {
+  dispose()
+  dispose = () => {}
+})
 </script>
 
 <style scoped>
-.og { position: absolute; inset: 0; }
+.og {
+  position: absolute;
+  inset: 0;
+}
+
+.og-fallback {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.og-core {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 1px solid var(--color-phosphor-22);
+  background: radial-gradient(circle at 38% 36%, rgb(var(--phosphor) / 0.14), var(--color-surface) 70%);
+}
+
+.og-ring {
+  position: absolute;
+  width: 244px;
+  height: 82px;
+  border-radius: 50%;
+  border: 1px solid var(--color-phosphor-30);
+  transform: rotate(-14deg);
+}
+
+.og-marker {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-star);
+  box-shadow: 0 0 12px var(--color-accent);
+  transform: translate(22px, -16px);
+}
 </style>

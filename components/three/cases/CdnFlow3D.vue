@@ -3,23 +3,24 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import SceneFrame from './SceneFrame.vue'
 import type { SceneContext, SceneLabel } from '~/composables/useThreeScene'
 import type { Locale } from '~/data/types'
 import { sceneKit } from '~/utils/sceneKit'
 
 const props = defineProps<{ locale: Locale }>()
-const fr = props.locale === 'fr'
+const fr = computed(() => props.locale === 'fr')
 
-const description = fr
+const description = computed(() => fr.value
   ? 'Flux 3D : les médias partent de Cloudflare R2, passent par le cache CDN et atteignent les visiteurs.'
-  : '3D flow: media assets move from Cloudflare R2 through CDN edge cache nodes to visitors.'
+  : '3D flow: media assets move from Cloudflare R2 through CDN edge cache nodes to visitors.')
 
-const labels: SceneLabel[] = [
+const labels = computed<SceneLabel[]>(() => [
   { text: 'Cloudflare R2', position: [-4.6, -1, 0], tone: 'strong' },
-  { text: fr ? 'Cache CDN' : 'Edge cache', position: [0.2, -1.35, 0] },
-  { text: fr ? 'Visiteurs' : 'Visitors', position: [4.7, -1.15, 0] },
-]
+  { text: fr.value ? 'Cache CDN' : 'Edge cache', position: [0.2, -1.35, 0] },
+  { text: fr.value ? 'Visiteurs' : 'Visitors', position: [4.7, -1.15, 0] },
+])
 
 function build(ctx: SceneContext) {
   const { THREE, colors } = ctx

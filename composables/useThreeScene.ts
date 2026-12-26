@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 import type * as THREE_NS from 'three'
 import { prefersReducedMotion } from '~/utils/motion'
 
@@ -33,7 +33,7 @@ export interface SceneContext {
 export function useThreeScene(
   host: Ref<HTMLElement | null>,
   labelLayer: Ref<HTMLElement | null>,
-  labels: SceneLabel[],
+  labels: MaybeRefOrGetter<SceneLabel[]>,
   build: (ctx: SceneContext) => SceneSetup,
 ) {
   const failed = ref(false)
@@ -47,7 +47,7 @@ export function useThreeScene(
       if (disposed || !el) return
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6))
       renderer.domElement.setAttribute('aria-hidden', 'true')
       el.prepend(renderer.domElement)
 
@@ -100,13 +100,14 @@ export function useThreeScene(
 
         const nodes = labelLayer.value?.children
         if (!nodes) return
-        labels.forEach((label, i) => {
+        toValue(labels).forEach((label, i) => {
           const node = nodes[i] as HTMLElement | undefined
           if (!node) return
           vector.set(...label.position).project(camera)
-          const half = node.offsetWidth / 2
-          const x = Math.min(width - half - 4, Math.max(half + 4, ((vector.x + 1) / 2) * width))
-          const y = ((1 - vector.y) / 2) * height
+          const halfW = node.offsetWidth / 2
+          const halfH = node.offsetHeight / 2
+          const x = Math.min(width - halfW - 6, Math.max(halfW + 6, ((vector.x + 1) / 2) * width))
+          const y = Math.min(height - halfH - 6, Math.max(halfH + 6, ((1 - vector.y) / 2) * height))
           node.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
           node.style.opacity = '1'
         })
@@ -153,6 +154,16 @@ export function useThreeScene(
         pointer.y = 0
       }
 
+      const stopWatch = watch(
+        () => toValue(labels),
+        () => {
+          void nextTick(() => {
+            if (!disposed && width && height) draw()
+          })
+        },
+        { deep: true },
+      )
+
       const resizer = new ResizeObserver(resize)
       resizer.observe(el)
       const watcher = new IntersectionObserver(([entry]) => {
@@ -167,6 +178,7 @@ export function useThreeScene(
       sync()
 
       dispose = () => {
+        stopWatch()
         stop()
         resizer.disconnect()
         watcher.disconnect()

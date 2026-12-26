@@ -32,46 +32,61 @@ const otherLocalePath = computed(() => {
 
 <style scoped>
 .ft {
-  margin-top: 64px;
-  padding-top: 48px;
+  margin-top: clamp(56px, 8vw, 88px);
+  padding-top: clamp(36px, 6vw, 52px);
   border-top: var(--hairline);
 }
 
 .ft-lead {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
+  color: var(--color-text-muted);
+  font-size: 14px;
 }
 
 .ft-mail {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--color-text-primary);
   font-family: var(--font-display);
   font-size: clamp(22px, 4.5vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   text-decoration: none;
-}
-
-.ft-mail:hover {
-  color: var(--color-accent);
+  transition: color var(--duration-quick) var(--ease-out);
 }
 
 .ft-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
-  margin: 24px 0 16px;
+  gap: 4px 20px;
+  margin: 24px 0 18px;
   font-size: 14px;
 }
 
 .ft-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
+  color: var(--color-text-body);
   text-decoration: none;
+  transition: color var(--duration-quick) var(--ease-out);
 }
 
-.ft-links a:hover {
-  color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .ft-mail:hover {
+    color: var(--color-accent);
+  }
+  .ft-links a:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+.ft :deep(.mono) {
+  margin: 0;
+  color: var(--color-text-dim);
 }
 </style>

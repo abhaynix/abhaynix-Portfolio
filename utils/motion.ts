@@ -9,7 +9,7 @@ let idleInitHandle: number | null = null
 let initCanceled = false
 
 /** Shared GSAP timing: snappy ease-out, no overshoot. Durations are in seconds. */
-export const MOTION = { ease: 'power3.out', micro: 0.16, overlay: 0.36, hero: 0.45, stagger: 0.05 } as const
+export const MOTION = { ease: 'power3.out', micro: 0.16, overlay: 0.36, hero: 0.32, stagger: 0.04 } as const
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined') return true
@@ -57,7 +57,11 @@ export function initSmoothScroll(): null {
       })
       gsap.registerPlugin(ScrollTrigger)
       lenisInstance.on('scroll', ScrollTrigger.update)
-      if (!lenisPaused) startLenisRaf()
+      if (lenisPaused) {
+        lenisInstance.stop()
+        return
+      }
+      startLenisRaf()
     } catch {
       // Ignore lazy-load failures and fall back to native browser scrolling.
     }
@@ -136,106 +140,6 @@ export function scrollToTarget(
     } else {
       el.scrollIntoView({ behavior })
     }
-  }
-}
-
-/**
- * Runs a lightweight Web Animations API entrance micro-motion on matching elements
- * without hiding already-painted SSR content.
- */
-export function createEntranceContext(
-  root: HTMLElement | null,
-  targets: string,
-  options: { y?: number; scale?: number; duration?: number; stagger?: number; delay?: number } = {},
-): () => void {
-  if (!root || prefersReducedMotion() || typeof Element === 'undefined' || !Element.prototype.animate) {
-    return () => {}
-  }
-  const { y = 14, scale = 0.988, duration = 0.48, stagger = 0.055, delay = 0.02 } = options
-  const els = Array.from(root.querySelectorAll<HTMLElement>(targets))
-  if (!els.length) return () => {}
-
-  const animations: Animation[] = []
-  els.forEach((el, idx) => {
-    const anim = el.animate(
-      [
-        { transform: `translate3d(0, ${Math.min(y, 18)}px, 0) scale(${scale})`, opacity: 0.9 },
-        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-      ],
-      {
-        duration: duration * 1000,
-        delay: (delay + Math.min(idx, 10) * stagger) * 1000,
-        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        fill: 'backwards',
-      },
-    )
-    animations.push(anim)
-  })
-
-  return () => {
-    for (const anim of animations) {
-      anim.cancel()
-    }
-  }
-}
-
-/**
- * Tracks fine-pointer movement across matching showcase cards using rAF and writes
- * --card-mx / --card-my CSS variables for subtle compositor-friendly spotlight hovers.
- */
-export function bindPointerSpotlight(
-  root: HTMLElement | null,
-  selector: string,
-): () => void {
-  if (
-    typeof window === 'undefined'
-    || !root
-    || prefersReducedMotion()
-    || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  ) {
-    return () => {}
-  }
-
-  let rafId = 0
-  let activeCard: HTMLElement | null = null
-  let clientX = 0
-  let clientY = 0
-
-  const flush = () => {
-    rafId = 0
-    if (!activeCard) return
-    const rect = activeCard.getBoundingClientRect()
-    activeCard.style.setProperty('--card-mx', `${Math.round(clientX - rect.left)}px`)
-    activeCard.style.setProperty('--card-my', `${Math.round(clientY - rect.top)}px`)
-  }
-
-  const onPointerMove = (e: PointerEvent) => {
-    const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(selector)
-    if (!target || !root.contains(target)) {
-      activeCard = null
-      return
-    }
-    activeCard = target
-    clientX = e.clientX
-    clientY = e.clientY
-    if (!rafId) rafId = requestAnimationFrame(flush)
-  }
-
-  const onPointerLeave = () => {
-    activeCard = null
-    if (rafId) {
-      cancelAnimationFrame(rafId)
-      rafId = 0
-    }
-  }
-
-  root.addEventListener('pointermove', onPointerMove, { passive: true })
-  root.addEventListener('pointerleave', onPointerLeave, { passive: true })
-
-  return () => {
-    root.removeEventListener('pointermove', onPointerMove)
-    root.removeEventListener('pointerleave', onPointerLeave)
-    if (rafId) cancelAnimationFrame(rafId)
   }
 }
 

@@ -97,7 +97,7 @@ const repoAriaLabel = computed(() =>
   padding: 0 11px;
   border-radius: 8px;
   border: 1px solid var(--color-border-glass-mid);
-  background: rgba(14, 15, 19, 0.88);
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 500;
@@ -105,10 +105,10 @@ const repoAriaLabel = computed(() =>
   text-decoration: none;
   white-space: nowrap;
   transition:
-    border-color 0.18s ease-out,
-    background-color 0.18s ease-out,
-    color 0.18s ease-out,
-    transform 0.2s var(--ease-smooth-out);
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 .pal-wrap.is-icon .pal-link {
@@ -123,14 +123,14 @@ const repoAriaLabel = computed(() =>
 @media (hover: hover) and (pointer: fine) {
   .pal-link:hover {
     border-color: var(--color-phosphor-50);
-    background: rgba(96, 170, 255, 0.12);
+    background: var(--color-phosphor-16);
     color: var(--color-accent);
     transform: translateY(-1px);
   }
 }
 
 .pal-link:active {
-  transform: scale(0.97);
+  transform: scale(var(--scale-press));
 }
 
 .pal-link:focus-visible {
