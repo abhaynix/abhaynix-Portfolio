@@ -42,7 +42,7 @@ export function createStage(
     }
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     renderer.setPixelRatio(dpr)
     const canvas = renderer.domElement
     canvas.setAttribute('aria-hidden', 'true')
@@ -57,6 +57,7 @@ export function createStage(
     const pointer = { x: 0, y: 0 }
     const target = { x: 0, y: 0 }
     let raf = 0
+    let lost = false
     let visible = true
     let elapsed = 0
     let last = 0
@@ -79,7 +80,7 @@ export function createStage(
       last = 0
     }
     const sync = () => {
-      if (!still && visible && !document.hidden) {
+      if (!still && !lost && visible && !document.hidden) {
         if (!raf) raf = requestAnimationFrame(loop)
       } else stop()
     }
@@ -97,6 +98,22 @@ export function createStage(
       target.y = (e.clientY / window.innerHeight) * 2 - 1
     }
 
+    // A lost context pauses the loop. three.js rebuilds its state on restore.
+    const onLost = (e: Event) => {
+      e.preventDefault()
+      lost = true
+      canvas.style.visibility = 'hidden'
+      sync()
+    }
+    const onRestored = () => {
+      lost = false
+      canvas.style.visibility = ''
+      resize()
+      sync()
+    }
+    canvas.addEventListener('webglcontextlost', onLost)
+    canvas.addEventListener('webglcontextrestored', onRestored)
+
     const ro = new ResizeObserver(resize)
     ro.observe(host)
     const io = new IntersectionObserver(([entry]) => {
@@ -111,6 +128,8 @@ export function createStage(
 
     teardown = () => {
       stop()
+      canvas.removeEventListener('webglcontextlost', onLost)
+      canvas.removeEventListener('webglcontextrestored', onRestored)
       ro.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', sync)

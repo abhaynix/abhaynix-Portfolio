@@ -27,19 +27,6 @@ if (verificationMeta.length > 0) {
   useHead({ meta: verificationMeta })
 }
 
-// First visit of the session: hide the hero until the pixel-fill intro hands off.
-// Runs before paint; skipped for reduced motion, returning navigation and storage errors.
-useHead({
-  script: [
-    {
-      key: 'lunar-intro-gate',
-      innerHTML:
-        "try{if(!sessionStorage.getItem('lunar-intro-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.pathname.replace(/\\/$/,'').replace(/^\\/fr$/,'')==='')document.documentElement.classList.add('lunar-intro')}catch(e){}",
-      tagPosition: 'head',
-    },
-  ],
-})
-
 // Scroll position is left to the router, which moves only after the old page has faded out.
 // Momentum is cleared on leaving and again just before the router scrolls.
 watch(() => route.path, resetSmoothScroll)

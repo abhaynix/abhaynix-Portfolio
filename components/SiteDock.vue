@@ -135,6 +135,7 @@
             <rect x="8.9" y="6.5" width="1.6" height="2.4" rx="0.8" fill="#141416" />
           </svg>
           {{ meta.ask }}
+          <kbd class="sd-kbd" aria-hidden="true">/</kbd>
         </span>
       </button>
 
@@ -368,8 +369,13 @@ function onAskRequest(e: Event) {
   openAsk()
 }
 
+let restoreAskFocus = false
+
 function onSwapAfterEnter() {
-  if (!askOpen.value) void syncPill(false)
+  if (askOpen.value) return
+  void syncPill(false)
+  if (restoreAskFocus) dockRef.value?.querySelector<HTMLButtonElement>('.sd-ask')?.focus()
+  restoreAskFocus = false
 }
 
 function closeAsk() {
@@ -464,9 +470,18 @@ function onDocClick(e: MouseEvent) {
 
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
+    const wasAsking = askOpen.value
     contactOpen.value = false
     askOpen.value = false
+    if (wasAsking) restoreAskFocus = true
+    return
   }
+  // "/" opens the assistant, unless the visitor is typing somewhere.
+  const target = e.target as HTMLElement | null
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || askOpen.value) return
+  if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+  e.preventDefault()
+  openAsk()
 }
 
 async function syncPill(animateFromPrevious: boolean) {
@@ -560,7 +575,7 @@ onBeforeUnmount(() => {
   padding: 0 12px;
   transition: transform 0.56s var(--ease-smooth-out), opacity 0.4s ease-out;
   position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
   left: 0;
   right: 0;
 }
@@ -633,7 +648,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   font-family: var(--font-public-sans);
   letter-spacing: -0.01em;
-  color: var(--color-text-secondary);
+  color: rgb(var(--phosphor));
   cursor: pointer;
   align-items: center;
   justify-content: center;
@@ -674,6 +689,21 @@ onBeforeUnmount(() => {
   gap: 8px;
   display: flex;
   position: relative;
+}
+
+.sd-kbd {
+  display: none;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--color-border-glass-mid);
+  border-radius: 5px;
+  font: 11px/16px var(--font-geist-mono);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sd-kbd { display: inline-block; }
 }
 
 .sd-ask-icon {

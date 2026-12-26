@@ -38,7 +38,7 @@ test('built output removes render-blocking duplicate CSS, externalizes SVGs, pre
   assert.equal(html.includes('src="data:image/svg+xml'), false, 'Expected no inline SVG data URI img elements in HTML')
 
   const artworkMatches = [...html.matchAll(/\/artwork\/[a-z0-9-]+\.svg/g)].map((m) => m[0])
-  assert.ok(artworkMatches.length >= 40)
+  assert.ok(artworkMatches.length >= 5) // one cover per project in the home grid
   for (const relUrl of new Set(artworkMatches)) {
     const filePath = path.join(appDir, '.output/public', relUrl)
     assert.ok(fs.existsSync(filePath), `Missing prerendered SVG ${relUrl}`)

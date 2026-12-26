@@ -77,7 +77,7 @@ onMounted(() => {
         world.rotation.y = pointer.x * 0.12
       },
       resize: (w, h) => {
-        camera.position.z = w / h < 0.9 ? 10.5 : 7.4
+        camera.position.z = w / h < 0.8 ? 11.4 : w / h < 0.9 ? 10.5 : 7.4
       },
     }
   }, { fov: 40, z: 7.4 })

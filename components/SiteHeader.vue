@@ -205,6 +205,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   height: 6px;
   border-radius: 50%;
   background: var(--color-status-success);
+  animation: hd-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes hd-pulse {
+  50% { opacity: 0.45; }
 }
 
 .hd-langs {
@@ -321,6 +326,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress
   .hd-bars,
   .hd-bars::before,
   .hd-toggle { transition: none; }
+  .hd-dot { animation: none; }
   .hd-toggle:active,
   .hd-drop-enter-from,
   .hd-drop-leave-to { transform: none; }
