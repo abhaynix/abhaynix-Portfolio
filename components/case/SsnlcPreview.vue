@@ -43,25 +43,26 @@ useGsapContext(root, ({ gsap }, el) => {
 
 <style scoped>
 .sp { overflow: hidden; }
-.sp-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--color-border-glass, #ffffff14); background: #151515; }
-.sp-bar i { width: 9px; height: 9px; border-radius: 50%; background: #ffffff2e; }
-.sp-bar span { flex: 1; max-width: 320px; margin: 0 auto; border-radius: 6px; background: #ffffff0d; font: 11px/22px var(--font-geist-mono, monospace); text-align: center; }
+.sp-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: var(--hairline); background: var(--color-surface-raised-bottom); }
+.sp-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-border-glass-mid); }
+.sp-bar span { flex: 1; max-width: 320px; margin: 0 auto; border-radius: 6px; background: var(--color-border-glass-faint); color: var(--color-text-secondary); font: 11px/22px var(--font-geist-mono); text-align: center; }
 .sp-view { overflow: hidden; }
-.sp-page { padding: 14px clamp(12px, 3vw, 32px) 30px; background: linear-gradient(180deg, #14202f, #0d1016 60%, #0b0b0b); }
-.sp-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; font-size: 11px; }
-.sp-nav b { margin-right: auto; color: var(--color-text-primary, #fafafa); letter-spacing: 0.04em; }
-.sp-hero { padding: clamp(28px, 5vw, 56px) 0 28px; text-align: center; }
-.sp-title { margin: 0; color: var(--color-text-primary, #fafafa); font: 600 clamp(20px, 3.4vw, 36px)/1.15 var(--font-display, sans-serif); letter-spacing: -0.02em; }
-.sp-sub { margin: 10px 0 18px; font-size: 12px; }
+.sp-page { padding: 16px clamp(14px, 3vw, 32px) 30px; background: linear-gradient(180deg, rgb(var(--phosphor) / 0.12), var(--color-surface-2) 55%, var(--color-surface)); }
+.sp-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; color: var(--color-text-muted); font-size: 11px; }
+.sp-nav b { margin-right: auto; color: var(--color-text-primary); letter-spacing: 0.04em; }
+.sp-hero { padding: clamp(26px, 5vw, 56px) 0 28px; text-align: center; }
+.sp-title { margin: 0; color: var(--color-text-primary); font: 600 clamp(20px, 3.4vw, 36px)/1.15 var(--font-display); letter-spacing: -0.02em; }
+.sp-sub { margin: 10px 0 18px; color: var(--color-text-body); font-size: 12px; line-height: 1.5; }
 .sp-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; font-size: 12px; }
-.sp-btns span { padding: 7px 14px; border: 1px solid #ffffff24; border-radius: 8px; color: var(--color-text-primary, #fafafa); }
-.sp-btns .is-primary { border-color: transparent; background: var(--color-accent, #78beff); color: #07121f; font-weight: 600; }
+.sp-btns span { padding: 7px 14px; border: 1px solid var(--color-border-glass-mid); border-radius: 8px; background: var(--color-border-glass-subtle); color: var(--color-text-primary); }
+.sp-btns .is-primary { border-color: transparent; background: var(--color-accent); color: var(--color-bg); font-weight: 600; }
 .sp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 700px; margin: 0 auto; }
-.sp-cards span { padding: 12px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 10px; background: #ffffff08; font-size: 11px; }
-.sp-cards b { display: block; color: var(--color-text-primary, #fafafa); font-size: 13px; }
+.sp-cards span { padding: 12px; border: var(--hairline); border-radius: 10px; background: var(--color-border-glass-subtle); color: var(--color-text-body); font-size: 11px; }
+.sp-cards b { display: block; margin-bottom: 2px; color: var(--color-text-primary); font-size: 13px; }
 @media (max-width: 560px) {
   .sp-nav span { display: none; }
   .sp-nav b { margin-right: 0; }
+  .sp-hero { padding: 22px 0 20px; }
   .sp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

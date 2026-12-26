@@ -15,9 +15,12 @@
             <p v-if="alias" class="cs-alias">{{ alias }}</p>
             <p class="cs-role">{{ study.roleLabel }}</p>
             <p class="cs-summary">{{ study.summary }}</p>
-            <ul class="cs-pills" :aria-label="fr ? 'Technologies utilisées' : 'Technology stack'">
-              <li v-for="tech in study.techStack" :key="tech">{{ tech }}</li>
-            </ul>
+            <TechStackBadges
+              :stack="study.techStack"
+              variant="accent"
+              :aria-label="fr ? 'Technologies utilisées' : 'Technology stack'"
+              class="cs-stack"
+            />
             <div class="cs-actions">
               <a v-if="study.liveUrl" class="btn btn-accent" :href="study.liveUrl" target="_blank" rel="noopener noreferrer">
                 {{ fr ? 'En ligne' : 'Live' }} {{ host(study.liveUrl) }} <span aria-hidden="true">↗</span>
@@ -36,7 +39,7 @@
           </div>
         </div>
 
-        <div v-if="preview" class="cs-hero" data-reveal>
+        <div v-if="preview" class="cs-hero">
           <component :is="preview" :locale="locale" />
         </div>
 
@@ -73,7 +76,17 @@
               <div v-for="fact in study.facts" :key="fact.label">
                 <dt>{{ fact.label }}</dt>
                 <dd>
-                  <span v-if="isAward(fact.label)" class="cs-winner">🏆 {{ fact.value }}</span>
+                  <span v-if="isAward(fact.label)" class="cs-winner">
+                    <svg class="cs-winner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                      <path d="M4 22h16" />
+                      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                    <span>{{ fact.value }}</span>
+                  </span>
                   <a v-else-if="factHref(fact.value)" :href="factHref(fact.value)" target="_blank" rel="noopener noreferrer">{{ fact.value }}</a>
                   <template v-else>{{ fact.value }}</template>
                 </dd>
@@ -175,63 +188,72 @@ useScrollReveal(rootRef)
 
 <style scoped>
 .cs-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-top: 16px; font-size: 14px; }
-.cs-crumb a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent, #78beff); text-decoration: none; }
-.cs-crumb span { font: 12px var(--font-geist-mono); color: var(--color-text-dim, #8f8f8f); }
+.cs-crumb a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); text-decoration: none; transition: color var(--duration-quick) var(--ease-out); }
+.cs-crumb span { font: 12px var(--font-geist-mono); color: var(--color-text-dim); }
 .cs-head { min-width: 0; padding: clamp(24px, 5vw, 56px) 0 32px; }
-.cs-eyebrow { margin: 0 0 14px; color: var(--color-accent, #78beff); font: 12px var(--font-geist-mono); letter-spacing: 0.14em; }
-.cs-title { margin: 0; color: var(--color-text-primary, #fafafa); font-family: var(--font-display); font-size: clamp(34px, 6vw, 60px); line-height: 1.06; letter-spacing: -0.03em; overflow-wrap: anywhere; }
-.cs-alias { display: inline-block; margin: 14px 0 0; padding: 4px 12px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 999px; font-size: 13px; }
-.cs-role { margin: 14px 0 0; color: var(--color-text-soft, #d3d3d3); font-size: 17px; }
+.cs-eyebrow { margin: 0 0 14px; color: var(--color-accent); font: 12px var(--font-geist-mono); letter-spacing: 0.14em; }
+.cs-title { margin: 0; color: var(--color-text-primary); font-family: var(--font-display); font-size: clamp(34px, 6vw, 60px); line-height: 1.06; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.cs-alias { display: inline-block; margin: 14px 0 0; padding: 4px 12px; border: var(--hairline); border-radius: 999px; font-size: 13px; color: var(--color-text-secondary); }
+.cs-role { margin: 14px 0 0; color: var(--color-text-soft); font-size: 17px; }
 .cs-summary { max-width: 62ch; margin: 10px 0 20px; line-height: 1.65; }
-.cs-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.cs-pills li { padding: 4px 12px; border: 1px solid var(--color-phosphor-outline, #78beff26); border-radius: 999px; background: #78beff0d; color: var(--color-accent, #78beff); font-size: 12.5px; }
 .cs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .cs-top.is-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; }
-.cs-hero { overflow: hidden; border: 1px solid var(--color-accent, #78beff); border-radius: 16px; background: #0e0e0e; box-shadow: var(--glow-shadow); }
+.cs-hero { overflow: hidden; border: 1px solid var(--color-border-accent); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--bevel); }
 .cs-hero-vps { height: 420px; }
 .cs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 13px; }
-.cs-stats li { padding: 16px; border: 1px solid var(--color-border-glass, #ffffff14); border-radius: 12px; background: var(--color-surface-card, #ffffff0d); }
-.cs-stats b { display: block; color: var(--color-text-primary, #fafafa); font: 600 28px var(--font-display); font-variant-numeric: tabular-nums; }
+.cs-stats li { padding: 16px; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-card); box-shadow: var(--bevel); }
+.cs-stats b { display: block; color: var(--color-text-primary); font: 600 28px var(--font-display); font-variant-numeric: tabular-nums; }
 .cs-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; gap: 40px; padding: 48px 0; }
 .cs-main section + section { margin-top: 36px; }
-.cs-main h2::after { content: ""; display: block; width: 32px; height: 2px; margin-top: 8px; background: var(--color-accent, #78beff); }
-.cs-main h2 { margin: 0 0 14px; color: var(--color-text-primary, #fafafa); font-size: 20px; }
+.cs-main h2::after { content: ""; display: block; width: 32px; height: 2px; margin-top: 8px; background: var(--color-accent); }
+.cs-main h2 { margin: 0 0 14px; color: var(--color-text-primary); font-size: 20px; }
 .cs-main p { max-width: 66ch; margin: 0 0 14px; line-height: 1.75; }
 .cs-main ul { margin: 0; padding-left: 18px; line-height: 1.8; }
-.cs-main li::marker { color: var(--color-accent, #78beff); }
-.cs-facts { position: sticky; top: 24px; padding: 22px; border: 1px solid var(--color-accent, #78beff); border-radius: 14px; background: var(--color-surface-card, #ffffff0d); font: 12.5px/1.6 var(--font-geist-mono); }
-.cs-facts h2 { margin: 0 0 8px; color: var(--color-text-primary, #fafafa); font: 600 14px var(--font-geist-mono); }
+.cs-main li::marker { color: var(--color-accent); }
+.cs-facts { position: sticky; top: 84px; padding: 22px; border: var(--hairline); border-radius: var(--radius-sm); background: var(--color-surface-card); box-shadow: var(--bevel); font: 12.5px/1.6 var(--font-geist-mono); }
+.cs-facts h2 { margin: 0 0 8px; color: var(--color-text-primary); font: 600 14px var(--font-geist-mono); }
 .cs-facts dl { margin: 0; }
-.cs-facts dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-border-glass, #ffffff14); }
-.cs-facts dt { color: var(--color-text-dim, #8f8f8f); }
-.cs-facts dd { margin: 0; text-align: right; color: var(--color-text-primary, #fafafa); overflow-wrap: anywhere; }
-.cs-facts a { display: inline-block; padding-block: 4px; color: var(--color-accent, #78beff); }
-.cs-winner { display: inline-block; padding: 4px 8px; border: 1px solid rgb(74 222 128 / 0.4); border-radius: 6px; color: var(--color-status-success, #4ade80); }
+.cs-facts dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: var(--hairline); }
+.cs-facts dt { color: var(--color-text-dim); }
+.cs-facts dd { margin: 0; text-align: right; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.cs-facts a { display: inline-block; padding-block: 4px; color: var(--color-accent); text-underline-offset: 3px; }
+.cs-winner { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--color-status-success-border); border-radius: 6px; background: var(--color-status-success-bg); color: var(--color-status-success); text-align: left; }
+.cs-winner-icon { flex: none; }
 .cs-related { padding-top: 40px; border-top: var(--hairline); }
 .cs-related > h2 { margin: 0 0 16px; font-size: 15px; }
 .cs-related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
-.cs-rel { position: relative; min-width: 0; padding: 16px; border: var(--hairline); border-radius: var(--radius); }
+.cs-rel { position: relative; min-width: 0; padding: 16px; border: var(--hairline); border-radius: var(--radius); background: var(--color-surface-card); box-shadow: var(--bevel); transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+.cs-rel:has(.cs-rel-cover:focus-visible) { border-color: var(--color-accent); }
+.cs-rel:active { transform: scale(0.985); }
 .cs-rel-cover { position: absolute; inset: 0; border-radius: inherit; }
-.cs-rel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--color-text-primary, #fafafa); }
+.cs-rel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--color-text-primary); }
 .cs-rel-actions { position: relative; z-index: 1; }
 .cs-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 16px; }
-.cs-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary, #fafafa); font-size: 14px; }
+.cs-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); font-size: 14px; text-underline-offset: 4px; transition: color var(--duration-quick) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .cs-crumb a:hover,
+  .cs-links a:hover { color: var(--color-accent); }
+  .cs-rel:hover { border-color: var(--color-border-hover); box-shadow: var(--bevel), 0 12px 32px var(--color-shadow-light); }
+}
 /* InterviewIQ reads as a centred product reveal. */
 .cs-interviewiq .cs-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.cs-interviewiq .cs-pills, .cs-interviewiq .cs-actions { justify-content: center; }
+.cs-interviewiq .cs-stack :deep(.ts-list), .cs-interviewiq .cs-actions { justify-content: center; }
 .cs-kisanpool { position: relative; isolation: isolate; }
 .cs-kisanpool::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 560px; background-image: linear-gradient(var(--color-border-glass-faint) 1px, transparent 1px), linear-gradient(90deg, var(--color-border-glass-faint) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
-/* Ordered entry. `backwards` fill hands control back to the scroll reveals once done. */
+/* Ordered entry for above-the-fold header & hero; below-the-fold sections use scroll reveal. */
 @media (prefers-reduced-motion: no-preference) {
-  .cs-crumb, .cs-head > *, .cs-hero, .cs-body { animation: cs-enter 0.3s var(--ease-smooth-out) var(--cs-delay, 0ms) backwards; }
-  .cs-eyebrow { --cs-delay: 40ms; }
-  .cs-title { --cs-delay: 80ms; }
-  .cs-alias, .cs-role, .cs-summary { --cs-delay: 120ms; }
-  .cs-pills, .cs-actions { --cs-delay: 160ms; }
-  .cs-hero { --cs-delay: 200ms; }
-  .cs-body { --cs-delay: 240ms; }
+  .cs-crumb, .cs-head > *, .cs-hero { animation: cs-enter var(--duration-enter) var(--ease-smooth-out) var(--cs-delay, 0ms) backwards; }
+  .cs-eyebrow { --cs-delay: 30ms; }
+  .cs-title { --cs-delay: 60ms; }
+  .cs-alias, .cs-role, .cs-summary { --cs-delay: 90ms; }
+  .cs-stack, .cs-actions { --cs-delay: 120ms; }
+  .cs-hero { --cs-delay: 150ms; }
 }
-@keyframes cs-enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cs-enter { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .cs-rel { transition: border-color var(--duration-quick) var(--ease-out); }
+  .cs-rel:active { transform: none; }
+}
 @media (max-width: 860px) {
   .cs-top.is-split, .cs-body { grid-template-columns: minmax(0, 1fr); }
   .cs-facts { position: static; }

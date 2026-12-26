@@ -6,7 +6,10 @@
         <div class="ab-portrait glass">
           <div class="ab-frame">
             <ClientOnly>
-              <ThreeHalftonePortrait3D :label="locale === 'fr' ? 'Portrait matriciel phosphore de Abhay Jadhav' : 'Phosphor halftone portrait of Abhay Jadhav'" />
+              <ThreeHalftonePortrait3D
+                :locale="locale"
+                :label="locale === 'fr' ? 'Portrait matriciel phosphore de Abhay Jadhav' : 'Phosphor halftone portrait of Abhay Jadhav'"
+              />
             </ClientOnly>
           </div>
           <span class="ab-tag mono">ABHAY JADHAV // DEV.MATRIX</span>
@@ -75,9 +78,9 @@
             <span class="ab-value ab-clip">{{ gh.message }}</span>
             <span class="mono ab-clip">{{ gh.repo }} · {{ ghAgo }}</span>
           </a>
-          <a v-else-if="ghFailed" class="ab-gh" href="https://github.com/abhaynix" target="_blank" rel="noopener noreferrer">
-            <span class="ab-value ab-clip">{{ locale === 'fr' ? 'GitHub indisponible' : 'GitHub is unavailable' }}</span>
-            <span class="mono ab-clip">github.com/abhaynix</span>
+          <a v-else-if="ghFailed" class="ab-gh is-fallback" href="https://github.com/abhaynix" target="_blank" rel="noopener noreferrer">
+            <span class="ab-value">{{ locale === 'fr' ? 'Statut GitHub hors ligne' : 'GitHub status offline' }}</span>
+            <span class="mono ab-clip">github.com/abhaynix ↗</span>
           </a>
           <span v-else class="ab-gh" aria-hidden="true">
             <span class="t-skel ab-skel" />
@@ -104,25 +107,37 @@
                 <li>
                   <NuxtLink :to="locale === 'fr' ? '/fr/work/ssnlc' : '/work/ssnlc'" class="ab-ship-item">
                     <span class="ab-ship-name">SSNLC.IN</span>
-                    <span class="ab-ship-stack">Next.js · Express</span>
+                    <span class="ab-ship-meta">
+                      <span class="ab-ship-stack">Next.js · Express</span>
+                      <span class="ab-ship-arrow" aria-hidden="true">→</span>
+                    </span>
                   </NuxtLink>
                 </li>
                 <li>
                   <NuxtLink :to="locale === 'fr' ? '/fr/work/interviewiq' : '/work/interviewiq'" class="ab-ship-item">
                     <span class="ab-ship-name">InterviewIQ.AI</span>
-                    <span class="ab-ship-stack">React · Gemini &amp; Groq</span>
+                    <span class="ab-ship-meta">
+                      <span class="ab-ship-stack">React · Gemini &amp; Groq</span>
+                      <span class="ab-ship-arrow" aria-hidden="true">→</span>
+                    </span>
                   </NuxtLink>
                 </li>
                 <li>
                   <NuxtLink :to="locale === 'fr' ? '/fr/work/kisanpool' : '/work/kisanpool'" class="ab-ship-item">
                     <span class="ab-ship-name">KisanPool</span>
-                    <span class="ab-ship-stack">Expo · Socket.io · Hackathon ’26</span>
+                    <span class="ab-ship-meta">
+                      <span class="ab-ship-stack">Expo · Socket.io · Hackathon ’26</span>
+                      <span class="ab-ship-arrow" aria-hidden="true">→</span>
+                    </span>
                   </NuxtLink>
                 </li>
                 <li>
                   <NuxtLink :to="locale === 'fr' ? '/fr/work/vps-infra' : '/work/vps-infra'" class="ab-ship-item">
                     <span class="ab-ship-name">VPS &amp; CI/CD</span>
-                    <span class="ab-ship-stack">Docker · Traefik · TLS</span>
+                    <span class="ab-ship-meta">
+                      <span class="ab-ship-stack">Docker · Traefik · TLS</span>
+                      <span class="ab-ship-arrow" aria-hidden="true">→</span>
+                    </span>
                   </NuxtLink>
                 </li>
               </ul>
@@ -291,7 +306,7 @@ const nowMs = ref(0)
 const ghAgo = computed(() => (gh.value && nowMs.value ? formatAgo(gh.value.at, nowMs.value, props.locale) : ''))
 
 // Client only, so the prerendered page never waits on GitHub. Space is reserved
-// while loading; on any failure the strip is removed and nothing is shown.
+// while loading; on any failure a localized offline fallback link is shown.
 async function loadGhStatus() {
   try {
     const data = await $fetch<typeof gh.value>('/api/gh-status')
@@ -327,9 +342,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ab-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 40px); align-items: center; padding: clamp(32px, 7vw, 72px) 0 40px; }
-.ab-portrait { position: relative; display: grid; place-items: center; min-width: 0; padding: 20px 20px 48px; }
+.ab-portrait { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; padding: 20px; }
 .ab-frame { position: relative; width: min(100%, 360px); aspect-ratio: 680 / 840; background: radial-gradient(60% 55% at 50% 42%, var(--color-phosphor-16), transparent); }
-.ab-tag { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border: var(--hairline); border-radius: 8px; background: var(--color-surface); white-space: nowrap; }
+.ab-tag { max-width: 100%; padding: 4px 12px; border: var(--hairline); border-radius: 8px; background: var(--color-surface); text-align: center; }
 .ab-meta { overflow: hidden; }
 .ab-meta-head { margin: 0; padding: 14px 18px; border-bottom: var(--hairline); font: 12px var(--font-geist-mono); color: var(--color-accent); }
 .ab-meta .ab-id-row { padding: 12px 18px; }
@@ -343,23 +358,31 @@ onBeforeUnmount(() => {
 .ab-id-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: var(--hairline); font-size: 14px; }
 .ab-id-row dt { color: var(--color-text-muted); }
 .ab-id-row dd { margin: 0; color: var(--color-text-secondary); }
-.ab-link-sep { margin: 0 6px; }
+.ab-links-dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.ab-link-sep { margin: 0 2px; color: var(--color-text-dim); }
 .ab-live { display: grid; grid-template-columns: 1fr 1fr 2fr; margin-bottom: 48px; }
-.ab-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 112px; padding: 18px 20px; }
+.ab-cell { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; min-height: 112px; padding: 18px 20px; }
 .ab-cell + .ab-cell { border-left: var(--hairline); }
 .ab-label { font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
-.ab-value { display: block; height: 26px; line-height: 26px; color: var(--color-text-primary); font-size: 17px; font-weight: 500; }
-.ab-cell .mono { display: block; height: 18px; line-height: 18px; }
+.ab-value { display: block; min-height: 24px; line-height: 1.4; color: var(--color-text-primary); font-size: 17px; font-weight: 500; }
+.ab-cell .mono { display: block; min-height: 18px; line-height: 1.4; }
 .ab-clock { font-family: var(--font-geist-mono); font-variant-numeric: tabular-nums; }
 .ab-clip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ab-gh { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-decoration: none; }
+.ab-gh { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-decoration: none; transition: color var(--duration-quick) var(--ease-out); }
+.ab-gh.is-fallback .ab-value { color: var(--color-text-secondary); white-space: normal; }
+.ab-gh.is-fallback .mono { color: var(--color-accent); }
 .ab-skel { display: block; height: 18px; margin: 4px 0; }
 .ab-skel.is-short { width: 55%; height: 14px; margin: 2px 0; }
 .ab-summary { max-width: 66ch; margin: 0; font-size: 17px; line-height: 1.7; }
 .ab-ship-list { margin: 0; padding: 0; list-style: none; }
-.ab-ship-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 14px 0; border-bottom: var(--hairline); text-decoration: none; }
-.ab-ship-name { color: var(--color-text-primary); font-weight: 600; }
+.ab-ship-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; min-height: 52px; padding: 14px 4px; border-bottom: var(--hairline); text-decoration: none; transition: border-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+.ab-ship-item:active { transform: scale(0.99); }
+.ab-ship-name { color: var(--color-text-primary); font-weight: 600; transition: color var(--duration-quick) var(--ease-out); }
+.ab-ship-meta { display: inline-flex; align-items: center; gap: 10px; }
 .ab-ship-stack { font: 12px var(--font-geist-mono); color: var(--color-text-muted); }
+.ab-ship-arrow { color: var(--color-text-dim); font-size: 15px; transition: transform var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out); }
+.ab-ship-item:focus-visible .ab-ship-name { color: var(--color-accent); }
+.ab-ship-item:focus-visible .ab-ship-arrow { color: var(--color-accent); transform: translateX(4px); }
 .ab-tl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding-bottom: 20px; }
 .ab-tl-left strong { color: var(--color-text-primary); }
 .ab-tl-desc { margin: 6px 0 0; max-width: 62ch; font-size: 14px; }
@@ -369,17 +392,39 @@ onBeforeUnmount(() => {
 .ab-stack-row dt { color: var(--color-text-muted); }
 .ab-stack-row dd { margin: 0; color: var(--color-text-secondary); }
 .ab-inline-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding-block: 4px;
-  color: var(--color-text-primary); text-underline-offset: 3px;
+  color: var(--color-text-primary);
+  text-underline-offset: 3px;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ab-gh:hover .ab-value { color: var(--color-accent); }
+  .ab-ship-item:hover { border-color: var(--color-border-hover); }
+  .ab-ship-item:hover .ab-ship-name { color: var(--color-accent); }
+  .ab-ship-item:hover .ab-ship-arrow { color: var(--color-accent); transform: translateX(4px); }
+  .ab-inline-link:hover { color: var(--color-accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-ship-item,
+  .ab-ship-arrow { transition: none; }
+  .ab-ship-item:active { transform: none; }
+  .ab-ship-item:focus-visible .ab-ship-arrow { transform: none; }
 }
 .ab-map-box { position: relative; overflow: hidden; border: var(--hairline); border-radius: var(--radius); aspect-ratio: 720 / 410; }
 .ab-map-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ab-map-pin { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--color-bg); border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 6px var(--color-phosphor-22); }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .ab-head, .ab-bento { grid-template-columns: minmax(0, 1fr); }
   .ab-live { grid-template-columns: 1fr 1fr; }
-  .ab-commit { grid-column: 1 / -1; border-left: 0 !important; border-top: var(--hairline); }
+  .ab-commit { grid-column: 1 / -1; border-left: 0; border-top: var(--hairline); }
   .ab-id-row, .ab-stack-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 520px) {
+  .ab-live { grid-template-columns: minmax(0, 1fr); }
+  .ab-cell + .ab-cell { border-left: 0; border-top: var(--hairline); }
+  .ab-tl-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
 </style>

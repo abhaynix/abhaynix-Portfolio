@@ -3,25 +3,27 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import SceneFrame from './SceneFrame.vue'
 import type { SceneContext, SceneLabel } from '~/composables/useThreeScene'
 import type { Locale } from '~/data/types'
 import { sceneKit } from '~/utils/sceneKit'
 
 const props = defineProps<{ locale: Locale }>()
+const fr = computed(() => props.locale === 'fr')
 
-const description = props.locale === 'fr'
+const description = computed(() => fr.value
   ? 'Chemin d’une requête : client, Cloudflare/TLS, Traefik, conteneur Docker, puis Express et MongoDB.'
-  : 'Request path: client, Cloudflare/TLS, Traefik, Docker container, then Express and MongoDB.'
+  : 'Request path: client, Cloudflare/TLS, Traefik, Docker container, then Express and MongoDB.')
 
 const names = ['Client', 'Cloudflare/TLS', 'Traefik', 'Docker', 'Express/MongoDB']
 const xs = [-4.8, -2.4, 0, 2.4, 4.8]
 // Labels alternate above and below so they never collide on narrow screens.
-const labels: SceneLabel[] = names.map((text, i) => ({
+const labels = computed<SceneLabel[]>(() => names.map((text, i) => ({
   text,
   position: [xs[i], i % 2 ? 0.95 : -0.95, 0],
   tone: i === 2 ? 'strong' : undefined,
-}))
+})))
 
 function build(ctx: SceneContext) {
   const { THREE, colors } = ctx
