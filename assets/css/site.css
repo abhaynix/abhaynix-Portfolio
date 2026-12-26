@@ -105,7 +105,31 @@ body {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-quick) ease;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    box-shadow var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  gap: 6px;
+  font-size: 13px;
+}
+
+@media (pointer: coarse) {
+  .btn-sm {
+    min-height: 44px;
+  }
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--color-border-glass-mid);
+  color: var(--color-text-secondary);
 }
 
 .btn-accent {
@@ -134,12 +158,20 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled) {
     background: var(--color-border-glass);
+    border-color: var(--color-border-hover);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-border-glass-faint);
+    border-color: var(--color-border-hover);
+    color: var(--color-text-primary);
   }
   .btn-accent:hover:not(:disabled) {
     background: #9ccfff;
+    border-color: #9ccfff;
   }
   .btn-primary:hover:not(:disabled) {
     background: linear-gradient(#ffffff, #bfe0ff);
+    border-color: var(--color-phosphor-70);
     box-shadow: 0 0 26px rgba(120, 190, 255, 0.4), 0 0 2px rgba(120, 190, 255, 0.8);
   }
 }
@@ -149,6 +181,23 @@ body {
   border-radius: var(--radius);
   background: var(--color-surface-card);
   box-shadow: var(--bevel);
+}
+
+.glass {
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--color-bg-glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--bevel);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-surface-card);
+  }
 }
 
 /* Page transition: enter slower than exit, opacity and transform only. */
@@ -162,7 +211,7 @@ body {
 
 .t-page-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate3d(0, var(--distance-page), 0);
 }
 
 .t-page-leave-to {
@@ -170,8 +219,19 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .t-page-enter-active,
+  .t-page-leave-active {
+    transition: opacity var(--duration-exit) var(--ease-out);
+  }
   .t-page-enter-from {
     transform: none;
+  }
+  .btn {
+    transition:
+      background-color var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out);
   }
   .btn:active:not(:disabled) {
     transform: none;
@@ -208,10 +268,67 @@ html.lunar-intro .nh-showcase {
   color: var(--color-accent);
 }
 
-.glass {
-  border: var(--hairline);
-  border-radius: var(--radius);
-  background: var(--color-surface-card);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+/* Horizontal error feedback shake (transform-only, disabled under reduced motion). */
+.t-shake {
+  animation: t-shake 360ms var(--ease-out) both;
+}
+
+@keyframes t-shake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40% {
+    transform: translate3d(5px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  80% {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+/* Loading spinner rotation for inline button/status indicators. */
+.t-spin {
+  animation: t-spin 750ms linear infinite;
+}
+
+@keyframes t-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Copy icon swap transition (opacity + subtle scale). */
+.t-copy-swap-enter-active {
+  transition: opacity var(--duration-micro) var(--ease-out), transform var(--duration-micro) var(--ease-out);
+}
+
+.t-copy-swap-leave-active {
+  transition: opacity 90ms var(--ease-out), transform 90ms var(--ease-out);
+}
+
+.t-copy-swap-enter-from,
+.t-copy-swap-leave-to {
+  opacity: 0;
+  transform: scale(0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-shake,
+  .t-spin {
+    animation: none;
+    transform: none;
+  }
+  .t-copy-swap-enter-active,
+  .t-copy-swap-leave-active {
+    transition: opacity var(--duration-micro) var(--ease-out);
+  }
+  .t-copy-swap-enter-from,
+  .t-copy-swap-leave-to {
+    transform: none;
+  }
 }

@@ -2,10 +2,16 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MOTION, prefersReducedMotion } from './motion'
 
+function isOwnedByNestedSelf(root: HTMLElement, el: Element): boolean {
+  const owner = el.closest('[data-reveal-self]')
+  return Boolean(owner && owner !== root && root.contains(owner))
+}
+
 /**
  * Scroll reveals and magnetic buttons for one view.
  * - [data-reveal]: fades up when it enters.
  * - [data-reveal-stagger]: its direct children enter in sequence.
+ * - [data-reveal-self]: ownership boundary; parent mountReveals skips nested owners.
  * - [data-magnetic]: leans slightly toward a fine pointer.
  * Content already on screen is never hidden, so SSR paint does not flash.
  */
@@ -15,20 +21,32 @@ export function mountReveals(root: HTMLElement | null): () => void {
   const offscreen = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.92
 
   const ctx = gsap.context(() => {
-    const groups: Element[][] = [
-      ...Array.from(root.querySelectorAll('[data-reveal]'), (el) => [el]),
-      ...Array.from(root.querySelectorAll('[data-reveal-stagger]'), (el) => Array.from(el.children)),
-    ]
-    for (const group of groups) {
+    const revealTargets: Element[][] = []
+    if (root.matches('[data-reveal]')) revealTargets.push([root])
+    if (root.matches('[data-reveal-stagger]')) {
+      const children = Array.from(root.children).filter((child) => !isOwnedByNestedSelf(root, child))
+      if (children.length) revealTargets.push(children)
+    }
+
+    for (const el of root.querySelectorAll('[data-reveal]')) {
+      if (!isOwnedByNestedSelf(root, el)) revealTargets.push([el])
+    }
+    for (const el of root.querySelectorAll('[data-reveal-stagger]')) {
+      if (isOwnedByNestedSelf(root, el)) continue
+      const children = Array.from(el.children).filter((child) => !isOwnedByNestedSelf(root, child))
+      if (children.length) revealTargets.push(children)
+    }
+
+    for (const group of revealTargets) {
       const targets = group.filter(offscreen)
       if (!targets.length) continue
       gsap.from(targets, {
-        autoAlpha: 0,
-        y: 12,
+        opacity: 0,
+        y: 10,
         duration: MOTION.hero,
         stagger: MOTION.stagger,
         ease: MOTION.ease,
-        clearProps: 'opacity,visibility,transform',
+        clearProps: 'opacity,transform',
         scrollTrigger: { trigger: targets[0], start: 'top 92%', once: true },
       })
     }
@@ -37,6 +55,7 @@ export function mountReveals(root: HTMLElement | null): () => void {
   const cleanups: Array<() => void> = [() => ctx.revert()]
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     for (const el of root.querySelectorAll<HTMLElement>('[data-magnetic]')) {
+      if (isOwnedByNestedSelf(root, el)) continue
       const move = (e: PointerEvent) => {
         const r = el.getBoundingClientRect()
         gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.14, y: (e.clientY - r.top - r.height / 2) * 0.22, duration: 0.3 })

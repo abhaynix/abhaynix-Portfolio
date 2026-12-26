@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, type Ref } from 'vue'
-import { prefersReducedMotion } from '~/utils/motion'
+import { MOTION, prefersReducedMotion } from '~/utils/motion'
 
 /**
  * Loads GSAP + ScrollTrigger on the client. These are the same module singletons a
@@ -35,6 +35,11 @@ export function useGsapContext(
   })
 }
 
+function isOwnedByNestedSelf(root: HTMLElement, el: Element): boolean {
+  const owner = el.closest('[data-reveal-self]')
+  return Boolean(owner && owner !== root && root.contains(owner))
+}
+
 /**
  * Reveals [data-reveal] blocks as they scroll into view. Only blocks still below the
  * fold are hidden first, so nothing the visitor already sees flashes out.
@@ -42,19 +47,34 @@ export function useGsapContext(
  */
 export function useScrollReveal(root: Ref<HTMLElement | null>) {
   useGsapContext(root, ({ gsap, ScrollTrigger }, el) => {
-    const below = Array.from(el.querySelectorAll<HTMLElement>('[data-reveal]'))
-      .filter((node) => node.getBoundingClientRect().top > window.innerHeight * 0.92)
+    const candidates = [
+      ...(el.matches('[data-reveal]') ? [el] : []),
+      ...Array.from(el.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
+        (node) => !isOwnedByNestedSelf(el, node),
+      ),
+    ]
+    const below = candidates.filter(
+      (node) => node.getBoundingClientRect().top > window.innerHeight * 0.92,
+    )
 
     if (below.length) {
-      gsap.set(below, { opacity: 0, y: 12 })
+      gsap.set(below, { opacity: 0, y: 10 })
       ScrollTrigger.batch(below, {
         start: 'top 92%',
         once: true,
-        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', stagger: 0.08 }),
+        onEnter: (batch) => gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: MOTION.hero,
+          ease: MOTION.ease,
+          stagger: MOTION.stagger,
+          clearProps: 'opacity,transform',
+        }),
       })
     }
 
     el.querySelectorAll<HTMLElement>('[data-count]').forEach((node) => {
+      if (isOwnedByNestedSelf(el, node)) return
       const end = Number(node.dataset.count)
       const state = { v: 0 }
       gsap.to(state, {
