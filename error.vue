@@ -60,7 +60,7 @@ function returnHome() {
 .nf-brand { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); font-family: var(--font-display); font-weight: 600; text-decoration: none; }
 .nf-message { margin: auto 0; }
 .nf-eyebrow { margin: 0; font: 12px var(--font-geist-mono); color: var(--color-accent); }
-.nf-code { margin: 0; font-family: var(--font-display); font-size: clamp(96px, 24vw, 240px); font-weight: 600; line-height: 1; letter-spacing: -0.06em; color: var(--color-border-subtle); }
+.nf-code { margin: 0; font-family: var(--font-display); font-size: clamp(96px, 24vw, 240px); font-weight: 600; line-height: 1; letter-spacing: -0.06em; color: var(--color-border-glass-mid); }
 .nf-message h1 { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 5vw, 48px); }
 .nf-description { margin: 12px 0 24px; }
 .nf-home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--color-text-primary); color: var(--color-bg); font-weight: 500; cursor: pointer; transition: transform var(--duration-press) var(--ease-out); }

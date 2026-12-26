@@ -612,13 +612,16 @@ onBeforeUnmount(() => {
 .nh-copy { text-shadow: 0 0 18px var(--color-bg), 0 0 6px var(--color-bg); }
 .nh-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 640px; pointer-events: none; }
 .nh-copy :is(a, button, .nh-name) { pointer-events: auto; }
+@media (max-width: 620px) {
+  .nh-copy::before { content: ""; position: absolute; z-index: -1; inset: -32px -16px; background: radial-gradient(closest-side, rgb(11 11 11 / 0.82), rgb(11 11 11 / 0.6) 60%, transparent); }
+}
 .nh-identity { margin: 0; font-weight: inherit; }
 .nh-name { display: block; min-height: 1.04em; font-family: var(--font-public-sans); font-size: clamp(44px, 8vw, 84px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; color: var(--color-text-primary); }
 .nh-intro { max-width: 46ch; margin: 20px 0 0; font-size: 17px; line-height: 1.65; text-wrap: pretty; }
 .nh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
 .nh-cta, .nh-audit { text-shadow: none; }
 .nh-audit { background: rgba(11, 11, 11, 0.7); }
-.nh-availability { margin: 20px 0 0; max-width: 40ch; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.nh-availability { margin: 20px 0 0; max-width: 40ch; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-wrap: balance; }
 .nh-head h2 .mono { margin-left: 10px; font-weight: 400; letter-spacing: 0.08em; }
 .nh-section { padding: 48px 0; border-top: var(--hairline); scroll-margin-top: 16px; }
 .nh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
@@ -795,7 +798,7 @@ onBeforeUnmount(() => {
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, transform 0.22s var(--ease-smooth-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .nh-lb-close:hover {

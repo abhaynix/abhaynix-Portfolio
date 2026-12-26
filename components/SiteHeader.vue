@@ -1,5 +1,5 @@
 <template>
-  <header class="hd">
+  <header ref="headerRef" class="hd" @keydown.esc="closeMenu(true)">
     <div class="hd-inner">
     <NuxtLink :to="locale === 'fr' ? '/fr' : '/'" class="hd-brand">
       Abhay Jadhav<span class="hd-handle">@abhaynix</span>
@@ -29,13 +29,37 @@
       <a class="hd-icon" href="https://www.linkedin.com/in/abhay-jadhav-56a623309" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z" /></svg>
       </a>
+      <button
+        ref="toggleRef"
+        type="button"
+        class="hd-toggle"
+        aria-controls="hd-menu"
+        :aria-expanded="menuOpen"
+        aria-label="Menu"
+        @click="menuOpen = !menuOpen"
+      >
+        <span class="hd-bars" aria-hidden="true" />
+      </button>
     </div>
     </div>
+    <Transition name="hd-drop">
+      <nav v-show="menuOpen" id="hd-menu" class="hd-menu" :aria-label="locale === 'fr' ? 'Toutes les pages' : 'All pages'">
+        <NuxtLink
+          v-for="link in links"
+          :key="link.path"
+          :to="link.to"
+          class="hd-menu-link"
+          :class="{ 'is-current': link.current }"
+          :aria-current="link.current ? 'page' : undefined"
+          @click="closeMenu()"
+        >{{ link.label }}</NuxtLink>
+      </nav>
+    </Transition>
   </header>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Locale } from '~/data/types'
 
 const props = defineProps<{ locale: Locale }>()
@@ -57,6 +81,23 @@ const links = computed(() => NAV.map((item) => ({
   to: props.locale === 'fr' ? (item.path === '/' ? '/fr' : `/fr${item.path}`) : item.path,
   current: item.path === '/' ? enPath.value === '/' : enPath.value === item.path || enPath.value.startsWith(`${item.path}/`),
 })))
+
+const headerRef = ref<HTMLElement | null>(null)
+const toggleRef = ref<HTMLButtonElement | null>(null)
+const menuOpen = ref(false)
+
+function closeMenu(restoreFocus = false) {
+  if (restoreFocus && menuOpen.value) toggleRef.value?.focus()
+  menuOpen.value = false
+}
+
+function onOutsidePress(e: PointerEvent) {
+  if (!headerRef.value?.contains(e.target as Node)) closeMenu()
+}
+
+watch(() => route.path, () => closeMenu())
+onMounted(() => document.addEventListener('pointerdown', onOutsidePress))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePress))
 </script>
 
 <style scoped>
@@ -128,7 +169,9 @@ const links = computed(() => NAV.map((item) => ({
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
-.hd-link:hover { color: var(--color-text-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .hd-link:hover { color: var(--color-text-primary); }
+}
 .hd-link.is-current { color: var(--color-accent); }
 .hd-link.is-current::after { transform: scaleX(1); }
 
@@ -192,9 +235,95 @@ const links = computed(() => NAV.map((item) => ({
   color: var(--color-text-secondary);
 }
 
-.hd-icon:hover {
-  border-color: var(--color-phosphor-50);
-  color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .hd-icon:hover {
+    border-color: var(--color-phosphor-50);
+    color: var(--color-accent);
+  }
+}
+
+.hd-toggle {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.hd-toggle:active { transform: scale(var(--scale-press)); }
+
+.hd-bars,
+.hd-bars::before {
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.hd-bars { position: relative; transform: translateY(-3px); transition: transform var(--duration-quick) var(--ease-out); }
+.hd-bars::before { content: ""; position: absolute; left: 0; top: 0; transform: translateY(6px); transition: transform var(--duration-quick) var(--ease-out); }
+.hd-toggle[aria-expanded="true"] .hd-bars { transform: rotate(45deg); }
+.hd-toggle[aria-expanded="true"] .hd-bars::before { transform: rotate(-90deg); }
+
+.hd-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: var(--gutter);
+  display: grid;
+  min-width: 208px;
+  padding: 6px;
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 18px 48px var(--color-shadow-strong);
+  transform-origin: 100% 0;
+}
+
+.hd-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.hd-menu-link.is-current { background: var(--color-phosphor-16); color: var(--color-accent); }
+
+/* Grows from the toggle; leaves faster than it arrives. */
+.hd-drop-enter-active { transition: opacity var(--duration-fast) var(--ease-smooth-out), transform var(--duration-fast) var(--ease-smooth-out); }
+.hd-drop-leave-active { transition: opacity var(--duration-exit) var(--ease-out), transform var(--duration-exit) var(--ease-out); }
+.hd-drop-enter-from,
+.hd-drop-leave-to { opacity: 0; transform: scale(0.97); }
+
+/* After the base rules so it wins the cascade. */
+@media (max-width: 1040px) {
+  .hd-toggle { display: grid; }
+}
+
+@media (min-width: 1041px) {
+  .hd-menu { display: none; }
+}
+
+@media (max-width: 440px) {
+  .hd-right { gap: 8px; }
+  .hd-status { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-bars,
+  .hd-bars::before,
+  .hd-toggle { transition: none; }
+  .hd-toggle:active,
+  .hd-drop-enter-from,
+  .hd-drop-leave-to { transform: none; }
 }
 
 @media (max-width: 620px) {

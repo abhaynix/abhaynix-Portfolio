@@ -228,10 +228,10 @@
                 }}
               </p>
               <div class="srv-closing-actions">
-                <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="srv-btn-primary">
+                <NuxtLink :to="locale === 'fr' ? '/fr/audit' : '/audit'" class="btn btn-primary">
                   {{ locale === 'fr' ? 'Discuter d’un projet' : 'Discuss a project' }}
                 </NuxtLink>
-                <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="srv-btn-secondary">
+                <NuxtLink :to="locale === 'fr' ? '/fr/work' : '/work'" class="btn">
                   {{ locale === 'fr' ? 'Voir les projets' : 'Explore work' }}
                 </NuxtLink>
               </div>
@@ -413,9 +413,6 @@ onBeforeUnmount(() => cleanup())
 .srv-intro, .srv-closing-sub { max-width: 52ch; margin: 20px 0 0; font-size: 18px; }
 .srv-explore { border-color: var(--color-phosphor-50); color: var(--color-accent); }
 .srv-hero-actions, .srv-closing-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.srv-btn-primary, .srv-btn-secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: var(--hairline); border-radius: 999px; color: var(--color-text-primary); font-size: 14px; font-weight: 500; text-decoration: none; transition: transform var(--duration-press) var(--ease-out); }
-.srv-btn-primary { background: var(--color-text-primary); color: var(--color-bg); }
-.srv-btn-primary:active, .srv-btn-secondary:active { transform: scale(var(--scale-press)); }
 .srv-section { padding: 48px 0; border-top: var(--hairline); scroll-margin-top: 16px; }
 .srv-sec-heading { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; }
 .srv-lede { margin: 0 0 24px; max-width: 60ch; }

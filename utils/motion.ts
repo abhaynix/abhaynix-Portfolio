@@ -105,6 +105,12 @@ export function resumeSmoothScroll(): void {
   startLenisRaf()
 }
 
+/** Drops any in-flight momentum so it cannot override a scroll set by someone else. */
+export function resetSmoothScroll(): void {
+  pauseSmoothScroll()
+  resumeSmoothScroll()
+}
+
 export function scrollToTarget(
   target: string | number | HTMLElement,
   options: { immediate?: boolean; offset?: number; duration?: number } = {},

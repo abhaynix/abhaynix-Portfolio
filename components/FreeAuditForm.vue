@@ -25,10 +25,10 @@
           <p class="faf-success-desc">{{ copy.successDesc }}</p>
 
           <div class="faf-success-actions">
-            <a v-if="mailtoFallbackHref" :href="mailtoFallbackHref" class="faf-btn-primary">
+            <a v-if="mailtoFallbackHref" :href="mailtoFallbackHref" class="btn btn-primary">
               {{ copy.openEmail }}
             </a>
-            <button type="button" class="faf-btn-ghost" @click="resetForm">
+            <button type="button" class="btn" @click="resetForm">
               {{ copy.reset }}
             </button>
           </div>
@@ -146,7 +146,7 @@
           </p>
 
           <div class="faf-actions">
-            <button type="submit" class="faf-btn-primary faf-send" :disabled="isSubmitting">
+            <button type="submit" class="btn btn-primary faf-send" :disabled="isSubmitting">
               {{ isSubmitting ? copy.submitting : copy.submit }} <span aria-hidden="true">→</span>
             </button>
             
@@ -449,8 +449,6 @@ function resetForm() {
 .faf-input:focus-visible, .faf-textarea:focus-visible, .faf-select:focus-visible { outline-offset: 0; }
 .is-invalid { border-color: var(--color-status-error); }
 .faf-error { margin: 0; color: var(--color-status-error); font-size: 13px; }
-.faf-submit, .faf-btn-primary, .faf-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: var(--hairline); border-radius: 999px; font-weight: 500; cursor: pointer; text-decoration: none; transition: transform var(--duration-press) var(--ease-out); }
-.faf-submit, .faf-btn-primary { background: linear-gradient(#fafafa, #d9ecff); border-color: var(--color-phosphor-55); box-shadow: var(--glow-shadow); color: var(--color-bg); }
 .faf-send { width: 100%; gap: 8px; }
 .faf-card-title { margin: 0; font-size: 20px; }
 .faf-badge { display: inline-flex; gap: 8px; margin: 24px 0 0; padding: 8px 16px; border: 1px solid var(--color-phosphor-50); border-radius: 999px; background: var(--color-phosphor-16); color: var(--color-text-primary); font-size: 13px; }
@@ -459,12 +457,9 @@ function resetForm() {
 .faf-details li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 32px; color: var(--color-text-primary); }
 .faf-details span { color: var(--color-text-muted); }
 .faf-details a { text-underline-offset: 3px; }
-.faf-btn-ghost { background: none; color: var(--color-text-primary); }
 .faf-actions { display: flex; flex-direction: column; gap: 10px; }
 .faf-helper { margin: 0; color: var(--color-text-muted); font-size: 13px; }
 .faf-error-link { color: inherit; }
-.faf-submit:active, .faf-btn-primary:active, .faf-btn-ghost:active { transform: scale(var(--scale-press)); }
-.faf-submit:disabled { opacity: 0.6; cursor: default; }
 .faf-success { text-align: center; }
 .faf-success-icon { font-size: 28px; color: var(--color-status-success); }
 .faf-success-desc { overflow-wrap: anywhere; }

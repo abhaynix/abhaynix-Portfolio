@@ -3,13 +3,9 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, watch } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import {
-  destroySmoothScroll,
-  resumeSmoothScroll,
-  scrollToTarget,
-} from '~/utils/motion'
+import { destroySmoothScroll, resetSmoothScroll } from '~/utils/motion'
 
 const route = useRoute()
 const runtimeConfig = useRuntimeConfig()
@@ -44,14 +40,10 @@ useHead({
   ],
 })
 
-watch(
-  () => route.path,
-  async () => {
-    resumeSmoothScroll()
-    await nextTick()
-    scrollToTarget(0, { immediate: true })
-  },
-)
+// Scroll position is left to the router, which moves only after the old page has faded out.
+// Momentum is cleared on leaving and again just before the router scrolls.
+watch(() => route.path, resetSmoothScroll)
+useNuxtApp().hook('page:transition:finish', resetSmoothScroll)
 
 onBeforeUnmount(() => {
   destroySmoothScroll()
